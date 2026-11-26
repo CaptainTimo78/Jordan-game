@@ -1,0 +1,177 @@
+{
+  "id": "mq01_drive",
+  "note": "Ambient chatter for the drive. 'jump_cut_*' events are handled by DriveSequence (fade, skip ahead, advance clock).",
+  "lines": [
+    {
+      "speaker": "mohammed",
+      "ar": "بتتذكر طريق المطار؟ كان كلّه صحرا. هلّق شوف — صالات أفراح ومعارض سيارات للآخر.",
+      "tr": "Btitzakkar tari2 il-matar? Kan kollo sahra. Hala2 shoof — salat afrah w ma3aared sayyarat lal-akher.",
+      "en": "Remember Airport Road? It was all desert. Now look — wedding halls and car showrooms all the way."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "كل جمعة في حدا بتجوّز بهالبلد. كل. جمعة. رح تشوف، رح تنعزم على تلات أعراس قبل الأحد.",
+      "tr": "Kol jum3a fi hada bitjawwaz b-hal-balad. Kol. Jum3a. Rah itshoof, rah tin3izem 3ala tlat a3ras 2abl il-ahad.",
+      "en": "Someone in this country gets married every Friday. Every. Friday. You'll see — three wedding invites before Sunday."
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "طيّب احكيلي. شو بتشتغل هناك؟ إشي بالكمبيوتر صح؟",
+      "tr": "Tayyeb ihkeeli. Shu btishtghil hunak? Ishi bil-computer sah?",
+      "en": "Okay, tell me. What do you do over there? Something with computers, right?"
+    },
+    {
+      "speaker": "player",
+      "timeout": 9.0,
+      "default": 0,
+      "choices": [
+        {
+          "ar": "برمجة. ممل، صدّقني.",
+          "tr": "Barmaja. Mumill, saddi2ni.",
+          "en": "Software. It's boring, I promise.",
+          "goto": "job"
+        },
+        {
+          "ar": "احكيلي عنك إنت.",
+          "tr": "Ihkeeli 3annak inta.",
+          "en": "I'd rather hear about you.",
+          "do": [
+            "add_affinity('mohammed', 2)"
+          ],
+          "goto": "him"
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "ممل بس بدفع منيح، صح؟ ههههه. أنا بشركة تأمين. بقضي نهاري بحوادث سيارات.",
+      "tr": "Mumill bas bidfa3 mneeh, sah? Hahaha. Ana b-sharikit ta2meen. Ba2di nhari b-hawadeth sayyarat.",
+      "en": "Boring but it pays well, right? Haha. I'm at an insurance company. I spend my days on car accidents.",
+      "id": "job",
+      "goto": "honk"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "أنا؟ تجوّزت رنا — بتتذكر رنا أخت سامر؟ — وعندي ولدين، زيد وتالا. ومشتغل بالتأمين.",
+      "tr": "Ana? Tjawwazt Rana — btitzakkar Rana ukht Samer? — w 3indi waladein, Zaid w Tala. W mishtighil bit-ta2meen.",
+      "en": "Me? I married Rana — remember Rana, Samer's sister? — two kids, Zaid and Tala. And I work in insurance.",
+      "id": "him"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "شوف هالحمار! [بزمّر] — آسف. التأمين علّمني إنه كل الناس بتسوق غلط.",
+      "tr": "Shoof hal-hmar! [bizammer] — asif. It-ta2meen 3allamni ennu kol in-nas bitsoo2 ghalat.",
+      "en": "Look at this donkey! [honks] — sorry. Insurance taught me that everyone drives wrong.",
+      "id": "honk",
+      "event": "honk"
+    },
+    {
+      "wait": 2.5
+    },
+    {
+      "event": "jump_cut_1",
+      "wait": 3.2
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "…وعشان هيك قلتله: يا عمّي، الواسطة ما بتصلّح سيارة.",
+      "tr": "…w 3ashan heik 2iltillo: ya 3ammi, il-wasta ma bitsallih sayyara.",
+      "en": "…and that's why I told him: uncle, wasta doesn't fix a car."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "المهم. بدّي أسألك سؤال وما تزعل.",
+      "tr": "El-muhemm. Biddi as2alak su2al w ma tiz3al.",
+      "en": "Anyway. Let me ask you something — don't get upset."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "ليش ما رجعت ولا مرّة؟ ولا حتى لما ستّك… الله يرحمها.",
+      "tr": "Leish ma rje3et wala marra? Wala hatta lamma sittak… Allah yirhamha.",
+      "en": "Why didn't you come back, not once? Not even when your Teta… God rest her soul."
+    },
+    {
+      "speaker": "player",
+      "timeout": 10.0,
+      "default": 2,
+      "choices": [
+        {
+          "ar": "كنت بدّي. كانت معقّدة.",
+          "tr": "Kunt biddi. Kanat m3a22adeh.",
+          "en": "I wanted to. It was complicated.",
+          "do": [
+            "add_affinity('mohammed', 1)"
+          ]
+        },
+        {
+          "ar": "ما عندي جواب يا محمد.",
+          "tr": "Ma 3indi jawab ya Mohammed.",
+          "en": "I don't have an answer, Mohammed.",
+          "do": [
+            "add_affinity('mohammed', 2)",
+            "set_flag('honest_with_mohammed')"
+          ]
+        },
+        {
+          "ar": "…",
+          "tr": "…",
+          "en": "(Say nothing. Watch the road.)",
+          "say": false,
+          "do": [
+            "add_mood('mohammed', -0.05)",
+            "set_flag('silent_about_teta')"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "ماشي. مش لازم هلّق.",
+      "tr": "Mashi. Mish lazem hala2.",
+      "en": "Okay. Doesn't have to be now."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "بس لازم تعرف — العيلة بدها تبيع بيت ستّك باللويبدة. ليلى بنت خالتك مجنونة، بتقاتل لحالها.",
+      "tr": "Bas lazem ti3raf — il-3eileh bidha tbee3 beit sittak bil-Luweibdeh. Layla bint khaltak majnooneh, bit2atel la-halha.",
+      "en": "But you should know — the family wants to sell your Teta's house in Luweibdeh. Your cousin Layla's going crazy, fighting it alone.",
+      "do": [
+        "set_flag('knows_house_sale')"
+      ]
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "شايف هالشمس؟ هاي الساعة الذهبية. ولا مدينة بالعالم بتصير هيك لون.",
+      "tr": "Shayef hash-shams? Hay is-sa3a id-dahabiyyeh. Wala madineh bil-3alam bitseer heik lon.",
+      "en": "See that sun? Golden hour. No city in the world turns this colour."
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "event": "jump_cut_2",
+      "wait": 3.2
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "أهلاً فيك بعبدون. الشقة لابن عمّي — هو بدبي، والشقة فاضية. إلك قدّ ما بدّك.",
+      "tr": "Ahlan feek b-3abdoun. Ish-sha22a la-ibn 3ammi — huwwe b-Dubai, w ish-sha22a fadyeh. Ilak 2add ma biddak.",
+      "en": "Welcome to Abdoun. The flat's my cousin's — he's in Dubai, it's empty. It's yours as long as you want."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "بتتذكر؟ كنا ننزل عالوادي هون ونلعب فطبول. هلّق في جسر فوقه.",
+      "tr": "Btitzakkar? Kunna ninzal 3al-wadi hon w nil3ab futbol. Hala2 fi jisr fo2o.",
+      "en": "Remember? We used to go down into the wadi here to play football. Now there's a bridge over it.",
+      "do": [
+        "set_flag('heard_about_bridge')"
+      ]
+    }
+  ]
+}

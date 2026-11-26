@@ -1,0 +1,37 @@
+{
+  "id": "sq08_mansaf",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Friday Mansaf",
+    "ar": "منسف الجمعة"
+  },
+  "summary": "Lunch at Mohammed's parents' after Friday prayer. Eat standing with your right hand, roll the rice into a ball, never refuse the host — Um Mohammed will keep putting meat in front of you.",
+  "prerequisites": "flag('promised_mansaf') and is_friday()",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Arrive on time-ish (after Jumu'ah)",
+      "Mansaf minigame: right hand only, shake the coffee cup when done",
+      "Abu Mohammed tells the story of the day you two broke his window (memory flashback in Nostalgic)"
+    ],
+    "outcomes": [
+      "honoured_guest",
+      "used_left_hand (they laughed, it's fine, it's not fine)"
+    ],
+    "timer": {
+      "stage": "lunch",
+      "minutes": 240,
+      "on_expire": "missed_mansaf"
+    }
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Friday Mansaf (not built yet)",
+        "ar": "منسف الجمعة"
+      },
+      "complete_when": "false"
+    }
+  }
+}

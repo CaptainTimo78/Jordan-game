@@ -1,0 +1,32 @@
+{
+  "id": "sq07_gas_canister",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "The Gas Truck Song",
+    "ar": "غنّية سيارة الغاز"
+  },
+  "summary": "The stove's canister is empty. Every morning a truck drives the streets playing a tune — flag it down, haggle, and carry a 12 kg canister up three floors.",
+  "prerequisites": "flag('noticed_gas_low')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Hear the tune (mornings only)",
+      "Chase the truck through the streets",
+      "Carry the canister home (stamina)"
+    ],
+    "outcomes": [
+      "cooked_breakfast",
+      "paid_a_kid_to_carry_it"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "The Gas Truck Song (not built yet)",
+        "ar": "غنّية سيارة الغاز"
+      },
+      "complete_when": "false"
+    }
+  }
+}

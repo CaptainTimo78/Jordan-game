@@ -1,0 +1,32 @@
+{
+  "id": "sq09_shawarma_2am",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Shawarma at 2 a.m.",
+    "ar": "شاورما الساعة ٢"
+  },
+  "summary": "Rami's rule: the best shawarma is only the best after 2 a.m. A night drive across West Amman to prove it, with a stop at every place he 'used to' like.",
+  "prerequisites": "flag('shawarma_plan') or affinity('rami') >= 20",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Meet Rami after midnight",
+      "Three stops, three opinions",
+      "Argue on a bonnet at the 7th circle"
+    ],
+    "outcomes": [
+      "rami_opens_up_about_germany",
+      "food_coma"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Shawarma at 2 a.m. (not built yet)",
+        "ar": "شاورما الساعة ٢"
+      },
+      "complete_when": "false"
+    }
+  }
+}

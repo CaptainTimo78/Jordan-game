@@ -1,0 +1,98 @@
+{
+  "id": "mq01_greeting",
+  "lines": [
+    {
+      "speaker": "mohammed",
+      "ar": "لا لا لا لا… مش معقول!",
+      "tr": "La la la la… mish ma32ool!",
+      "en": "No no no no… I don't believe it!"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "[حضنة، وتلات بوسات] شو هالشيب يا زلمة؟ ختيرت!",
+      "tr": "[hudn, w tlat bosat] Shu hash-sheib ya zalameh? Khityart!",
+      "en": "[A hug, three kisses on the cheeks] What's with the grey hair, man? You got old!"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "شوف مين بحكي. وين راح شعرك؟",
+          "tr": "Shoof meen bihki. Wein rah sha3rak?",
+          "en": "Look who's talking. Where did your hair go?",
+          "do": [
+            "add_affinity('mohammed', 3)"
+          ]
+        },
+        {
+          "ar": "اشتقتلك يا محمد.",
+          "tr": "Ishta2tillak ya Mohammed.",
+          "en": "I missed you, Mohammed.",
+          "do": [
+            "add_affinity('mohammed', 4)"
+          ]
+        },
+        {
+          "ar": "يلا نمشي؟ أنا هلكان.",
+          "tr": "Yalla nimshi? Ana halkan.",
+          "en": "Can we just go? I'm exhausted.",
+          "do": [
+            "add_affinity('mohammed', -2)",
+            "add_mood('mohammed', -0.1)"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "هات الشنطة. لا لا، أنا بحملها. إنت ضيف.",
+      "tr": "Hat ish-shanta. La la, ana bahmilha. Inta deif.",
+      "en": "Give me the bag. No no, I'll carry it. You're a guest."
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "أنا مش ضيف. أنا من هون.",
+          "tr": "Ana mish deif. Ana min hon.",
+          "en": "I'm not a guest. I'm from here.",
+          "goto": "guest"
+        },
+        {
+          "ar": "ماشي، احملها.",
+          "tr": "Mashi, ihmilha.",
+          "en": "Fine. Carry it.",
+          "goto": "carry"
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "خمسة وعشرين سنة؟ إنت ضيف لحد ما تثبت العكس.",
+      "tr": "Khamse w 3ishreen sene? Inta deif la-hadd ma tithbit il-3aks.",
+      "en": "Twenty-five years? You're a guest until proven otherwise.",
+      "id": "guest",
+      "goto": "go",
+      "do": [
+        "set_flag('claimed_home')"
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "هيك. خلّي الكرم الأردني يبلّش.",
+      "tr": "Heik. Khalli il-karam il-urduni ybalesh.",
+      "en": "That's it. Let the Jordanian hospitality begin.",
+      "id": "carry"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "يلا اركب، قبل ما الشرطي يرجع.",
+      "tr": "Yalla irkab, 2abl ma ish-shurti yirja3.",
+      "en": "Get in, before the cop comes back.",
+      "id": "go",
+      "do": [
+        "set_flag('greeted_mohammed')"
+      ]
+    }
+  ]
+}

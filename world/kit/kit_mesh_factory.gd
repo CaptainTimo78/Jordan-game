@@ -45,7 +45,7 @@ static func _window_rect(mb: MeshBuilder, w: float, h: float, grille: bool) -> v
 	mb.box("limestone_old", Vector3(-w * 0.5 - 0.1, sill + h * 0.5, 0.02), Vector3(0.12, h, 0.04))
 	mb.box("limestone_old", Vector3(w * 0.5 + 0.1, sill + h * 0.5, 0.02), Vector3(0.12, h, 0.04))
 	mb.box("limestone_old", Vector3(0, sill - 0.04, 0.08), Vector3(w + 0.34, 0.08, 0.16))
-	mb.quad("glass", Vector3(-w * 0.5, sill, 0.012), Vector3(w * 0.5, sill, 0.012),
+	mb.quad("glass_lit", Vector3(-w * 0.5, sill, 0.012), Vector3(w * 0.5, sill, 0.012),
 		Vector3(w * 0.5, sill + h, 0.012), Vector3(-w * 0.5, sill + h, 0.012), Vector3.BACK)
 	_frame(mb, w, h, sill)
 	mb.box("aluminium", Vector3(0, sill + h * 0.5, 0.035), Vector3(0.05, h, 0.05))
@@ -76,7 +76,7 @@ static func _window_arch(mb: MeshBuilder) -> void:
 	var pts := _arch_points(w, rect_h, sill)
 	var center := Vector3(0, sill + rect_h * 0.5, 0.012)
 	for i in pts.size():
-		mb.tri("glass", center, pts[i], pts[(i + 1) % pts.size()], Vector3.BACK)
+		mb.tri("glass_lit", center, pts[i], pts[(i + 1) % pts.size()], Vector3.BACK)
 	# Stone voussoirs around the arch + keystone.
 	var segs := 9
 	for i in segs:
@@ -106,7 +106,7 @@ static func _window_pair(mb: MeshBuilder) -> void:
 		var w := 0.8
 		var h := 1.5
 		var sill := 0.9
-		mb.quad("glass", Vector3(sx - w * 0.5, sill, 0.012), Vector3(sx + w * 0.5, sill, 0.012),
+		mb.quad("glass_lit", Vector3(sx - w * 0.5, sill, 0.012), Vector3(sx + w * 0.5, sill, 0.012),
 			Vector3(sx + w * 0.5, sill + h, 0.012), Vector3(sx - w * 0.5, sill + h, 0.012), Vector3.BACK)
 		mb.box("aluminium", Vector3(sx, sill + h, 0.03), Vector3(w + 0.1, 0.05, 0.05))
 		mb.box("aluminium", Vector3(sx, sill, 0.03), Vector3(w + 0.1, 0.05, 0.05))
@@ -138,7 +138,7 @@ static func _balcony(mb: MeshBuilder, stone: bool) -> void:
 			var x := -w * 0.5 + w * i / n
 			mb.box("metal_dark", Vector3(x, 0.5, d - 0.03), Vector3(0.022, 1.0, 0.022))
 	# Balcony door behind.
-	mb.quad("glass", Vector3(-0.6, 0.0, 0.012), Vector3(0.6, 0.0, 0.012),
+	mb.quad("glass_lit", Vector3(-0.6, 0.0, 0.012), Vector3(0.6, 0.0, 0.012),
 		Vector3(0.6, 2.25, 0.012), Vector3(-0.6, 2.25, 0.012), Vector3.BACK)
 	_frame(mb, 1.2, 2.25, 0.0)
 	mb.box("aluminium", Vector3(0, 1.125, 0.035), Vector3(0.05, 2.25, 0.05))
@@ -148,7 +148,7 @@ static func _door(mb: MeshBuilder) -> void:
 	mb.box("limestone_old", Vector3(0, 1.5, 0.06), Vector3(2.0, 3.0, 0.12))
 	mb.quad("metal_dark", Vector3(-0.65, 0.15, 0.125), Vector3(0.65, 0.15, 0.125),
 		Vector3(0.65, 2.55, 0.125), Vector3(-0.65, 2.55, 0.125), Vector3.BACK)
-	mb.quad("glass", Vector3(-0.5, 1.2, 0.13), Vector3(0.5, 1.2, 0.13),
+	mb.quad("glass_lit", Vector3(-0.5, 1.2, 0.13), Vector3(0.5, 1.2, 0.13),
 		Vector3(0.5, 2.35, 0.13), Vector3(-0.5, 2.35, 0.13), Vector3.BACK)
 	mb.box("aluminium", Vector3(0.45, 1.05, 0.16), Vector3(0.05, 0.25, 0.05))
 	mb.collide = true
@@ -160,7 +160,7 @@ static func _door(mb: MeshBuilder) -> void:
 
 static func _shopfront(mb: MeshBuilder) -> void:
 	var w := 2.9
-	mb.quad("glass", Vector3(-w * 0.5, 0.05, 0.015), Vector3(w * 0.5, 0.05, 0.015),
+	mb.quad("glass_lit", Vector3(-w * 0.5, 0.05, 0.015), Vector3(w * 0.5, 0.05, 0.015),
 		Vector3(w * 0.5, 2.6, 0.015), Vector3(-w * 0.5, 2.6, 0.015), Vector3.BACK)
 	# Half-raised rolling shutter and its housing.
 	mb.box("shutter", Vector3(0, 2.15, 0.05), Vector3(w, 0.9, 0.04))

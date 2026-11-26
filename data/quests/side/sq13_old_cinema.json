@@ -1,0 +1,32 @@
+{
+  "id": "sq13_old_cinema",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "The Cinema That Became a Mall",
+    "ar": "السينما اللي صارت مول"
+  },
+  "summary": "In memory there's a cinema where you saw your first film. Now? A mall. Find someone who worked there; get the old poster back.",
+  "prerequisites": "flag('free_roam') and get_var('memory_reach') >= 150",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Find the cinema in Nostalgic mode",
+      "Switch to Modern: what's there now",
+      "Track down the old projectionist in Jabal Al-Weibdeh"
+    ],
+    "outcomes": [
+      "got_the_poster",
+      "let_it_go"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "The Cinema That Became a Mall (not built yet)",
+        "ar": "السينما اللي صارت مول"
+      },
+      "complete_when": "false"
+    }
+  }
+}

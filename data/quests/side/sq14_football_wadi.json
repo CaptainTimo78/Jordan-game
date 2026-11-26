@@ -1,0 +1,32 @@
+{
+  "id": "sq14_football_wadi",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "One More Match in the Wadi",
+    "ar": "ماتش أخير بالوادي"
+  },
+  "summary": "Mohammed gets the old neighbourhood boys together for a match in the wadi under Abdoun Bridge — the one place that was there before the bridge was.",
+  "prerequisites": "affinity('mohammed') >= 55",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Round up the old team by phone (availability matters)",
+      "Five-a-side minigame",
+      "Shawarma after, of course"
+    ],
+    "outcomes": [
+      "won",
+      "lost_to_the_kids"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "One More Match in the Wadi (not built yet)",
+        "ar": "ماتش أخير بالوادي"
+      },
+      "complete_when": "false"
+    }
+  }
+}

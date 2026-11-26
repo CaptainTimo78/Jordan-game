@@ -1,0 +1,38 @@
+{
+  "id": "sq06_family_obligation",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Khalto Hala's Saturday Lunch",
+    "ar": "غدا خالتو هالة"
+  },
+  "summary": "Your aunt has invited you for Saturday lunch, which means fourteen relatives, an interrogation about your marriage prospects, and the first real conversation about selling Teta's house.",
+  "prerequisites": "flag('khalto_lunch_invite')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Buy knafeh on the way (she said not to bring anything)",
+      "Survive the relatives (dialogue gauntlet)",
+      "The house: whose side are you on?"
+    ],
+    "outcomes": [
+      "sided_with_layla",
+      "sided_with_family",
+      "avoided_the_subject"
+    ],
+    "timer": {
+      "stage": "arrive",
+      "minutes": 1440,
+      "on_expire": "never_showed (affinity -15, the whole family knows)"
+    }
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Khalto Hala's Saturday Lunch (not built yet)",
+        "ar": "غدا خالتو هالة"
+      },
+      "complete_when": "false"
+    }
+  }
+}

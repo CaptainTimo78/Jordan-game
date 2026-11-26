@@ -1,0 +1,85 @@
+# Yalla (يلّا) — working title
+
+An open-world game set in real Jordan. Sami comes home to Amman after 25
+years. One key (**F2**) switches the same world between **Modern** (PBR,
+SDFGI, dusty volumetric light) and **Nostalgic** (PS1/Dreamcast: ~240p,
+vertex jitter, affine warping, 16-bit dithering, a fog wall). In the story,
+Nostalgic is how he *remembers* the city and Modern is how it *is*.
+
+| Modern | Nostalgic |
+|---|---|
+| ![modern](docs/screenshots/render_test_modern.png) | ![nostalgic](docs/screenshots/render_test_nostalgic.png) |
+
+## Run
+- **Requires** Godot **4.7.1** (Forward+).
+- **Open the project** in Godot, or run it directly:
+  ```
+  godot --path .
+  ```
+- **Debug shortcuts:**
+  ```
+  godot --path . -- --new-game          # skip the title
+  godot --path . -- --stage=drive       # jump into a stage of chapter 1
+  godot --path . -- --location=amman    # free-roam the streamed block
+  ```
+- **Controls:**
+  - Movement: WASD, mouse, Shift (run)
+  - **E**: interact / advance dialogue; **1–4**: choices
+  - **Tab**: phone
+  - **F2**: Modern ⇄ Nostalgic
+  - **V**: first/third person
+  - **Esc**: pause
+  - **F5/F9**: quick save/load
+  - **F8**: skip the current story stage (debug)
+- **Render-mode test scene:** `scenes/test/render_mode_test.tscn`.
+  - **T** cycles time of day.
+  - **[ ]** change the memory reach.
+
+## What's in the slice
+- **Chapter 1 "Homecoming".** It runs from Queen Alia Airport through
+  passport control, belt 2, the taxi touts, Mohammed's call ("Yalla ya
+  habibi, ana barra!"), the reunion and the golden-hour drive up Airport Road
+  (with film jump cuts), and ends at the flat in Abdoun. Dialogue is in
+  Jordanian Arabic + transliteration + English, with code-switching and
+  gendered lines.
+- **Systems:**
+  - **Phone:** contacts, availability, texts in Arabizi, invites.
+  - **Relationships:** affinity and mood.
+  - **Food.**
+  - **Data-driven quests:** 1 main + 15 side-quest concepts.
+  - **Clock:** Amman prayer times and sun position.
+  - **Save/load.**
+- **OSM + SRTM importer** that produces streamable tiles of Amman-style
+  blocks from a modular kit.
+
+## Status of map data
+The build container couldn't reach any OpenStreetMap server, so the
+streamed district in the slice is a **clearly-labelled synthetic test
+block** near Abdoun, sitting on the real SRTM terrain. To switch to real
+data:
+1. Download the three extracts with the links in
+   [`docs/GET_OSM_DATA.md`](docs/GET_OSM_DATA.md).
+2. Run the importer on `data/geo/import/abdoun.json` and `airport_road.json`.
+
+The drive automatically uses the real Airport Road route once both networks
+exist.
+
+## Tests
+```
+godot --headless --path . --script res://tests/run_tests.gd                  # unit tests
+godot --headless --path . --script res://tests/e2e_opening.gd -- --new-game  # plays chapter 1 end to end
+godot --headless --path . --script res://tools/check_scripts.gd              # parse-check everything
+```
+
+## Docs
+- **[MILESTONES.md](MILESTONES.md):** roadmap and status.
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md):** structure, render-mode
+  pipeline, streaming plan.
+- **[docs/DATA_FORMATS.md](docs/DATA_FORMATS.md):** dialogue, quest,
+  character, food and save formats.
+- **[docs/OSM_IMPORTER.md](docs/OSM_IMPORTER.md):** importer pipeline.
+- **[docs/design/MAIN_QUEST.md](docs/design/MAIN_QUEST.md):** the 3 pitches
+  and the chosen arc.
+- **[docs/design/SIDE_QUESTS.md](docs/design/SIDE_QUESTS.md):** 15 side
+  quests.
+- **[ATTRIBUTION.md](ATTRIBUTION.md):** OSM (ODbL), SRTM, fonts.

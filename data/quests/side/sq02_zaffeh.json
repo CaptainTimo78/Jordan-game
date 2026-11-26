@@ -1,0 +1,34 @@
+{
+  "id": "sq02_zaffeh",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "The Neighbour's Zaffeh",
+    "ar": "زفّة الجيران"
+  },
+  "summary": "The family downstairs is marrying off their eldest. You're expected to dance the dabke, carry the groom on your shoulders, and pretend the fireworks at 1 a.m. are normal.",
+  "prerequisites": "flag('free_roam') and day() >= 2",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Get invited on the stairwell",
+      "Get a suit pressed (wardrobe: smart)",
+      "Join the zaffeh procession — dabke rhythm minigame",
+      "Car convoy honking through Abdoun at midnight"
+    ],
+    "outcomes": [
+      "great_dabke",
+      "stepped_on_the_bride",
+      "left_early (neighbours will talk)"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "The Neighbour's Zaffeh (not built yet)",
+        "ar": "زفّة الجيران"
+      },
+      "complete_when": "false"
+    }
+  }
+}

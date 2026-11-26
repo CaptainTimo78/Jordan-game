@@ -1,0 +1,31 @@
+{
+  "id": "sq10_argileh",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Two-Apple Argileh on Rainbow Street",
+    "ar": "أرجيلة تفاحتين"
+  },
+  "summary": "Layla agrees to meet you — at a café on Rainbow Street, over argileh, to decide if she can trust you about the house.",
+  "prerequisites": "affinity('layla') >= 15",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Pick the café",
+      "Conversation with relationship-gated options (what you remember vs what she remembers)"
+    ],
+    "outcomes": [
+      "layla_ally",
+      "layla_cold"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Two-Apple Argileh on Rainbow Street (not built yet)",
+        "ar": "أرجيلة تفاحتين"
+      },
+      "complete_when": "false"
+    }
+  }
+}

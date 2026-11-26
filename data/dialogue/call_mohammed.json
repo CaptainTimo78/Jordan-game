@@ -1,0 +1,106 @@
+{
+  "id": "call_mohammed",
+  "lines": [
+    {
+      "branch": [
+        {
+          "if": "quest_active('mq01_homecoming') and not flag('in_mohammed_car')",
+          "goto": "airport"
+        },
+        {
+          "if": "quest_active('mq01_homecoming')",
+          "goto": "nextto"
+        },
+        {
+          "if": "is_friday() and time_between(13, 17)",
+          "goto": "mansaf"
+        },
+        {
+          "if": "time_between(0, 6)",
+          "goto": "late"
+        },
+        {
+          "goto": "normal"
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "حبيبي أنا برّا، السيارة البيضا! يلا!",
+      "tr": "Habibi ana barra, is-sayyara il-beida! Yalla!",
+      "en": "Habibi I'm outside, the white car! Come on!",
+      "id": "airport",
+      "goto": "end"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "إنت قاعد جنبي يا زلمة. ليش بتتصل؟",
+      "tr": "Inta 2a3ed jambi ya zalameh. Leish btittasel?",
+      "en": "You're sitting right next to me, man. Why are you calling?",
+      "id": "nextto",
+      "goto": "end"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "وينك؟! المنسف برد! إمّي بتسأل عنك كل دقيقتين!",
+      "tr": "Weinak?! El-mansaf bird! Immi bitis2al 3annak kol da2i2tein!",
+      "en": "Where are you?! The mansaf's going cold! My mom asks about you every two minutes!",
+      "id": "mansaf",
+      "goto": "end"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "[بصوت نايم] … مين؟ … سامي؟ الساعة كم يا زلمة؟",
+      "tr": "[b-sot nayem] … meen? … Sami? Is-sa3a kam ya zalameh?",
+      "en": "[half asleep] …who? …Sami? What time is it, man?",
+      "id": "late",
+      "do": [
+        "add_mood('mohammed', -0.1)"
+      ],
+      "goto": "end"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "أهلين! شو؟ كل إشي تمام بالشقة؟",
+      "tr": "Ahlein! Shu? Kol ishi tamam bish-sha22a?",
+      "en": "Hey! What's up? Everything OK at the flat?",
+      "id": "normal"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "بس حبيت أطمّن عليك.",
+          "tr": "Bas habbeit atamman 3aleik.",
+          "en": "Just checking in on you.",
+          "do": [
+            "add_affinity('mohammed', 1)"
+          ]
+        },
+        {
+          "ar": "شاورما الليلة؟",
+          "tr": "Shawerma il-leileh?",
+          "en": "Shawarma tonight?",
+          "do": [
+            "set_flag('shawarma_plan')"
+          ],
+          "goto": "shawarma"
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "الله يخليك. يلا بشوفك.",
+      "tr": "Allah ykhallik. Yalla bashoofak.",
+      "en": "Bless you. See you soon.",
+      "goto": "end"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "الساعة تنتين بالليل، عند المحل اللي بالدوّار. مش قبل.",
+      "tr": "Is-sa3a tintein bil-leil, 3ind il-mahal illi bid-duwwar. Mish 2abl.",
+      "en": "Two a.m., at the place on the circle. Not before — that's the rule.",
+      "id": "shawarma"
+    }
+  ]
+}

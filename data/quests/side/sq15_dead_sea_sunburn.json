@@ -1,0 +1,33 @@
+{
+  "id": "sq15_dead_sea_sunburn",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Sunscreen Is for Tourists",
+    "ar": "الكريم للسياح"
+  },
+  "summary": "Rami insists Ammanis don't need sunscreen at the Dead Sea. A short, painful lesson in pride.",
+  "prerequisites": "affinity('rami') >= 25 and is_weekend()",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Drive down 1,400 m to the lowest point on Earth",
+      "Float, read a newspaper",
+      "Mud",
+      "Regret"
+    ],
+    "outcomes": [
+      "lobster",
+      "listened_to_your_aunt"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Sunscreen Is for Tourists (not built yet)",
+        "ar": "الكريم للسياح"
+      },
+      "complete_when": "false"
+    }
+  }
+}

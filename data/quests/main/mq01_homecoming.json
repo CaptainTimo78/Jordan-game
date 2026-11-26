@@ -1,0 +1,115 @@
+{
+  "id": "mq01_homecoming",
+  "type": "main",
+  "chapter": 1,
+  "arc": "Thakira (ذاكرة) — Memory",
+  "title": {
+    "en": "Homecoming",
+    "ar": "العودة"
+  },
+  "summary": "Twenty-five years later, Sami lands at Queen Alia. Mohammed picks him up and drives him up Airport Road at golden hour to a borrowed flat in Abdoun.",
+  "start": "script",
+  "director": "res://scenes/sequences/opening/mq01_director.gd",
+  "start_stage": "landing",
+  "stages": {
+    "landing": {
+      "objective": {
+        "en": "Follow the signs to passport control",
+        "ar": "اتبع الإشارات للجوازات"
+      },
+      "complete_when": "flag('reached_passport')",
+      "next": "passport"
+    },
+    "passport": {
+      "objective": {
+        "en": "Hand your passport to the officer at booth 3",
+        "ar": "سلّم جوازك للضابط — الكشك ٣"
+      },
+      "complete_when": "flag('passed_passport')",
+      "next": "baggage"
+    },
+    "baggage": {
+      "objective": {
+        "en": "Find belt 2 and grab your bag (red, yellow ribbon)",
+        "ar": "الحزام ٢ — شنطة حمرا بشريطة صفرا"
+      },
+      "complete_when": "flag('got_bag')",
+      "next": "arrivals"
+    },
+    "arrivals": {
+      "objective": {
+        "en": "Head out through arrivals",
+        "ar": "اطلع من صالة القادمين"
+      },
+      "complete_when": "flag('reached_curb')",
+      "next": "phone_call"
+    },
+    "phone_call": {
+      "objective": {
+        "en": "Your phone is ringing — answer it (Tab)",
+        "ar": "تلفونك برن — ردّ (Tab)"
+      },
+      "complete_when": "flag('mohammed_called')",
+      "next": "meet"
+    },
+    "meet": {
+      "objective": {
+        "en": "Find Mohammed's white car at the curb",
+        "ar": "دوّر على سيارة محمد البيضا"
+      },
+      "marker": "mohammed",
+      "complete_when": "flag('in_mohammed_car')",
+      "next": "drive"
+    },
+    "drive": {
+      "objective": {
+        "en": "Ride up Airport Road with Mohammed — look around (mouse)",
+        "ar": "طريق المطار مع محمد"
+      },
+      "complete_when": "flag('arrived_abdoun')",
+      "next": "keys"
+    },
+    "keys": {
+      "objective": {
+        "en": "Go up to the flat",
+        "ar": "اطلع عالشقة"
+      },
+      "complete_when": "location() == 'apartment'",
+      "next": "home"
+    },
+    "home": {
+      "objective": {
+        "en": "Settle in — the fridge, the wardrobe, the balcony",
+        "ar": "ارتاح — التلاجة، الخزانة، البلكونة"
+      },
+      "outcomes": [
+        {
+          "if": "flag('balcony_view') and flag('ate_maqluba')",
+          "complete": "settled",
+          "do": [
+            "notify('Chapter 1 complete. Friday tomorrow: mansaf at 2.')"
+          ]
+        },
+        {
+          "if": "flag('balcony_view') and not flag('ate_maqluba')",
+          "complete": "skipped_dinner",
+          "do": [
+            "add_mood('mohammed', -0.05)",
+            "notify('Chapter 1 complete. (Um Mohammed will know about the maqluba.)')"
+          ]
+        }
+      ]
+    }
+  },
+  "on_complete": [
+    "set_flag('free_roam')",
+    "unlock_contact('layla')",
+    "unlock_contact('rami')",
+    "grow_memory(20)"
+  ],
+  "outcome_effects": {
+    "settled": [
+      "add_affinity('mohammed', 2)"
+    ]
+  }
+}

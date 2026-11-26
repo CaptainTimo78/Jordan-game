@@ -1,0 +1,32 @@
+{
+  "id": "sq11_service_taxi",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Line 6 Service",
+    "ar": "سرفيس خط ٦"
+  },
+  "summary": "Learn the shared service-taxi lines: wave one down, squeeze in, pass the fare forward hand to hand. Ride downtown like an Ammani.",
+  "prerequisites": "flag('free_roam')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Find the stop",
+      "Ride (pass coins forward for other passengers)",
+      "Get off at the right place by saying 'ala janab'"
+    ],
+    "outcomes": [
+      "mastered_service",
+      "ended_up_in_zarqa"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Line 6 Service (not built yet)",
+        "ar": "سرفيس خط ٦"
+      },
+      "complete_when": "false"
+    }
+  }
+}

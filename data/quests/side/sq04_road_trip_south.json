@@ -1,0 +1,38 @@
+{
+  "id": "sq04_road_trip_south",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Road Trip South",
+    "ar": "رحلة عالجنوب"
+  },
+  "summary": "A weekend down the Desert/King's Highway with Mohammed and Rami: Dead Sea float, Karak castle, Petra at dawn, a night under the stars in Wadi Rum.",
+  "prerequisites": "affinity('mohammed') >= 45 and is_weekend()",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Pick a route (Desert Highway fast vs King's Highway scenic)",
+      "Dead Sea: float, mud, sunburn",
+      "Petra: the Siq at 6 a.m.",
+      "Wadi Rum: Bedouin camp dinner (zarb), stars"
+    ],
+    "outcomes": [
+      "perfect_trip",
+      "car_broke_down_in_maan (still a perfect trip)"
+    ],
+    "timer": {
+      "stage": "petra",
+      "minutes": 2880,
+      "on_expire": "rushed"
+    }
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Road Trip South (not built yet)",
+        "ar": "رحلة عالجنوب"
+      },
+      "complete_when": "false"
+    }
+  }
+}

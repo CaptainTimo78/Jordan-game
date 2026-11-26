@@ -1,0 +1,17 @@
+{
+  "id": "apartment_fridge",
+  "lines": [
+    {
+      "speaker": "player",
+      "ar": "مقلوبة… وورقة بخط أم محمد: «سخّنها، لا تاكلها باردة».",
+      "tr": "Ma2loubeh… w wara2a b-khatt Um Mohammed: «Sakhkhinha, la takulha bardeh».",
+      "en": "Maqluba… and a note in Um Mohammed's handwriting: “Heat it up. Don't eat it cold.”"
+    },
+    {
+      "speaker": "player",
+      "ar": "(بتاكلها باردة. واقف قدّام التلاجة. أطيب إشي أكلته من سنين.)",
+      "tr": "(Btakulha bardeh. Wa2ef 2uddam it-tallajeh. Atyab ishi akalto min sneen.)",
+      "en": "(You eat it cold, standing at the fridge. The best thing you've eaten in years.)"
+    }
+  ]
+}

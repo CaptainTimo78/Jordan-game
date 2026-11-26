@@ -1,0 +1,89 @@
+{
+  "id": "airport_touts",
+  "speakers": {
+    "tout": {
+      "ar": "سائق تكسي",
+      "tr": "Sawwa2 taxi",
+      "en": "Taxi driver"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "tout",
+      "ar": "تكسي؟ تكسي! عمّان؟",
+      "tr": "Taxi? Taxi! 3amman?",
+      "en": "Taxi? Taxi! Amman?"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "قدّيش لعبدون؟",
+          "tr": "Addeish la-3abdoun?",
+          "en": "How much to Abdoun?",
+          "goto": "price"
+        },
+        {
+          "ar": "لا شكراً، في حدا جاي ياخدني.",
+          "tr": "La shukran, fi hada jay yakhudni.",
+          "en": "No thanks, someone's picking me up.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "speaker": "tout",
+      "ar": "عبدون؟ خمسة وعشرين ليرة، وعلى حسابي القهوة.",
+      "tr": "3abdoun? Khamse w 3ishreen lira, w 3ala hsabi il-ahweh.",
+      "en": "Abdoun? Twenty-five dinars, and the coffee's on me.",
+      "id": "price"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "خمسة وعشرين؟! العدّاد بقول خمستعش بالكتير.",
+          "tr": "Khamse w 3ishreen?! El-3addad bi2ool khamsta3sh bil-ktir.",
+          "en": "Twenty-five?! The meter says fifteen, tops.",
+          "do": [
+            "set_flag('haggled_taxi')"
+          ],
+          "goto": "haggle"
+        },
+        {
+          "ar": "ماشي… لا استنى، صاحبي جاي.",
+          "tr": "Mashi… la stanna, sahbi jay.",
+          "en": "Okay… no, wait, my friend's coming.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "speaker": "tout",
+      "ar": "خلص عشرين، عشانك. بس لأنك ابن بلد.",
+      "tr": "Khalas 3ishreen, 3ashanak. Bas la2annak ibn balad.",
+      "en": "Fine, twenty. For you. Only because you're one of us.",
+      "id": "haggle"
+    },
+    {
+      "speaker": "player",
+      "ar": "صاحبي جاي على كل حال. بس شكراً.",
+      "tr": "Sahbi jay 3ala kol hal. Bas shukran.",
+      "en": "My friend's coming anyway. Thanks though."
+    },
+    {
+      "speaker": "tout",
+      "ar": "الله معك يا غالي. إذا ما إجا، أنا هون.",
+      "tr": "Allah ma3ak ya ghali. Iza ma ija, ana hon.",
+      "en": "God be with you. If he doesn't show, I'm right here.",
+      "goto": "end"
+    },
+    {
+      "speaker": "tout",
+      "ar": "ماشي يا باشا، الله معك.",
+      "tr": "Mashi ya basha, Allah ma3ak.",
+      "en": "Alright boss, God be with you.",
+      "id": "bye"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "sq03_best_knafeh",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "The Best Knafeh in Al-Balad",
+    "ar": "أطيب كنافة بالبلد"
+  },
+  "summary": "Mohammed, Layla and Rami each swear by a different knafeh place downtown. Settle it — and find the stall Sami's grandfather took him to, which might not exist any more.",
+  "prerequisites": "flag('free_roam')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Taste at three downtown places (Meals.eat knafeh with each friend)",
+      "Use Nostalgic view to find the old stall's location in memory",
+      "Find out what became of it (the son runs it in Sweifieh now)"
+    ],
+    "outcomes": [
+      "crowned_a_winner",
+      "found_the_old_stall"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "The Best Knafeh in Al-Balad (not built yet)",
+        "ar": "أطيب كنافة بالبلد"
+      },
+      "complete_when": "false"
+    }
+  }
+}

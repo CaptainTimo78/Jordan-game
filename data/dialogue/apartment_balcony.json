@@ -1,0 +1,44 @@
+{
+  "id": "apartment_balcony",
+  "lines": [
+    {
+      "speaker": "player",
+      "ar": "الوادي. هون كنّا نلعب.",
+      "tr": "El-wadi. Hon kunna nil3ab.",
+      "en": "The wadi. This is where we used to play."
+    },
+    {
+      "speaker": "player",
+      "ar": "الضواو بتولّع عالجبل اللي قبال، وحدة ورا التانية، زي ما كانت.",
+      "tr": "Id-dawaw bitwalli3 3al-jabal illi 2bal, wahdeh wara it-tanyeh, zayy ma kanat.",
+      "en": "Lights come on across the next jebel, one after another, the way they used to."
+    },
+    {
+      "speaker": "player",
+      "ar": "بس الجسر… الجسر جديد.",
+      "tr": "Bas ij-jisr… ij-jisr jdeed.",
+      "en": "But the bridge… the bridge is new."
+    },
+    {
+      "speaker": "player",
+      "ar": "بذاكرتي ما في جسر. بس الوادي، وطابة، وصوت محمد بيصرّخ عليّ.",
+      "tr": "B-zakirti ma fi jisr. Bas il-wadi, w taabeh, w sot Mohammed biysarrikh 3alayy.",
+      "en": "In my memory there's no bridge. Just the wadi, a football, and Mohammed yelling at me.",
+      "if": "nostalgic()"
+    },
+    {
+      "speaker": "player",
+      "ar": "(في إشي بهالمنظر مش زي ما بتذكّره. — اضغط F2 وتطلّع مرة تانية.)",
+      "tr": "(Fi ishi b-hal-manzar mish zayy ma batzakkaro. — Press F2 w itTalla3 marra tanyeh.)",
+      "en": "(Something about this view isn't how I remember it. — Press F2 and look again.)",
+      "if": "not nostalgic()"
+    },
+    {
+      "do": [
+        "grow_memory(40)",
+        "set_flag('balcony_view')",
+        "send_text('mohammed', 'wsilt? nam mni7. w ma tinsa: bukra mansaf el-sa3a 2 😋', 'Get in ok? Sleep well. And do not forget: mansaf tomorrow at 2 😋')"
+      ]
+    }
+  ]
+}

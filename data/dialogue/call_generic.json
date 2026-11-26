@@ -1,0 +1,30 @@
+{
+  "id": "call_generic",
+  "speakers": {
+    "caller": {
+      "ar": "",
+      "tr": "",
+      "en": "Friend"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "caller",
+      "ar": "ألو؟ … أهلين! شو الأخبار؟",
+      "tr": "Alo? … Ahlein! Shu il-akhbar?",
+      "en": "Hello? …Hey! What's the news?"
+    },
+    {
+      "speaker": "player",
+      "ar": "كل إشي تمام. بس حبيت أسلّم.",
+      "tr": "Kol ishi tamam. Bas habbeit asallem.",
+      "en": "All good. Just wanted to say hi."
+    },
+    {
+      "speaker": "caller",
+      "ar": "الله يسلّمك. منشوفك قريب إن شاء الله.",
+      "tr": "Allah ysallmak. Minshoofak 2areeb inshallah.",
+      "en": "Bless you. See you soon, inshallah."
+    }
+  ]
+}

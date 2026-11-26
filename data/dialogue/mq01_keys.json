@@ -1,0 +1,75 @@
+{
+  "id": "mq01_keys",
+  "lines": [
+    {
+      "speaker": "mohammed",
+      "ar": "وصلنا. هاي العمارة، الطابق التالت. وهاي المفاتيح.",
+      "tr": "Wsilna. Hay il-3imara, it-tabe2 it-talet. W hay il-mafateeh.",
+      "en": "We're here. That's the building, third floor. And here are the keys.",
+      "do": [
+        "give('flat_keys')"
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "إمّي بعتتلك مقلوبة، بالتلاجة. إذا ما أكلتها رح تعرف، وما رح تسامحك.",
+      "tr": "Immi ba3tatlak ma2loubeh, bit-tallajeh. Iza ma akaltha rah ti3raf, w ma rah itsamhak.",
+      "en": "My mom sent you maqluba, it's in the fridge. If you don't eat it she'll know, and she won't forgive you."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "وبكرا الجمعة — منسف عند أهلي الساعة اتنين. مش سؤال.",
+      "tr": "W bukra ij-jum3a — mansaf 3ind ahli is-sa3a tnein. Mish su2al.",
+      "en": "And tomorrow's Friday — mansaf at my parents' at two. That's not a question."
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "رح أكون هناك. شكراً يا محمد، على كل إشي.",
+          "tr": "Rah akoon hunak. Shukran ya Mohammed, 3ala kol ishi.",
+          "en": "I'll be there. Thank you, Mohammed. For everything.",
+          "do": [
+            "add_affinity('mohammed', 3)",
+            "set_flag('promised_mansaf')"
+          ]
+        },
+        {
+          "ar": "اتنين؟ رح أحاول.",
+          "tr": "Tnein? Rah ahawel.",
+          "en": "Two? I'll try.",
+          "goto": "try"
+        }
+      ]
+    },
+    {
+      "goto": "night"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "«رح أحاول»؟! بالأردن «رح أحاول» يعني لأ. الساعة اتنين!",
+      "tr": "«Rah ahawel»?! Bil-Urdun «rah ahawel» ya3ni la2. Is-sa3a tnein!",
+      "en": "“I'll try”?! In Jordan “I'll try” means no. Two o'clock!",
+      "id": "try",
+      "do": [
+        "set_flag('promised_mansaf')"
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": {
+        "m": "يلا، تصبح على خير يا خوي.",
+        "f": "يلا، تصبحي على خير يا أختي."
+      },
+      "tr": {
+        "m": "Yalla, tisbah 3ala kheir ya khayy.",
+        "f": "Yalla, tisbahi 3ala kheir ya ukhti."
+      },
+      "en": {
+        "m": "Alright. Good night, brother.",
+        "f": "Alright. Good night, sister."
+      },
+      "id": "night"
+    }
+  ]
+}

@@ -35,6 +35,11 @@
           "yaw": 0,
           "approximate": true,
           "note": "QAIA arrivals curb"
+        },
+        "apartment_door": {
+          "lat": 31.944012,
+          "lon": 35.884405,
+          "note": "Entrance of 'Test Apartment Building' in the synthetic placeholder block."
         }
       },
       "scene": "res://world/open_world.tscn"

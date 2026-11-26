@@ -1,0 +1,37 @@
+{
+  "id": "airport_announcements",
+  "speakers": {
+    "announcer": {
+      "ar": "إعلان",
+      "tr": "I3lan",
+      "en": "Announcement"
+    }
+  },
+  "note": "Formal Arabic (MSA) like real announcements. Pick an entry with the id.",
+  "lines": [
+    {
+      "speaker": "announcer",
+      "ar": "السادة المسافرين، أهلاً وسهلاً بكم في مطار الملكة علياء الدولي.",
+      "tr": "As-sada al-musafireen, ahlan wa sahlan bikum fi matar al-malika 3alia ad-dawli.",
+      "en": "Ladies and gentlemen, welcome to Queen Alia International Airport.",
+      "id": "a0",
+      "goto": "end"
+    },
+    {
+      "speaker": "announcer",
+      "ar": "ركاب الرحلة واي إيه ١١٧ القادمة من فرانكفورت، أمتعتكم على الحزام رقم اثنين.",
+      "tr": "Rukkab ar-rihla YA 117 al-qadima min Frankfurt, amti3atukum 3ala al-hizam raqam ithnayn.",
+      "en": "Passengers of flight YA 117 from Frankfurt, your baggage is arriving at belt number two.",
+      "id": "a1",
+      "goto": "end"
+    },
+    {
+      "speaker": "announcer",
+      "ar": "حرصاً على سلامتكم، يرجى عدم ترك الأمتعة دون مراقبة.",
+      "tr": "Hirsan 3ala salamatikum, yurja 3adam tark al-amti3a doon muraqaba.",
+      "en": "For your safety, please do not leave your luggage unattended.",
+      "id": "a2",
+      "goto": "end"
+    }
+  ]
+}

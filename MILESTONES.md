@@ -1,0 +1,143 @@
+# Milestones
+
+Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
+
+## M0 — Project scaffold ✅
+- ✅ **Godot 4.7.1 project** (Forward+), autoloads in load order, global
+  shader uniforms, input bindings registered in code (keyboard + gamepad).
+- ✅ **EventBus architecture.** All content is JSON under `data/`.
+- ✅ **Core singletons:**
+  - GameState (flags, world vars, versioned saves)
+  - WorldClock (Amman prayer times, sun position, Friday, Ramadan flag)
+  - Relationships (affinity, mood, schedule- and prayer-aware availability)
+  - DialogueManager, QuestManager, Phone, Meals, AudioDirector (synth
+    placeholders), Locations, WorldStreamer
+- ✅ **Tooling:**
+  - `tools/check_scripts.gd`
+  - `tests/run_tests.gd`: 22 unit tests
+  - `tests/e2e_opening.gd`: plays chapter 1 end to end
+  - `tools/capture.gd`: screenshots under Xvfb
+- ✅ **Docs:** ARCHITECTURE, DATA_FORMATS, OSM_IMPORTER, design docs,
+  ATTRIBUTION.
+
+## M1 — Dual render mode ✅
+- ✅ **RenderProfile resources** (`modern.tres`, `nostalgic.tres`), switched
+  with F2 behind the CRT tube-off/on transition.
+- ✅ **One uber surface shader for all world materials,** driven by
+  globals:
+  - vertex snapping
+  - affine texture/pattern warping
+  - texel snapping
+  - faceted normals
+  - procedural limestone, asphalt, pavers, tiles, plaster, ground and planks
+  - night-lit windows
+- ✅ **ModeViewport:** ~240p internal resolution with nearest upscale,
+  5-bit colour + 4×4 Bayer dither at low resolution, crisp UI.
+- ✅ **ModeEnvironment:**
+  - Modern: SDFGI, SSAO, glow, volumetric haze, AgX.
+  - Nostalgic: depth-fog wall at `memory_reach`, flat ambient, linear tonemap.
+  - Hard orthogonal or soft 4-split shadows.
+- ✅ **EraLayer** (THEN/NOW content and physics): the kiosk vs café demo,
+  and the old vs domed airport ceiling.
+- ✅ **SkyController:** real sun for Amman with a golden-hour palette, and
+  night (lit windows).
+- ✅ **Test scene** `scenes/test/render_mode_test.tscn` with screenshots in
+  `docs/screenshots/`.
+
+## M2 — OSM importer + Abdoun block 🟡
+- ✅ **Pure-GDScript importer** (editor menu + CLI):
+  - OSM XML, SRTM → projected DEM
+  - road graph with smoothed elevations and graded bridges
+  - carriageway, painted kerbs, sidewalks, retaining skirts, markings
+  - junction plates with kerbed corners
+  - road-conformed terrain
+  - footprints → kit buildings, with frontage and shop detection
+  - lamps, street trees, parked cars, billboards
+  - tiles that need no GPU
+- ✅ **Modular kit** (18 pieces) and per-district styles (abdoun,
+  jabal_amman, airport_road, generic).
+- ✅ **RoadNetwork** with A* and cross-district merging. WorldStreamer:
+  threaded rings, floating origin, stubs.
+- ✅ **Projection** checked against the WGS84 geodesic (< 3 m over 27 km).
+  DEM heights sanity-tested.
+- 🟡 **Real Abdoun data not imported yet.** The build container couldn't
+  reach any OSM server (TLS resets). The slice runs on a **synthetic test
+  block** near Abdoun, on real terrain.
+  **→ Next:** download the extracts (`docs/GET_OSM_DATA.md`), import
+  `abdoun.json` + `airport_road.json`, and point the spawns/door at the
+  real building.
+- ⬜ **Importer gaps:** multipolygon relations, `layer` for stacked
+  interchanges, roof shapes, real stairs for *darraj*, mid/far LOD rings.
+
+## M3 — Opening sequence ✅ (greybox)
+- ✅ **Airport greybox:**
+  - gate lounge with a view of the plane, corridor of tourism ads
+  - passport hall (queue, booths, officer, gate)
+  - baggage hall (two moving carousels; your bag on belt 2 after a delay)
+  - customs, arrivals (greeters, kiosks, taxi touts), curb (canopy, yellow
+    taxis)
+  - THEN/NOW era layers
+- ✅ **Phone call → reunion → car.** The call is the user's line, "Yalla ya
+  habibi, ana barra!". Lines are gendered, and Mohammed remembers if you
+  already haggled with a tout.
+- ✅ **The drive:**
+  - passenger free-look; golden hour driven by the real sun
+  - two film jump cuts fired by dialogue events, advancing the clock
+  - Mohammed talks the whole way, with timed choices
+  - honking traffic; a procedural Airport Road (wedding halls, car
+    showrooms, billboards, median palms) on real terrain
+  - 🟡 The route is a **placeholder curve** until `airport_road.json` is
+    imported; RouteBuilder then switches to the real road graph
+    automatically.
+- ✅ **Arrival:**
+  - keys and the maqluba setup; Mohammed drives off
+  - the building door in the streamed block
+  - the flat: fridge (meal), wardrobe (outfits), bed (save/sleep), gas
+    canister (side-quest hook), balcony over a wadi-and-jebel backdrop
+    (memory beat, Arabizi text)
+- ✅ **UI:**
+  - HUD (objective, clock + next prayer, prompts, toasts, THEN/NOW badge)
+  - trilingual subtitles with choice gating
+  - phone (contacts with availability, call, texts, invites, settings)
+  - title and pause menus
+- ✅ **Placeholder voice:** syllable blips per speaker, OS TTS option,
+  silent option.
+
+## M4 — Systems pass ⬜ (next)
+- ⬜ **Mansaf scene** (`sq08`): eat standing, right hand only, rice-ball
+  rolling, the host refilling your plate, shake the coffee cup when done.
+  The data hooks already exist.
+- ⬜ **Player driving model** ("deliberately chaotic": late braking,
+  roundabout aggression, horn etiquette).
+- ⬜ **Ambient traffic on RoadNetwork lanes** in the open world.
+- ⬜ **Service-taxi (servees) lines** (`sq11`).
+- ⬜ **NPC schedules in the world:** shops closing for Jumu'ah, quiet
+  Fridays, Ramadan day/night inversion.
+- ⬜ **Phone invites** that turn into actual meet-ups (spawn friend, go
+  eat).
+- ⬜ **Wardrobe visuals; outfit-gated dialogue.**
+
+## M5 — City expansion ⬜
+- ⬜ **Import real data:** Abdoun, Airport Road, then Jabal Amman, Rainbow
+  Street, Downtown/Al-Balad (the Roman Theatre as a hand-built landmark),
+  Sweifieh. Stubs exist for each.
+- ⬜ **Mid/far LOD rings and city skyline silhouettes.**
+- ⬜ **THEN-era landmark variants** (~10–15): Abdoun Bridge (absent),
+  Abdali bus station, the old cinema, Teta's street.
+
+## M6 — Story ⬜
+- ⬜ **Chapter 2 (Friday):** mansaf at Mohammed's parents' and the first
+  conversation about the house.
+- ⬜ **Layla, Khalto Hala's lunch** (`sq06`), the house-sale throughline,
+  and memory-reach progression.
+- ⬜ **The memory replay that turns out to be wrong;** the toggle as the
+  ending choice.
+
+## Known issues / notes
+- **Lavapipe.** Screenshots and the e2e bot run on lavapipe (software
+  Vulkan). Expect higher frame rates on a real GPU, and tune SDFGI cascades
+  for performance there.
+- **TTS** depends on OS voices. Arabic voices are rarely installed, so TTS
+  reads the English line.
+- **Prayer twilight angles** (18°/18°) are a starting point. Verify them
+  against the Awqaf timetable.

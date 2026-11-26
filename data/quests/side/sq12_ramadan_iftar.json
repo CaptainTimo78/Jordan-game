@@ -1,0 +1,32 @@
+{
+  "id": "sq12_ramadan_iftar",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "First Iftar Back",
+    "ar": "أول فطور برمضان"
+  },
+  "summary": "If you play into Ramadan: the city goes quiet before sunset and explodes after the cannon. Break the fast with a family who insists you join them.",
+  "prerequisites": "ramadan()",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Fast-hours city (shops closed, NPCs irritable)",
+      "The maghrib cannon / adhan",
+      "Qatayef run after iftar"
+    ],
+    "outcomes": [
+      "joined_the_family",
+      "broke_fast_alone"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "First Iftar Back (not built yet)",
+        "ar": "أول فطور برمضان"
+      },
+      "complete_when": "false"
+    }
+  }
+}

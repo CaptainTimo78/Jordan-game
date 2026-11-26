@@ -1,0 +1,33 @@
+{
+  "id": "sq05_taxi_fare",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "The Meter Is Broken",
+    "ar": "العدّاد خربان"
+  },
+  "summary": "Every taxi you take has a meter that is 'broken'. Learn to haggle, or learn to insist on the meter, or just download the ride-hailing app like everyone else.",
+  "prerequisites": "flag('free_roam')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Hail a yellow taxi",
+      "Fare argument (dialogue skill check: tone, local phrases)",
+      "Pay / walk / call Rami"
+    ],
+    "outcomes": [
+      "fair_price",
+      "ripped_off",
+      "got_out_and_walked"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "The Meter Is Broken (not built yet)",
+        "ar": "العدّاد خربان"
+      },
+      "complete_when": "false"
+    }
+  }
+}

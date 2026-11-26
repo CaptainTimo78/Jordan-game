@@ -1,0 +1,55 @@
+{
+  "id": "call_khalto_hala",
+  "speakers": {
+    "khalto_hala": {
+      "ar": "خالتو هالة",
+      "tr": "Khalto Hala",
+      "en": "Khalto Hala"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "khalto_hala",
+      "ar": "إجيت؟! إجيت وما اتصلت فيّ؟! سمعت من أم محمد!",
+      "tr": "Ijeet?! Ijeet w ma ittasalt fiyyi?! Smi3et min Um Mohammed!",
+      "en": "You came?! You came and didn't call me?! I heard it from Um Mohammed!"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "خالتو! لسّا واصل، والله.",
+          "tr": "Khalto! Lissa wasel, wallah.",
+          "en": "Khalto! I only just landed, I swear.",
+          "do": [
+            "add_affinity('khalto_hala', 1)"
+          ]
+        },
+        {
+          "ar": "آسف يا خالتو، معك حق.",
+          "tr": "Asif ya khalto, ma3ik ha2.",
+          "en": "Sorry, Khalto, you're right.",
+          "do": [
+            "add_affinity('khalto_hala', 2)"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "khalto_hala",
+      "ar": "طيب. السبت الغدا عندي. ولا تجيب إشي. [يعني جيب كنافة.]",
+      "tr": "Tayyeb. Is-sabt il-ghada 3indi. W la tjeeb ishi. [ya3ni jeeb knafeh.]",
+      "en": "Fine. Saturday, lunch at mine. Don't bring anything. [Translation: bring knafeh.]",
+      "do": [
+        "set_flag('khalto_lunch_invite')"
+      ]
+    },
+    {
+      "speaker": "khalto_hala",
+      "ar": "وشو بالنسبة لبيت ستّك؟ … بنحكي السبت.",
+      "tr": "W shu bin-nisbeh la-beit sittak? … Binihki is-sabt.",
+      "en": "And about your Teta's house… we'll talk Saturday.",
+      "if": "flag('knows_house_sale')"
+    }
+  ]
+}

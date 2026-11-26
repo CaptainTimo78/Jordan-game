@@ -21,7 +21,8 @@ func load_file(path: String) -> Error:
 		return err
 	sources.append(path)
 	var current_way: Dictionary = {}
-	var current_node_id := -1
+	var current_node_id := 0
+	var in_node := false          # ids can be negative (unsaved OSM data), so track this separately
 	var current_tags: Dictionary = {}
 	while parser.read() == OK:
 		var t := parser.get_node_type()
@@ -36,8 +37,7 @@ func load_file(path: String) -> Error:
 						nodes[id] = Vector2(lat, lon)
 					current_node_id = id
 					current_tags = {}
-					if parser.is_empty():
-						current_node_id = -1
+					in_node = not parser.is_empty()
 				"way":
 					current_way = {"id": int(parser.get_named_attribute_value_safe("id")),
 						"nodes": PackedInt64Array(), "tags": {}}
@@ -52,7 +52,7 @@ func load_file(path: String) -> Error:
 					var v := parser.get_named_attribute_value_safe("v")
 					if not current_way.is_empty():
 						current_way.tags[k] = v
-					elif current_node_id >= 0:
+					elif in_node:
 						current_tags[k] = v
 				"relation":
 					current_way = {}
@@ -63,9 +63,9 @@ func load_file(path: String) -> Error:
 						_finish_way(current_way)
 					current_way = {}
 				"node":
-					if current_node_id >= 0 and not current_tags.is_empty():
+					if in_node and not current_tags.is_empty():
 						node_tags[current_node_id] = current_tags
-					current_node_id = -1
+					in_node = false
 					current_tags = {}
 	return OK
 

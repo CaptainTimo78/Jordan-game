@@ -1,0 +1,37 @@
+{
+  "id": "sq01_wasta",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "Wasta",
+    "ar": "واسطة"
+  },
+  "summary": "Your Jordanian ID renewal is stuck at the Civil Status department. The queue is three days long, or you can call a cousin of a friend of Mohammed's uncle. Every favour you take is a favour you owe.",
+  "prerequisites": "flag('free_roam')",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Visit the Civil Status office (queue minigame, ticket numbers called in Arabic)",
+      "Call around for wasta: Mohammed / Khalto Hala / Rami each know 'someone'",
+      "Pay the favour back (drive someone's mother to a clinic, attend a funeral)"
+    ],
+    "outcomes": [
+      "done_honest (waited three days, small affinity with the clerk)",
+      "done_wasta (fast, but you now owe Abu Fadi)"
+    ],
+    "timer": {
+      "stage": "queue",
+      "minutes": 4320,
+      "on_expire": "missed_appointment"
+    }
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "Wasta (not built yet)",
+        "ar": "واسطة"
+      },
+      "complete_when": "false"
+    }
+  }
+}

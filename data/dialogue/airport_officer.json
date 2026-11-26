@@ -1,0 +1,107 @@
+{
+  "id": "airport_officer",
+  "speakers": {
+    "officer": {
+      "ar": "ضابط الجوازات",
+      "tr": "Dabit ij-jawazat",
+      "en": "Passport officer"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "officer",
+      "ar": "الجواز.",
+      "tr": "Ij-jawaz.",
+      "en": "Passport."
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "تفضّل.",
+          "tr": "Tfaddal.",
+          "en": "Here you go."
+        },
+        {
+          "ar": "مرحبا! أول مرة من زمان.",
+          "tr": "Marhaba! Awwal marra min zaman.",
+          "en": "Hi! First time in a long time."
+        }
+      ]
+    },
+    {
+      "speaker": "officer",
+      "ar": "أردني؟ … آخر ختم دخول، ألفين وواحد.",
+      "tr": "Urduni? … Akher khatm dukhool, alfein w wahad.",
+      "en": "Jordanian? …Last entry stamp, two thousand and one."
+    },
+    {
+      "speaker": "officer",
+      "ar": {
+        "m": "خمسة وعشرين سنة يا زلمة؟ وين كنت؟",
+        "f": "خمسة وعشرين سنة يا ستّ؟ وين كنتِ؟"
+      },
+      "tr": {
+        "m": "Khamse w 3ishreen sene ya zalameh? Wein kunt?",
+        "f": "Khamse w 3ishreen sene ya sitt? Wein kunti?"
+      },
+      "en": "Twenty-five years? Where have you been?"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "برّا. الحياة أخذتني.",
+          "tr": "Barra. El-hayah akhadatni.",
+          "en": "Abroad. Life happened."
+        },
+        {
+          "ar": "بصراحة؟ ما بعرف.",
+          "tr": "Bsaraha? Ma ba3ref.",
+          "en": "Honestly? I don't know.",
+          "do": [
+            "set_flag('told_officer_dont_know')"
+          ]
+        },
+        {
+          "ar": "قصة طويلة يا باشا.",
+          "tr": "Qissa tawileh ya basha.",
+          "en": "Long story, boss.",
+          "goto": "laugh"
+        }
+      ]
+    },
+    {
+      "goto": "welcome"
+    },
+    {
+      "speaker": "officer",
+      "ar": "[يضحك] كلّها قصص طويلة هون.",
+      "tr": "[yidhak] Kollha qisas tawileh hon.",
+      "en": "[laughs] Every story here is a long one.",
+      "id": "laugh"
+    },
+    {
+      "speaker": "officer",
+      "ar": {
+        "m": "المهم إنك رجعت. الحمد لله عالسلامة.",
+        "f": "المهم إنك رجعتي. الحمد لله عالسلامة."
+      },
+      "tr": {
+        "m": "El-muhemm ennak rje3et. El-hamdulillah 3as-salameh.",
+        "f": "El-muhemm ennik rje3ti. El-hamdulillah 3as-salameh."
+      },
+      "en": "What matters is you came back. Thank God you're here safe.",
+      "id": "welcome",
+      "do": [
+        "set_flag('passed_passport')"
+      ]
+    },
+    {
+      "speaker": "officer",
+      "ar": "يلا، أهلاً وسهلاً بالأردن.",
+      "tr": "Yalla, ahlan wa sahlan bil-Urdun.",
+      "en": "Go on. Welcome to Jordan."
+    }
+  ]
+}

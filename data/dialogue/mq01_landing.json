@@ -1,0 +1,33 @@
+{
+  "id": "mq01_landing",
+  "note": "Sami's inner voice walking off the plane. Hints at the F2 memory view.",
+  "lines": [
+    {
+      "speaker": "player",
+      "ar": "خمسة وعشرين سنة.",
+      "tr": "Khamse w 3ishreen sene.",
+      "en": "Twenty-five years."
+    },
+    {
+      "speaker": "player",
+      "ar": "آخر مرة كنت هون، كان عمري إحدعش سنة، وكنت بعيّط بآخر التكسي.",
+      "tr": "Akher marra kunt hon, kan 3omri ihda3shar sene, w kunt b3ayyet b-akher it-taxi.",
+      "en": "Last time I was here I was eleven, crying in the back of a taxi."
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "speaker": "player",
+      "ar": "كل إشي صار… كبير.",
+      "tr": "Kol ishi sar… kbeer.",
+      "en": "Everything is so… big now."
+    },
+    {
+      "speaker": "player",
+      "ar": "بتذكّر سقف واطي. خشب بنّي. وهاتف عمومي عالحيط.",
+      "tr": "Batzakkar sa2f wati. Khashab benni. W hatif 3umumi 3al-heit.",
+      "en": "I remember a low ceiling. Brown wood. A payphone on the wall."
+    }
+  ]
+}

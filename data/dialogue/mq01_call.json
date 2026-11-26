@@ -1,0 +1,76 @@
+{
+  "id": "mq01_call",
+  "lines": [
+    {
+      "speaker": "mohammed",
+      "ar": {
+        "m": "ألو؟ وينك يا زلمة؟!",
+        "f": "ألو؟ وينك يا بنت؟!"
+      },
+      "tr": {
+        "m": "Alo? Weinak ya zalameh?!",
+        "f": "Alo? Weinik ya bint?!"
+      },
+      "en": "Hello? Where are you?!"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "محمد؟! هلّق طلعت. إنت هون؟",
+          "tr": "Mohammed?! Hala2 tla3et. Inta hon?",
+          "en": "Mohammed?! I just got out. You're here?"
+        },
+        {
+          "ar": "حمّودة! إنت؟",
+          "tr": "Hamoudeh! Inta?",
+          "en": "Hamoudeh! Is that you?",
+          "do": [
+            "add_affinity('mohammed', 2)"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "يلّا يا حبيبي، أنا برّا!",
+      "tr": "Yalla ya habibi, ana barra!",
+      "en": "Yalla ya habibi, I'm outside!"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "السيارة البيضا، الفلاشر شغّال. لا تتأخر، الشرطي بدّه يكتبلي مخالفة.",
+      "tr": "Is-sayyara il-beida, il-flasher sha33al. La tit2akhar, ish-shurti biddo yiktibli mukhalfeh.",
+      "en": "White car, hazards on. Don't be long, the cop wants to write me a ticket."
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "و please لا تاخد تكسي، بيشلّحوك. خمسة وعشرين ليرة لعبدون؟ ناس مجانين.",
+      "tr": "W please la takhud taxi, bishallhook. Khamse w 3ishreen lira la-3abdoun? Nas majaneen.",
+      "en": "And please don't take a taxi, they'll rob you. Twenty-five JD to Abdoun? People are crazy.",
+      "if": "not flag('haggled_taxi')"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "استنى… سألت واحد؟ حبيبي إلك خمس دقايق بالبلد!",
+      "tr": "Istanna… sa2alt wahad? Habibi ilak khams da2ayi2 bil-balad!",
+      "en": "Wait… you already asked one? Habibi, you've been in the country five minutes!",
+      "if": "flag('haggled_taxi')"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": {
+        "m": "يلا، ناطرك.",
+        "f": "يلا، ناطرتك."
+      },
+      "tr": {
+        "m": "Yalla, natrak.",
+        "f": "Yalla, natrik."
+      },
+      "en": "Come on, I'm waiting.",
+      "do": [
+        "set_flag('mohammed_called')"
+      ]
+    }
+  ]
+}
