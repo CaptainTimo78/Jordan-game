@@ -23,6 +23,8 @@ var driving := false
 var passenger_cam: Camera3D
 var driver: NPC
 var door: Interactable
+var _body: MeshInstance3D
+var _interior: MeshInstance3D
 
 var _look_yaw := 0.0
 var _look_pitch := -0.05
@@ -33,10 +35,10 @@ static var _mesh_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	var mi := MeshInstance3D.new()
-	mi.name = "Body"
-	mi.mesh = _body_mesh(paint)
-	add_child(mi)
+	_body = MeshInstance3D.new()
+	_body.name = "Body"
+	_body.mesh = _body_mesh(paint)
+	add_child(_body)
 	var sb := StaticBody3D.new()
 	sb.collision_layer = 1
 	var cs := CollisionShape3D.new()
@@ -89,6 +91,23 @@ func make_passenger_camera_current() -> void:
 	passenger_cam.current = true
 	_look_yaw = 0.0
 	_look_pitch = -0.05
+	set_interior_view(true)
+
+
+## Inside the car we hide the closed greybox body (its tinted glass would block
+## the view) and show an open interior shell instead.
+func set_interior_view(on: bool) -> void:
+	if on and _interior == null:
+		var mb := MeshBuilder.new()
+		mb.color = paint
+		KitMeshFactory.car_interior(mb)
+		_interior = MeshInstance3D.new()
+		_interior.name = "Interior"
+		_interior.mesh = mb.commit()
+		add_child(_interior)
+	if _interior:
+		_interior.visible = on
+	_body.visible = not on
 
 
 func set_route(points: PackedVector3Array, speeds := PackedFloat32Array(), start_s := 0.0) -> void:

@@ -16,6 +16,21 @@ func test_building_assembler_is_deterministic() -> void:
 	check(a.shell.collision_faces.size() > 0, "shell has collision")
 
 
+func test_kit_transforms_are_right_handed() -> void:
+	# Both polygon windings, every edge direction: no mirrored pieces.
+	var style: BuildingStyle = load("res://world/kit/styles/jabal_amman.tres")
+	for pts in [PackedVector2Array([Vector2(0, 0), Vector2(16, 0), Vector2(16, 12), Vector2(0, 12)]),
+			PackedVector2Array([Vector2(0, 0), Vector2(0, 12), Vector2(16, 12), Vector2(16, 0)]),
+			PackedVector2Array([Vector2(0, 0), Vector2(10, -6), Vector2(18, 6), Vector2(6, 14)])]:
+		var out := KitOutput.new()
+		BuildingAssembler.assemble(out, pts, 0.0, 1.0, style, 77, {"frontage_edges": [0], "shop_edges": [0, 1, 2, 3]})
+		for id in out.instances:
+			for xf in out.instances[id].xf:
+				check(xf.basis.determinant() > 0.0, "%s placed with a mirrored basis" % id)
+		for l in out.labels:
+			check(l.xf.basis.determinant() > 0.0, "sign label mirrored")
+
+
 func test_tiny_footprints_are_skipped() -> void:
 	var out := KitOutput.new()
 	var r := BuildingAssembler.assemble(out, PackedVector2Array([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2)]), 0, 0, BuildingStyle.new(), 1)

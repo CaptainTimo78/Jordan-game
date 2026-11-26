@@ -14,7 +14,7 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
     placeholders), Locations, WorldStreamer
 - ✅ **Tooling:**
   - `tools/check_scripts.gd`
-  - `tests/run_tests.gd`: 22 unit tests
+  - `tests/run_tests.gd`: 26 unit tests
   - `tests/e2e_opening.gd`: plays chapter 1 end to end
   - `tools/capture.gd`: screenshots under Xvfb
 - ✅ **Docs:** ARCHITECTURE, DATA_FORMATS, OSM_IMPORTER, design docs,
@@ -132,6 +132,17 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
   and memory-reach progression.
 - ⬜ **The memory replay that turns out to be wrong;** the toggle as the
   ending choice.
+
+## Fixed during the slice (worth remembering)
+- **Mirrored facade pieces.** Kit pieces on half of all wall orientations
+  were mirrored: left-handed bases culled the window glass and flipped sign
+  text. Facade space is now always right-handed, and a unit test covers it.
+- **Negative OSM ids.** The parser dropped tags on nodes with negative ids,
+  which is how unsaved and synthetic OSM data is numbered.
+- **Headless MultiMesh data.** Instance data saved headless came out as
+  zeros, so tiles now store it themselves in `KitMultiMesh`.
+- **Passenger view.** From the passenger seat the opaque tinted windscreen
+  blocked the view. The car now swaps to an open interior shell.
 
 ## Known issues / notes
 - **Lavapipe.** Screenshots and the e2e bot run on lavapipe (software

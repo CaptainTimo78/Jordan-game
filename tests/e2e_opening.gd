@@ -145,6 +145,8 @@ func _snap(name: String) -> void:
 	var img := root.get_texture().get_image()
 	var path := ProjectSettings.globalize_path("res://tests/output/e2e_%s.png" % name)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if not FileAccess.file_exists(path.get_base_dir().path_join(".gdignore")):
+		FileAccess.open(path.get_base_dir().path_join(".gdignore"), FileAccess.WRITE)
 	img.save_png(path)
 	print("[e2e] screenshot ", path.get_file())
 

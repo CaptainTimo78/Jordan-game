@@ -101,8 +101,11 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 			continue
 		var dir2 := d2 / length
 		var n2 := Vector2(dir2.y, -dir2.x) if ccw else Vector2(-dir2.y, dir2.x)
-		var dir := Vector3(dir2.x, 0, dir2.y)
 		var n := Vector3(n2.x, 0, n2.y)
+		# Facade space must be right-handed (X = Y × Z) or single-sided pieces
+		# (glass) get culled and sign text mirrors. So X runs along the wall in
+		# whichever direction keeps it right-handed.
+		var dir := Vector3.UP.cross(n).normalized()
 		var basis := Basis(dir, Vector3.UP, n)
 		var count := maxi(1, floori(length / style.bay_width))
 		var bay := length / count

@@ -34,7 +34,10 @@ func _process(_delta: float) -> bool:
 		root.get_node("RenderMode").toggle()
 	if frames >= target_frames:
 		var out: String = args.get("out", "tests/output/capture.png")
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://").path_join(out.get_base_dir()))
+		var out_dir := ProjectSettings.globalize_path("res://").path_join(out.get_base_dir())
+		DirAccess.make_dir_recursive_absolute(out_dir)
+		if not FileAccess.file_exists(out_dir.path_join(".gdignore")):
+			FileAccess.open(out_dir.path_join(".gdignore"), FileAccess.WRITE)
 		var img := root.get_texture().get_image()
 		var err := img.save_png(ProjectSettings.globalize_path("res://").path_join(out))
 		print("capture: saved %s (%dx%d) err=%d" % [out, img.get_width(), img.get_height(), err])

@@ -126,6 +126,7 @@ func _stage_keys() -> void:
 	var car: Car = drive.car if drive else null
 	if car:
 		var out := car.global_position + car.global_basis.x * 2.1 + Vector3(0, 0.4, 0)
+		car.set_interior_view(false)
 		player.exit_vehicle(out, car.global_rotation.y + PI * 0.5)
 		WorldStreamer.set_target(player)
 		_drive_off(car)

@@ -340,10 +340,11 @@ func _ceilings() -> void:
 	# NOW: shallow concrete domes on a grid (immigration, baggage, arrivals halls).
 	for z in [80.0, 98.0, 116.0, 134.0, 152.0, 170.0, 188.0]:
 		for x in [-21.0, -7.0, 7.0, 21.0]:
-			if z == 80.0 and absf(x) < 8.0:
-				pass
 			_dome(Vector3(x, 9.0, z - 6.0), 7.2)
-	_mb_now.box("ceiling_dome", Vector3(0, 9.0, 120), Vector3(60, 0.3, 140), Basis.IDENTITY)
+	# Roof slab at the dome crowns, so the domes read as recessed into it.
+	_mb_now.box("ceiling_dome", Vector3(0, 9.0 + 7.2 * 0.4 + 0.15, 120), Vector3(60, 0.3, 140), Basis.IDENTITY)
+	for z in range(70, 191, 18):
+		_mb_now.box("ceiling_dome", Vector3(0, 8.85, z), Vector3(60, 0.3, 0.5))
 	# THEN: low suspended tile ceiling with strip lights + wood panelling.
 	_mb_then.box("ceiling_old", Vector3(0, 4.2, 120), Vector3(60, 0.15, 140))
 	for z in range(54, 190, 6):

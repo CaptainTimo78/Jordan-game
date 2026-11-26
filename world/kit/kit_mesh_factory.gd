@@ -273,6 +273,27 @@ static func car_body(mb: MeshBuilder) -> void:
 	mb.box("metal_dark", Vector3(0, 0.42, 2.21), Vector3(1.7, 0.16, 0.06))
 
 
+## What the passenger sees from inside: hood, dashboard, pillars, roof frame,
+## door tops and seats — no glass, so the view out stays clear.
+static func car_interior(mb: MeshBuilder) -> void:
+	mb.box("car_paint", Vector3(0, 0.78, -1.45), Vector3(1.76, 0.3, 1.5))
+	mb.box("metal_dark", Vector3(0, 0.98, -0.72), Vector3(1.6, 0.2, 0.45))
+	mb.box("metal_dark", Vector3(-0.42, 1.12, -0.62), Vector3(0.36, 0.36, 0.06), Basis(Vector3.RIGHT, deg_to_rad(-20)))
+	for sx in [-1.0, 1.0]:
+		mb.beam("car_paint", Vector3(0.79 * sx, 0.95, -0.95), Vector3(0.72 * sx, 1.4, -0.35), 0.07)
+		mb.beam("car_paint", Vector3(0.72 * sx, 1.4, -0.35), Vector3(0.72 * sx, 1.4, 1.3), 0.06)
+		mb.beam("car_paint", Vector3(0.8 * sx, 0.95, 0.35), Vector3(0.74 * sx, 1.4, 0.3), 0.08)
+		mb.box("car_paint", Vector3(0.82 * sx, 0.9, 0.2), Vector3(0.06, 0.12, 2.2))
+	mb.box("car_paint", Vector3(0, 1.42, 0.5), Vector3(1.48, 0.04, 1.7))
+	mb.beam("car_paint", Vector3(-0.72, 1.4, -0.35), Vector3(0.72, 1.4, -0.35), 0.06)
+	mb.box("fabric_sofa", Vector3(0.42, 0.6, 0.35), Vector3(0.55, 0.15, 0.55))
+	mb.box("fabric_sofa", Vector3(-0.42, 0.6, 0.35), Vector3(0.55, 0.15, 0.55))
+	mb.box("fabric_sofa", Vector3(-0.42, 0.95, 0.62), Vector3(0.55, 0.65, 0.12))
+	mb.box("fabric_sofa", Vector3(0, 0.75, 1.3), Vector3(1.5, 0.45, 0.5))
+	mb.box("fabric_red", Vector3(0.1, 1.33, -0.42), Vector3(0.08, 0.08, 0.02))
+	mb.beam("fabric_red", Vector3(0.1, 1.38, -0.42), Vector3(0.1, 1.28, -0.42), 0.01)
+
+
 static func _billboard(mb: MeshBuilder) -> void:
 	mb.cylinder("metal_dark", Vector3.ZERO, 0.25, 7.0, 8)
 	mb.box("metal_dark", Vector3(0, 8.6, 0), Vector3(6.2, 3.2, 0.3))

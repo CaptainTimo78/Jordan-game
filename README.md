@@ -8,7 +8,12 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 
 | Modern | Nostalgic |
 |---|---|
-| ![modern](docs/screenshots/render_test_modern.png) | ![nostalgic](docs/screenshots/render_test_nostalgic.png) |
+| ![modern](docs/screenshots/render_test_modern.jpg) | ![nostalgic](docs/screenshots/render_test_nostalgic.jpg) |
+| ![](docs/screenshots/drive_modern.jpg) Airport Road with Mohammed, golden hour | ![](docs/screenshots/drive_nostalgic.jpg) the same moment, remembered |
+| ![](docs/screenshots/balcony_modern.jpg) the balcony in Abdoun | ![](docs/screenshots/balcony_nostalgic.jpg) memory reach as the fog wall |
+| ![](docs/screenshots/baggage_modern.jpg) today's domed terminal (NOW) | ![](docs/screenshots/baggage_nostalgic.jpg) the old terminal's low ceiling (THEN) |
+
+![night](docs/screenshots/street_night_closeup.jpg)
 
 ## Run
 - **Requires** Godot **4.7.1** (Forward+).
