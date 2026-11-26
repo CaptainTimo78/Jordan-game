@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DistrictDef" format=3]
+
+[ext_resource type="Script" path="res://world/district_def.gd" id="1_06j1a"]
+
+[resource]
+script = ExtResource("1_06j1a")
+id = "placeholder_block"
+name_en = "Test block (synthetic, near Abdoun)"
+name_ar = "حي تجريبي"
+status = 1
+notes = "SYNTHETIC test data (tests/fixtures/synthetic_block.osm) with real SRTM terrain. Not real streets.
+Imported 2026-11-26 from res://tests/fixtures/synthetic_block.osm"
+center_lat = 31.945
+center_lon = 35.8845
+tile_dir = "res://world/tiles/placeholder_block"
+tiles = Array[Vector2i]([Vector2i(-8, 0), Vector2i(-8, 1), Vector2i(-8, 2), Vector2i(-8, 3), Vector2i(-7, 0), Vector2i(-7, 1), Vector2i(-7, 2), Vector2i(-7, 3), Vector2i(-6, 0), Vector2i(-6, 1), Vector2i(-6, 2), Vector2i(-6, 3), Vector2i(-5, 0), Vector2i(-5, 1), Vector2i(-5, 2), Vector2i(-5, 3)])
+road_network_path = "res://world/districts/placeholder_block_roads.res"

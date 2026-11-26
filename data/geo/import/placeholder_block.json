@@ -1,0 +1,12 @@
+{
+  "_comment": "SYNTHETIC placeholder district so the slice is playable before the real OSM extracts exist. Replace by importing abdoun.json (see docs/GET_OSM_DATA.md), then delete world/districts/placeholder_block.tres and world/tiles/placeholder_block/.",
+  "district": "placeholder_block",
+  "name_en": "Test block (synthetic, near Abdoun)",
+  "name_ar": "حي تجريبي",
+  "notes": "SYNTHETIC test data (tests/fixtures/synthetic_block.osm) with real SRTM terrain. Not real streets.",
+  "inputs": ["res://tests/fixtures/synthetic_block.osm"],
+  "bbox": [31.9415, 35.8800, 31.9485, 35.8890],
+  "style": "res://world/kit/styles/abdoun.tres",
+  "terrain_step": 4.0,
+  "ambience": "city"
+}

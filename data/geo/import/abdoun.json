@@ -1,0 +1,10 @@
+{
+  "district": "abdoun",
+  "name_en": "Abdoun",
+  "name_ar": "عبدون",
+  "inputs": ["res://data/geo/raw/abdoun.osm"],
+  "bbox": [31.938, 35.872, 31.958, 35.902],
+  "style": "res://world/kit/styles/abdoun.tres",
+  "terrain_step": 4.0,
+  "ambience": "city"
+}

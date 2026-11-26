@@ -55,21 +55,14 @@ func build(parent: Node3D, scene_owner: Node = null, prefix := "") -> void:
 	ids.sort()
 	for id in ids:
 		var e: Dictionary = instances[id]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = true
-		mm.mesh = Kit.mesh(id)
-		mm.instance_count = e.xf.size()
-		for i in e.xf.size():
-			mm.set_instance_transform(i, e.xf[i])
-			mm.set_instance_color(i, e.color[i])
-			mm.set_instance_custom_data(i, Color(e.custom[i], 0, 0, 0))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = prefix + "Kit_" + id
-		mmi.multimesh = mm
-		parent.add_child(mmi)
-		_own(mmi, scene_owner)
+		var kmm := KitMultiMesh.new()
+		kmm.name = prefix + "Kit_" + id
+		kmm.piece = id
+		kmm.set_instances(e.xf, e.color, e.custom)
+		# _ready() builds the MultiMesh once this is in the tree; tiles saved
+		# offline keep only the compact instance data.
+		parent.add_child(kmm)
+		_own(kmm, scene_owner)
 	if not labels.is_empty():
 		var font: Font = load(SIGN_FONT)
 		var holder := Node3D.new()

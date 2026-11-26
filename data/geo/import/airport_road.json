@@ -1,0 +1,13 @@
+{
+  "district": "airport_road",
+  "name_en": "Airport Road",
+  "name_ar": "طريق المطار",
+  "mode": "corridor",
+  "corridor_classes": ["motorway", "trunk", "primary"],
+  "corridor_padding_tiles": 1,
+  "inputs": ["res://data/geo/raw/corridor.osm", "res://data/geo/raw/airport.osm"],
+  "bbox": [31.70, 35.84, 31.962, 36.01],
+  "style": "res://world/kit/styles/airport_road.tres",
+  "terrain_step": 8.0,
+  "ambience": "city"
+}
