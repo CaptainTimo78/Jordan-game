@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RenderProfile" format=3]
+
+[ext_resource type="Script" path="res://render/render_profile.gd" id="1_ehaa0"]
+
+[resource]
+script = ExtResource("1_ehaa0")
+msaa = 1
+screen_space_aa = 1
+vignette = 0.14
+grain = 0.012
+saturation = 1.04
+tint = Color(1, 0.99, 0.965, 1)
+shadow_filter_quality = 3
+shadow_max_distance = 300.0

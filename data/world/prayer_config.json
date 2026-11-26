@@ -1,0 +1,13 @@
+{
+  "_comment": "Prayer-time parameters for Amman. Jordan has been on permanent UTC+3 since 2022. The twilight angles are a starting point; verify against the Ministry of Awqaf timetable before shipping.",
+  "latitude": 31.95,
+  "longitude": 35.91,
+  "timezone": 3.0,
+  "fajr_angle": 18.0,
+  "isha_angle": 18.0,
+  "asr_factor": 1.0,
+  "prayer_window_minutes": 20,
+  "jumuah_window_minutes": 75,
+  "start_date": {"year": 2026, "month": 6, "day": 11},
+  "start_time": "17:20"
+}

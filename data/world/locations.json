@@ -1,0 +1,30 @@
+{
+  "_comment": "Locations the player can be in. 'scene' = hand-built interior. 'open_world' = streamed OSM tiles (WorldStreamer). Open-world spawns are lat/lon; marked approximate until checked against the imported OSM data.",
+  "locations": {
+    "airport": {
+      "name": {"en": "Queen Alia International Airport", "ar": "مطار الملكة علياء الدولي"},
+      "scene": "res://world/interiors/airport/airport_terminal.tscn",
+      "ambience": "airport"
+    },
+    "amman": {
+      "name": {"en": "Amman", "ar": "عمّان"},
+      "open_world": true,
+      "ambience": "city",
+      "spawns": {
+        "default": {"lat": 31.9466, "lon": 35.8830, "yaw": 0, "approximate": true, "note": "Abdoun Circle"},
+        "apartment_street": {"lat": 31.9448, "lon": 35.8852, "yaw": 90, "approximate": true, "note": "Outside the apartment building"},
+        "airport_curb": {"lat": 31.7231, "lon": 35.9929, "yaw": 0, "approximate": true, "note": "QAIA arrivals curb"}
+      }
+    },
+    "apartment": {
+      "name": {"en": "The flat in Abdoun", "ar": "الشقة في عبدون"},
+      "scene": "res://world/interiors/apartment/apartment.tscn",
+      "ambience": "apartment"
+    },
+    "render_test": {
+      "name": {"en": "Render mode test", "ar": "اختبار"},
+      "scene": "res://scenes/test/render_test_content.tscn",
+      "ambience": "city"
+    }
+  }
+}

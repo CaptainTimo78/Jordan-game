@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_1115v"]
+
+[resource]
+resource_name = "asphalt"
+render_priority = 0
+shader = ExtResource("1_1115v")
+shader_parameter/albedo = Color(0.2901961, 0.2901961, 0.29803923, 1)
+shader_parameter/albedo_secondary = Color(0.22745098, 0.22745098, 0.23921569, 1)
+shader_parameter/pattern = 2
+shader_parameter/pattern_scale = Vector2(1, 1)
+shader_parameter/noise_amount = 0.35
+shader_parameter/roughness_value = 0.92
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

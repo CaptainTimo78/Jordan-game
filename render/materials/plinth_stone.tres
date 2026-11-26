@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_ly85w"]
+
+[resource]
+resource_name = "plinth_stone"
+render_priority = 0
+shader = ExtResource("1_ly85w")
+shader_parameter/albedo = Color(0.7490196, 0.68235296, 0.54901963, 1)
+shader_parameter/albedo_secondary = Color(0.6392157, 0.5764706, 0.45490196, 1)
+shader_parameter/pattern = 1
+shader_parameter/pattern_scale = Vector2(1.6, 1.8)
+shader_parameter/noise_amount = 0.7
+shader_parameter/roughness_value = 1.0
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

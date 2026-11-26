@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_o4d6j"]
+
+[resource]
+resource_name = "bark"
+render_priority = 0
+shader = ExtResource("1_o4d6j")
+shader_parameter/albedo = Color(0.43137255, 0.3529412, 0.26666668, 1)
+shader_parameter/albedo_secondary = Color(0.2901961, 0.23137255, 0.17254902, 1)
+shader_parameter/pattern = 11
+shader_parameter/pattern_scale = null
+shader_parameter/noise_amount = 0.6
+shader_parameter/roughness_value = null
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

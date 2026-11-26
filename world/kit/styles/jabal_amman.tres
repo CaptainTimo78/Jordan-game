@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingStyle" format=3]
+
+[ext_resource type="Script" path="res://world/kit/building_style.gd" id="1_gs1ce"]
+
+[resource]
+script = ExtResource("1_gs1ce")
+id = "jabal_amman"
+min_levels = 2
+max_levels = 4
+stone_tints = Array[Color]([Color(1, 1, 1, 1), Color(0.97, 0.93, 0.84, 1), Color(0.93, 0.88, 0.78, 1)])
+wall_material = "limestone_old"
+arch_window_chance = 0.38
+balcony_chance = 0.22
+stone_balcony_chance = 0.3
+ac_unit_chance = 0.5
+unfinished_top_chance = 0.25
+shop_road_classes = PackedStringArray("primary", "secondary", "tertiary")

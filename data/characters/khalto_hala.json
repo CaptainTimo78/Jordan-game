@@ -1,0 +1,16 @@
+{
+  "id": "khalto_hala",
+  "name": {"en": "Khalto Hala", "ar": "خالتو هالة", "tr": "Khalto Hala"},
+  "role": "Sami's maternal aunt. Has opinions about his weight, his job, his marriage prospects and the house. Expects a visit within 24 hours of landing or she'll hear about it from someone else first.",
+  "affinity_start": 20,
+  "mood_baseline": 0.2,
+  "met_at_start": true,
+  "contact_at_start": true,
+  "devout": 0.8,
+  "voice_pitch": 1.15,
+  "loves_food": ["maqluba", "mansaf"],
+  "invite_affinity": {"eat": 0, "coffee": 0, "argileh": 100},
+  "schedule": [
+    {"days": "*", "from": "23:00", "to": "06:00", "status": "sleeping", "answers_phone": false, "reason": "Khalto Hala's asleep (she will still somehow know you called)."}
+  ]
+}

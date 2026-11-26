@@ -1,0 +1,17 @@
+{
+  "id": "layla",
+  "name": {"en": "Layla", "ar": "ليلى", "tr": "Layla"},
+  "role": "Sami's cousin. Architect who restores old Jabal Amman houses. Fighting the family's decision to sell Teta's house in Luweibdeh. Knows exactly how long Sami has been gone.",
+  "affinity_start": 5,
+  "mood_baseline": 0.1,
+  "met_at_start": false,
+  "contact_at_start": false,
+  "devout": 0.2,
+  "voice_pitch": 1.25,
+  "loves_food": ["knafeh", "manakish"],
+  "invite_affinity": {"eat": 15, "coffee": 5, "argileh": 25},
+  "schedule": [
+    {"days": "sun-thu", "from": "09:00", "to": "17:30", "status": "site", "answers_phone": false, "reason": "Layla's on a restoration site. She'll text back."},
+    {"days": "*", "from": "00:30", "to": "07:30", "status": "sleeping", "answers_phone": false, "reason": "Layla's asleep."}
+  ]
+}

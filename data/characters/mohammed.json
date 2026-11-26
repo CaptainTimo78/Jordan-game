@@ -1,0 +1,20 @@
+{
+  "id": "mohammed",
+  "name": {"en": "Mohammed", "ar": "محمد", "tr": "Mohammed"},
+  "nickname": {"en": "Hamoudeh", "ar": "حمّودة", "tr": "Hamoudeh"},
+  "role": "Childhood best friend from Jabal Amman. Insurance claims adjuster, married to Rana, two kids. Drives a dented white sedan like it owes him money.",
+  "affinity_start": 35,
+  "mood_baseline": 0.5,
+  "met_at_start": true,
+  "contact_at_start": true,
+  "devout": 0.5,
+  "voice_pitch": 0.9,
+  "loves_food": ["mansaf", "knafeh", "shawarma"],
+  "call_dialogue": "call_mohammed",
+  "invite_affinity": {"eat": 0, "coffee": 0, "argileh": 10},
+  "schedule": [
+    {"days": "sun-thu", "from": "08:30", "to": "16:00", "status": "work", "answers_phone": true, "reason": "At work — he'll pick up but he's distracted."},
+    {"days": "*", "from": "01:30", "to": "07:00", "status": "sleeping", "answers_phone": false, "reason": "Mohammed's asleep. Rana will kill you if you call now."},
+    {"days": "fri", "from": "13:30", "to": "16:00", "status": "family_lunch", "answers_phone": false, "reason": "Friday lunch at his parents'. No phones at Um Mohammed's table."}
+  ]
+}

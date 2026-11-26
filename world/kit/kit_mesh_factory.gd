@@ -1,0 +1,280 @@
+class_name KitMeshFactory
+extends RefCounted
+## Greybox geometry for every kit piece (see Kit.PIECES). Facade space:
+## X along the wall, Y up from storey floor, +Z out of the wall.
+
+
+static func build(id: String) -> ArrayMesh:
+	var mb := MeshBuilder.new()
+	match id:
+		"window_rect": _window_rect(mb, 1.3, 1.4, false)
+		"window_grille": _window_rect(mb, 1.3, 1.4, true)
+		"window_arch": _window_arch(mb)
+		"window_pair": _window_pair(mb)
+		"balcony": _balcony(mb, false)
+		"balcony_stone": _balcony(mb, true)
+		"door_entrance": _door(mb)
+		"shopfront": _shopfront(mb)
+		"ac_unit": _ac_unit(mb)
+		"water_tank": _water_tank(mb)
+		"satellite_dish": _dish(mb)
+		"solar_heater": _solar(mb)
+		"rebar_column": _rebar(mb)
+		"street_lamp": _lamp(mb)
+		"tree_olive": _olive(mb)
+		"tree_palm": _palm(mb)
+		"car_parked": car_body(mb)
+		"billboard": _billboard(mb)
+		_:
+			push_warning("KitMeshFactory: unknown piece %s" % id)
+			mb.box("plaster", Vector3(0, 0.5, 0.1), Vector3(1, 1, 0.2))
+	return mb.commit()
+
+
+static func _frame(mb: MeshBuilder, w: float, h: float, y0: float, t := 0.06, mat := "aluminium") -> void:
+	mb.box(mat, Vector3(0, y0 + t * 0.5, 0.03), Vector3(w + t * 2.0, t, t))
+	mb.box(mat, Vector3(0, y0 + h - t * 0.5, 0.03), Vector3(w + t * 2.0, t, t))
+	mb.box(mat, Vector3(-w * 0.5 - t * 0.5, y0 + h * 0.5, 0.03), Vector3(t, h, t))
+	mb.box(mat, Vector3(w * 0.5 + t * 0.5, y0 + h * 0.5, 0.03), Vector3(t, h, t))
+
+
+static func _window_rect(mb: MeshBuilder, w: float, h: float, grille: bool) -> void:
+	var sill := 0.95
+	# Stone surround (slightly proud of the wall) and projecting sill.
+	mb.box("limestone_old", Vector3(0, sill + h + 0.08, 0.025), Vector3(w + 0.3, 0.16, 0.05))
+	mb.box("limestone_old", Vector3(-w * 0.5 - 0.1, sill + h * 0.5, 0.02), Vector3(0.12, h, 0.04))
+	mb.box("limestone_old", Vector3(w * 0.5 + 0.1, sill + h * 0.5, 0.02), Vector3(0.12, h, 0.04))
+	mb.box("limestone_old", Vector3(0, sill - 0.04, 0.08), Vector3(w + 0.34, 0.08, 0.16))
+	mb.quad("glass", Vector3(-w * 0.5, sill, 0.012), Vector3(w * 0.5, sill, 0.012),
+		Vector3(w * 0.5, sill + h, 0.012), Vector3(-w * 0.5, sill + h, 0.012), Vector3.BACK)
+	_frame(mb, w, h, sill)
+	mb.box("aluminium", Vector3(0, sill + h * 0.5, 0.035), Vector3(0.05, h, 0.05))
+	if grille:
+		for i in 7:
+			var x := -w * 0.5 + w * (i + 0.5) / 7.0
+			mb.box("metal_dark", Vector3(x, sill + h * 0.5, 0.11), Vector3(0.025, h, 0.025))
+		for j in 3:
+			mb.box("metal_dark", Vector3(0, sill + 0.2 + j * (h - 0.4) / 2.0, 0.11), Vector3(w, 0.025, 0.025))
+
+
+static func _arch_points(w: float, rect_h: float, y0: float, segs := 10) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var r := w * 0.5
+	pts.append(Vector3(-r, y0, 0.012))
+	pts.append(Vector3(r, y0, 0.012))
+	for i in range(segs + 1):
+		var a := PI * i / segs
+		pts.append(Vector3(cos(a) * r, y0 + rect_h + sin(a) * r, 0.012))
+	return pts
+
+
+static func _window_arch(mb: MeshBuilder) -> void:
+	var w := 1.1
+	var rect_h := 1.3
+	var sill := 0.85
+	var r := w * 0.5
+	var pts := _arch_points(w, rect_h, sill)
+	var center := Vector3(0, sill + rect_h * 0.5, 0.012)
+	for i in pts.size():
+		mb.tri("glass", center, pts[i], pts[(i + 1) % pts.size()], Vector3.BACK)
+	# Stone voussoirs around the arch + keystone.
+	var segs := 9
+	for i in segs:
+		var a0 := PI * i / segs
+		var a1 := PI * (i + 1) / segs
+		var p0 := Vector3(cos(a0) * (r + 0.1), sill + rect_h + sin(a0) * (r + 0.1), 0.03)
+		var p1 := Vector3(cos(a1) * (r + 0.1), sill + rect_h + sin(a1) * (r + 0.1), 0.03)
+		mb.beam("limestone_old", p0, p1, 0.16)
+	mb.box("limestone", Vector3(0, sill + rect_h + r + 0.12, 0.05), Vector3(0.22, 0.3, 0.1))
+	mb.box("limestone_old", Vector3(-r - 0.1, sill + rect_h * 0.5, 0.02), Vector3(0.14, rect_h, 0.05))
+	mb.box("limestone_old", Vector3(r + 0.1, sill + rect_h * 0.5, 0.02), Vector3(0.14, rect_h, 0.05))
+	mb.box("limestone_old", Vector3(0, sill - 0.04, 0.08), Vector3(w + 0.36, 0.08, 0.16))
+	# Frame: sides, bottom, arched top.
+	mb.box("aluminium", Vector3(-r, sill + rect_h * 0.5, 0.03), Vector3(0.05, rect_h, 0.05))
+	mb.box("aluminium", Vector3(r, sill + rect_h * 0.5, 0.03), Vector3(0.05, rect_h, 0.05))
+	mb.box("aluminium", Vector3(0, sill, 0.03), Vector3(w, 0.05, 0.05))
+	mb.box("aluminium", Vector3(0, sill + rect_h * 0.5 + r * 0.5, 0.035), Vector3(0.04, rect_h + r, 0.04))
+	for i in 8:
+		var a0 := PI * i / 8.0
+		var a1 := PI * (i + 1) / 8.0
+		mb.beam("aluminium", Vector3(cos(a0) * r, sill + rect_h + sin(a0) * r, 0.03),
+			Vector3(cos(a1) * r, sill + rect_h + sin(a1) * r, 0.03), 0.05)
+
+
+static func _window_pair(mb: MeshBuilder) -> void:
+	for sx in [-0.55, 0.55]:
+		var w := 0.8
+		var h := 1.5
+		var sill := 0.9
+		mb.quad("glass", Vector3(sx - w * 0.5, sill, 0.012), Vector3(sx + w * 0.5, sill, 0.012),
+			Vector3(sx + w * 0.5, sill + h, 0.012), Vector3(sx - w * 0.5, sill + h, 0.012), Vector3.BACK)
+		mb.box("aluminium", Vector3(sx, sill + h, 0.03), Vector3(w + 0.1, 0.05, 0.05))
+		mb.box("aluminium", Vector3(sx, sill, 0.03), Vector3(w + 0.1, 0.05, 0.05))
+		mb.box("aluminium", Vector3(sx - w * 0.5, sill + h * 0.5, 0.03), Vector3(0.05, h, 0.05))
+		mb.box("aluminium", Vector3(sx + w * 0.5, sill + h * 0.5, 0.03), Vector3(0.05, h, 0.05))
+	mb.box("limestone_old", Vector3(0, 0.86, 0.08), Vector3(2.3, 0.08, 0.16))
+	mb.box("limestone_old", Vector3(0, 2.5, 0.03), Vector3(2.3, 0.12, 0.06))
+
+
+static func _balcony(mb: MeshBuilder, stone: bool) -> void:
+	var w := 2.8
+	var d := 1.15
+	# Slab + soffit edge.
+	mb.collide = true
+	mb.box("concrete_raw", Vector3(0, -0.08, d * 0.5), Vector3(w, 0.16, d))
+	mb.collide = false
+	mb.box("limestone", Vector3(0, -0.08, d), Vector3(w + 0.04, 0.2, 0.04))
+	if stone:
+		mb.box("limestone", Vector3(0, 0.5, d - 0.06), Vector3(w, 1.0, 0.12))
+		mb.box("limestone", Vector3(-w * 0.5 + 0.06, 0.5, d * 0.5), Vector3(0.12, 1.0, d))
+		mb.box("limestone", Vector3(w * 0.5 - 0.06, 0.5, d * 0.5), Vector3(0.12, 1.0, d))
+		mb.box("limestone_old", Vector3(0, 1.03, d - 0.06), Vector3(w + 0.06, 0.06, 0.18))
+	else:
+		mb.box("metal_dark", Vector3(0, 1.0, d - 0.03), Vector3(w, 0.05, 0.05))
+		mb.box("metal_dark", Vector3(-w * 0.5, 1.0, d * 0.5), Vector3(0.05, 0.05, d))
+		mb.box("metal_dark", Vector3(w * 0.5, 1.0, d * 0.5), Vector3(0.05, 0.05, d))
+		var n := int(w / 0.14)
+		for i in n + 1:
+			var x := -w * 0.5 + w * i / n
+			mb.box("metal_dark", Vector3(x, 0.5, d - 0.03), Vector3(0.022, 1.0, 0.022))
+	# Balcony door behind.
+	mb.quad("glass", Vector3(-0.6, 0.0, 0.012), Vector3(0.6, 0.0, 0.012),
+		Vector3(0.6, 2.25, 0.012), Vector3(-0.6, 2.25, 0.012), Vector3.BACK)
+	_frame(mb, 1.2, 2.25, 0.0)
+	mb.box("aluminium", Vector3(0, 1.125, 0.035), Vector3(0.05, 2.25, 0.05))
+
+
+static func _door(mb: MeshBuilder) -> void:
+	mb.box("limestone_old", Vector3(0, 1.5, 0.06), Vector3(2.0, 3.0, 0.12))
+	mb.quad("metal_dark", Vector3(-0.65, 0.15, 0.125), Vector3(0.65, 0.15, 0.125),
+		Vector3(0.65, 2.55, 0.125), Vector3(-0.65, 2.55, 0.125), Vector3.BACK)
+	mb.quad("glass", Vector3(-0.5, 1.2, 0.13), Vector3(0.5, 1.2, 0.13),
+		Vector3(0.5, 2.35, 0.13), Vector3(-0.5, 2.35, 0.13), Vector3.BACK)
+	mb.box("aluminium", Vector3(0.45, 1.05, 0.16), Vector3(0.05, 0.25, 0.05))
+	mb.collide = true
+	mb.box("concrete_raw", Vector3(0, 3.1, 0.45), Vector3(2.3, 0.12, 0.9))
+	mb.box("limestone_old", Vector3(0, 0.075, 0.35), Vector3(2.3, 0.15, 0.7))
+	mb.collide = false
+	mb.box("sign_light", Vector3(0.75, 2.75, 0.14), Vector3(0.22, 0.16, 0.03))
+
+
+static func _shopfront(mb: MeshBuilder) -> void:
+	var w := 2.9
+	mb.quad("glass", Vector3(-w * 0.5, 0.05, 0.015), Vector3(w * 0.5, 0.05, 0.015),
+		Vector3(w * 0.5, 2.6, 0.015), Vector3(-w * 0.5, 2.6, 0.015), Vector3.BACK)
+	# Half-raised rolling shutter and its housing.
+	mb.box("shutter", Vector3(0, 2.15, 0.05), Vector3(w, 0.9, 0.04))
+	for i in 9:
+		mb.box("metal_dark", Vector3(0, 1.72 + i * 0.1, 0.075), Vector3(w, 0.012, 0.012))
+	mb.box("shutter", Vector3(0, 2.78, 0.16), Vector3(w + 0.1, 0.36, 0.32))
+	mb.box("metal_dark", Vector3(-w * 0.5 - 0.06, 1.35, 0.06), Vector3(0.12, 2.7, 0.12))
+	mb.box("metal_dark", Vector3(w * 0.5 + 0.06, 1.35, 0.06), Vector3(0.12, 2.7, 0.12))
+	# Sign board (colour comes from the instance) + light strip.
+	mb.box("sign_board", Vector3(0, 3.35, 0.1), Vector3(w + 0.1, 0.75, 0.14))
+	mb.box("sign_light", Vector3(0, 2.98, 0.2), Vector3(w, 0.04, 0.04))
+
+
+static func _ac_unit(mb: MeshBuilder) -> void:
+	mb.box("appliance", Vector3(0, 0.3, 0.2), Vector3(0.8, 0.56, 0.3))
+	mb.cylinder("metal_dark", Vector3(0.1, 0.3, 0.351), 0.2, 0.01, 10, Vector3.BACK)
+	mb.box("metal_dark", Vector3(-0.3, 0.0, 0.2), Vector3(0.04, 0.04, 0.4))
+	mb.box("metal_dark", Vector3(0.3, 0.0, 0.2), Vector3(0.04, 0.04, 0.4))
+
+
+static func _water_tank(mb: MeshBuilder) -> void:
+	for p in [Vector3(-0.4, 0, -0.4), Vector3(0.4, 0, -0.4), Vector3(-0.4, 0, 0.4), Vector3(0.4, 0, 0.4)]:
+		mb.box("metal_dark", p + Vector3(0, 0.2, 0), Vector3(0.05, 0.4, 0.05))
+	mb.box("metal_dark", Vector3(0, 0.42, 0), Vector3(0.95, 0.05, 0.95))
+	mb.cylinder("tank", Vector3(0, 0.45, 0), 0.55, 1.1, 12)
+	mb.cylinder("tank", Vector3(0, 1.55, 0), 0.2, 0.08, 8)
+
+
+static func _dish(mb: MeshBuilder) -> void:
+	mb.cylinder("metal_dark", Vector3(0, 0, 0), 0.03, 0.85, 6)
+	# Shallow dish facing +Z, tilted up ~35 degrees.
+	var tilt := Basis(Vector3.RIGHT, deg_to_rad(-35.0))
+	var c := Vector3(0, 0.85, 0.05)
+	var segs := 12
+	var r := 0.45
+	var depth := 0.12
+	var apex := c + tilt * Vector3(0, 0, -depth)
+	for i in segs:
+		var a0 := TAU * i / segs
+		var a1 := TAU * (i + 1) / segs
+		var p0 := c + tilt * Vector3(cos(a0) * r, sin(a0) * r, 0)
+		var p1 := c + tilt * Vector3(cos(a1) * r, sin(a1) * r, 0)
+		mb.tri("dish", apex, p0, p1, tilt * Vector3.BACK)
+		mb.tri("dish", apex, p1, p0, tilt * Vector3.FORWARD)
+	mb.beam("metal_dark", c + tilt * Vector3(0, -r * 0.8, 0), c + tilt * Vector3(0, 0, 0.45), 0.02)
+	mb.box("metal_dark", c + tilt * Vector3(0, 0, 0.47), Vector3(0.06, 0.06, 0.1), tilt)
+
+
+static func _solar(mb: MeshBuilder) -> void:
+	var tilt := Basis(Vector3.RIGHT, deg_to_rad(-32.0))
+	mb.box("solar_panel", Vector3(0, 0.75, 0.0), Vector3(2.0, 0.05, 1.1), tilt)
+	mb.cylinder("tank", Vector3(-0.95, 1.25, -0.5), 0.25, 1.9, 10, Vector3.RIGHT)
+	for x in [-0.9, 0.9]:
+		mb.box("metal_dark", Vector3(x, 0.45, 0.4), Vector3(0.04, 0.9, 0.04))
+		mb.box("metal_dark", Vector3(x, 0.75, -0.45), Vector3(0.04, 1.5, 0.04))
+
+
+static func _rebar(mb: MeshBuilder) -> void:
+	mb.box("concrete_raw", Vector3(0, 0.3, 0), Vector3(0.32, 0.6, 0.32))
+	for p in [Vector2(-0.1, -0.1), Vector2(0.1, -0.1), Vector2(-0.1, 0.1), Vector2(0.1, 0.1)]:
+		var bend := Vector3(p.x * 0.6, 0, p.y * 0.6)
+		mb.beam("rebar", Vector3(p.x, 0.55, p.y), Vector3(p.x, 1.3, p.y) + bend, 0.024)
+		mb.beam("rebar", Vector3(p.x, 1.3, p.y) + bend, Vector3(p.x, 1.55, p.y) + bend * 2.5, 0.024)
+
+
+static func _lamp(mb: MeshBuilder) -> void:
+	mb.cylinder("metal_dark", Vector3.ZERO, 0.1, 8.0, 8, Vector3.UP, true, 0.06)
+	mb.beam("metal_dark", Vector3(0, 7.8, 0), Vector3(0, 8.1, 1.6), 0.06)
+	mb.box("metal_dark", Vector3(0, 8.05, 1.75), Vector3(0.3, 0.12, 0.6))
+	mb.box("lamp", Vector3(0, 7.97, 1.75), Vector3(0.24, 0.04, 0.5))
+
+
+static func _olive(mb: MeshBuilder) -> void:
+	mb.cylinder("bark", Vector3.ZERO, 0.16, 1.3, 7, Vector3.UP, false, 0.11)
+	mb.beam("bark", Vector3(0, 1.2, 0), Vector3(0.5, 1.9, 0.2), 0.1)
+	mb.beam("bark", Vector3(0, 1.2, 0), Vector3(-0.4, 1.8, -0.3), 0.1)
+	mb.sphere("foliage_olive", Vector3(0.2, 2.3, 0.1), Vector3(1.4, 0.8, 1.3), 4, 7)
+	mb.sphere("foliage_olive", Vector3(-0.5, 2.0, -0.3), Vector3(0.9, 0.6, 0.9), 4, 7)
+	mb.sphere("foliage_olive", Vector3(0.7, 1.95, 0.5), Vector3(0.8, 0.55, 0.8), 4, 7)
+
+
+static func _palm(mb: MeshBuilder) -> void:
+	mb.cylinder("bark", Vector3.ZERO, 0.22, 6.5, 7, Vector3.UP, false, 0.16)
+	var top := Vector3(0, 6.5, 0)
+	for i in 9:
+		var a := TAU * i / 9.0
+		var dir := Vector3(cos(a), 0, sin(a))
+		var mid := top + dir * 1.4 + Vector3(0, 0.35, 0)
+		var tip := top + dir * 2.7 - Vector3(0, 0.9, 0)
+		var side := dir.cross(Vector3.UP) * 0.35
+		mb.quad("foliage_palm", top, mid + side, tip, mid - side, Vector3.UP)
+		mb.quad("foliage_palm", top, mid - side, tip, mid + side, Vector3.DOWN)
+
+
+## Simple sedan body; forward = -Z. Shared by parked cars and drivable cars.
+static func car_body(mb: MeshBuilder) -> void:
+	mb.box("car_paint", Vector3(0, 0.62, 0), Vector3(1.76, 0.62, 4.4))
+	mb.box("car_paint", Vector3(0, 1.12, 0.25), Vector3(1.6, 0.46, 2.3))
+	mb.box("car_glass", Vector3(0, 1.12, -0.9), Vector3(1.5, 0.4, 0.04), Basis(Vector3.RIGHT, deg_to_rad(-35)))
+	mb.box("car_glass", Vector3(0, 1.12, 1.4), Vector3(1.5, 0.38, 0.04), Basis(Vector3.RIGHT, deg_to_rad(30)))
+	mb.box("car_glass", Vector3(0.805, 1.14, 0.25), Vector3(0.02, 0.34, 2.1))
+	mb.box("car_glass", Vector3(-0.805, 1.14, 0.25), Vector3(0.02, 0.34, 2.1))
+	for w in [Vector3(0.8, 0.34, -1.35), Vector3(-0.8, 0.34, -1.35), Vector3(0.8, 0.34, 1.35), Vector3(-0.8, 0.34, 1.35)]:
+		mb.cylinder("tyre", w - Vector3(signf(w.x) * 0.11, 0, 0), 0.34, 0.22, 10, Vector3.RIGHT)
+	mb.box("headlight", Vector3(0.6, 0.72, -2.2), Vector3(0.36, 0.14, 0.03))
+	mb.box("headlight", Vector3(-0.6, 0.72, -2.2), Vector3(0.36, 0.14, 0.03))
+	mb.box("taillight", Vector3(0.62, 0.76, 2.2), Vector3(0.3, 0.12, 0.03))
+	mb.box("taillight", Vector3(-0.62, 0.76, 2.2), Vector3(0.3, 0.12, 0.03))
+	mb.box("metal_dark", Vector3(0, 0.42, -2.21), Vector3(1.7, 0.16, 0.06))
+	mb.box("metal_dark", Vector3(0, 0.42, 2.21), Vector3(1.7, 0.16, 0.06))
+
+
+static func _billboard(mb: MeshBuilder) -> void:
+	mb.cylinder("metal_dark", Vector3.ZERO, 0.25, 7.0, 8)
+	mb.box("metal_dark", Vector3(0, 8.6, 0), Vector3(6.2, 3.2, 0.3))
+	mb.box("sign_board", Vector3(0, 8.6, 0.17), Vector3(6.0, 3.0, 0.04))
+	mb.box("sign_board", Vector3(0, 8.6, -0.17), Vector3(6.0, 3.0, 0.04))

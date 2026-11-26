@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_bdxlk"]
+
+[resource]
+resource_name = "lamp"
+render_priority = 0
+shader = ExtResource("1_bdxlk")
+shader_parameter/albedo = Color(1, 0.9529412, 0.8392157, 1)
+shader_parameter/albedo_secondary = null
+shader_parameter/pattern = null
+shader_parameter/pattern_scale = null
+shader_parameter/noise_amount = null
+shader_parameter/roughness_value = null
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/emission_color = Color(1, 0.8509804, 0.627451, 1)
+shader_parameter/emission_energy = 4.0
+shader_parameter/emission_night_instances = false
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

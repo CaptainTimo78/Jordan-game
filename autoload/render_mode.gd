@@ -39,6 +39,14 @@ var _memory_tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ensure_profiles()
+	_build_crt_overlay()
+	_apply()
+
+
+func _ensure_profiles() -> void:
+	if not profiles.is_empty():
+		return
 	for mode in PROFILE_PATHS:
 		var path: String = PROFILE_PATHS[mode]
 		var p: RenderProfile = load(path) if ResourceLoader.exists(path) else null
@@ -46,8 +54,6 @@ func _ready() -> void:
 			push_warning("RenderMode: %s missing, using defaults" % path)
 			p = RenderProfile.new()
 		profiles[mode] = p
-	_build_crt_overlay()
-	_apply()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,6 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func profile() -> RenderProfile:
+	_ensure_profiles()
 	return profiles[current_mode]
 
 
@@ -76,7 +83,7 @@ func toggle() -> void:
 
 
 func set_mode(mode: int, instant := false) -> void:
-	if instant or not is_inside_tree():
+	if instant or not is_inside_tree() or _crt_layer == null:
 		current_mode = mode
 		_apply()
 		return

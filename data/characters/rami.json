@@ -1,0 +1,16 @@
+{
+  "id": "rami",
+  "name": {"en": "Rami", "ar": "رامي", "tr": "Rami"},
+  "role": "Mohammed's younger brother. Drives a ride-share car at night, knows every 2am shawarma in West Amman, permanently 'almost' moving to Germany.",
+  "affinity_start": 10,
+  "mood_baseline": 0.6,
+  "met_at_start": false,
+  "contact_at_start": false,
+  "devout": 0.1,
+  "voice_pitch": 1.1,
+  "loves_food": ["shawarma", "falafel"],
+  "invite_affinity": {"eat": 0, "coffee": 0, "argileh": 0},
+  "schedule": [
+    {"days": "*", "from": "07:00", "to": "14:00", "status": "sleeping", "answers_phone": false, "reason": "Rami drives nights. He's asleep until the afternoon."}
+  ]
+}

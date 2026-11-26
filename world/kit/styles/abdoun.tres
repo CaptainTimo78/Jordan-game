@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingStyle" format=3]
+
+[ext_resource type="Script" path="res://world/kit/building_style.gd" id="1_ed3xa"]
+
+[resource]
+script = ExtResource("1_ed3xa")
+id = "abdoun"
+stone_tints = Array[Color]([Color(1, 1, 1, 1), Color(0.99, 0.97, 0.92, 1), Color(0.97, 0.94, 0.86, 1), Color(1, 0.99, 0.96, 1)])
+arch_window_chance = 0.12
+balcony_chance = 0.45
+stone_balcony_chance = 0.55
+pair_window_chance = 0.25
+ground_grille_chance = 0.5
+unfinished_top_chance = 0.1
+tanks_per_100m2 = 1.4
+solar_chance = 0.5
+shop_road_classes = PackedStringArray("primary", "secondary", "tertiary")

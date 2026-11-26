@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_hpvqi"]
+
+[resource]
+resource_name = "ceiling_dome"
+render_priority = 0
+shader = ExtResource("1_hpvqi")
+shader_parameter/albedo = Color(0.7882353, 0.76862746, 0.7254902, 1)
+shader_parameter/albedo_secondary = Color(0.6901961, 0.6627451, 0.60784316, 1)
+shader_parameter/pattern = 5
+shader_parameter/pattern_scale = null
+shader_parameter/noise_amount = 0.15
+shader_parameter/roughness_value = null
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

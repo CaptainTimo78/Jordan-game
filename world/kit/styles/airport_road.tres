@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildingStyle" format=3]
+
+[ext_resource type="Script" path="res://world/kit/building_style.gd" id="1_krqp5"]
+
+[resource]
+script = ExtResource("1_krqp5")
+id = "airport_road"
+min_levels = 1
+max_levels = 3
+balcony_chance = 0.1
+unfinished_top_chance = 0.35
+shop_road_classes = PackedStringArray("trunk", "primary", "secondary", "tertiary")
+shopfront_chance = 0.9

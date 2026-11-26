@@ -1,0 +1,62 @@
+{
+  "_comment": "Food as a mechanic. affinity = base affinity gain per companion; communal_bonus multiplies it when eaten together; served = when places actually serve it (local time, day specs like sun-thu / fri). minutes = how long the meal takes in game time.",
+  "dishes": [
+    {
+      "id": "mansaf", "name": {"en": "Mansaf", "ar": "منسف", "tr": "Mansaf"},
+      "description": "Lamb cooked in jameed (dried yoghurt) over rice and shrak bread. Eaten standing around the platter, right hand only. The host will not let you stop.",
+      "affinity": 6.0, "communal_bonus": 1.8, "minutes": 75, "scene": "mansaf",
+      "served": [{"days": "*", "from": "12:00", "to": "17:00"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "knafeh", "name": {"en": "Knafeh", "ar": "كنافة", "tr": "Knafeh"},
+      "description": "Hot cheese pastry soaked in syrup, eaten standing on the pavement downtown, ideally off a paper plate.",
+      "affinity": 3.0, "communal_bonus": 1.3, "minutes": 15,
+      "served": [{"days": "*", "from": "09:00", "to": "01:00"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "falafel_hummus", "name": {"en": "Falafel & hummus breakfast", "ar": "فطور فلافل وحمص", "tr": "Falafel w hummus"},
+      "description": "Hummus, foul, falafel, pickles, mint tea. A weekend-morning institution.",
+      "affinity": 3.0, "communal_bonus": 1.4, "minutes": 40,
+      "served": [{"days": "*", "from": "06:00", "to": "12:30"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "shawarma", "name": {"en": "Shawarma", "ar": "شاورما", "tr": "Shawerma"},
+      "description": "Chicken shawarma with garlic toum. Tastes best at 2am after an argument about where to get it.",
+      "affinity": 2.5, "communal_bonus": 1.2, "minutes": 15,
+      "served": [{"days": "*", "from": "12:00", "to": "04:00"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "maqluba", "name": {"en": "Maqluba", "ar": "مقلوبة", "tr": "Ma'loubeh"},
+      "description": "Upside-down rice with chicken, aubergine and cauliflower, flipped at the table to applause. Um Mohammed sent a container of it.",
+      "affinity": 4.0, "communal_bonus": 1.5, "minutes": 30,
+      "served": [{"days": "*", "from": "00:00", "to": "24:00"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "kaak", "name": {"en": "Ka'ak with za'atar", "ar": "كعك بالزعتر", "tr": "Ka'ak"},
+      "description": "Sesame bread ring from a street cart, with a twist of za'atar in newspaper.",
+      "affinity": 1.0, "communal_bonus": 1.0, "minutes": 5,
+      "served": [{"days": "*", "from": "06:00", "to": "20:00"}],
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "qatayef", "name": {"en": "Qatayef", "ar": "قطايف", "tr": "Atayef"},
+      "description": "Ramadan-only stuffed pancakes, nuts or cheese, after iftar.",
+      "affinity": 3.0, "communal_bonus": 1.4, "minutes": 15,
+      "served": [{"days": "*", "from": "19:00", "to": "03:00"}],
+      "ramadan_only": true,
+      "fasting_hours_closed": true
+    },
+    {
+      "id": "argileh", "name": {"en": "Argileh & tea", "ar": "أرجيلة وشاي", "tr": "Argileh"},
+      "description": "Two-apple argileh and endless tea at a cafe on the jebel. Not food, but the same social contract.",
+      "affinity": 3.5, "communal_bonus": 1.5, "minutes": 90,
+      "served": [{"days": "*", "from": "16:00", "to": "02:00"}],
+      "fasting_hours_closed": true
+    }
+  ]
+}
