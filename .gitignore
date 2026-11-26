@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+export.cfg
+export_presets.cfg
+*.tmp
+
+# Raw DEM tiles are large; the cropped DEM resource in data/geo/ is committed instead.
+data/geo/raw/*.hgt
+data/geo/raw/*.hgt.gz
+
+# Test / screenshot output
+tests/output/
+
+# OS
+.DS_Store
+Thumbs.db
