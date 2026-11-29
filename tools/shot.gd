@@ -10,6 +10,7 @@ extends SceneTree
 var args: Dictionary = {}
 var frames := 0
 var _placed := false
+var _placed_at := 0
 
 
 func _initialize() -> void:
@@ -25,7 +26,9 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	frames += 1
 	var loc := root.get_node("Locations")
-	if not _placed and frames > 20 and not loc.busy:
+	var want: String = str(args.get("location", ""))
+	if not _placed and frames > 20 and not loc.busy and (want == "" or loc.current_id == want):
+		_placed_at = frames
 		var p := get_first_node_in_group("player")
 		if p and args.has("pos"):
 			_placed = true
@@ -42,7 +45,16 @@ func _process(_delta: float) -> bool:
 			p.teleport(p.global_position + Vector3(0, 0.2, 0), deg_to_rad(float(args.get("yaw", "0"))) if args.has("yaw") else p.rotation.y)
 			p._pitch = deg_to_rad(float(args.get("pitch", "-8")))
 			p._apply_camera()
-	if frames >= int(args.get("frames", "150")):
+	if _placed and frames == _placed_at + 2:
+		for we in root.find_children("*", "WorldEnvironment", true, false):
+			var env: Environment = we.environment
+			if env and args.has("no-vfog"):
+				env.volumetric_fog_enabled = false
+			if env and args.has("no-sdfgi"):
+				env.sdfgi_enabled = false
+			if env and args.has("no-fog"):
+				env.fog_enabled = false
+	if _placed and frames >= _placed_at + int(args.get("frames", "150")):
 		var out: String = args.get("out", "tests/output/shot.png")
 		var img := root.get_texture().get_image()
 		img.save_png(ProjectSettings.globalize_path("res://").path_join(out))

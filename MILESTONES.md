@@ -16,7 +16,8 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
   - `tools/check_scripts.gd`
   - `tests/run_tests.gd`: 30 unit tests
   - `tests/e2e_opening.gd`: plays chapter 1 end to end
-  - `tools/capture.gd` and `tools/shot.gd`: screenshots under Xvfb
+  - `tools/capture.gd`, `tools/shot.gd` and `tools/shot_redlight.gd`: screenshots
+    under Xvfb
 - ✅ **Docs:** ARCHITECTURE, DATA_FORMATS, OSM_IMPORTER, design docs,
   ATTRIBUTION.
 

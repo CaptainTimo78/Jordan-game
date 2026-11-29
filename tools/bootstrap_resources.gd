@@ -69,7 +69,7 @@ func _profiles() -> void:
 	modern.volumetric_fog = true
 	modern.volumetric_fog_density = 0.006
 	modern.tonemapper = Environment.TONE_MAPPER_AGX
-	modern.ambient_sky_contribution = 1.0
+	modern.ambient_sky_contribution = 0.6   # warm the shadows: a little limestone bounce, not all sky blue
 	modern.depth_fog = false
 	modern.directional_shadow_size = 4096
 	modern.shadow_filter_quality = RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM

@@ -70,7 +70,7 @@ func _ready() -> void:
 
 	_money = UIStyle.label("", 16, UIStyle.ACCENT, true)
 	_money.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_money.position = Vector2(-300, 70)
+	_money.position = Vector2(-300, 104)
 	_money.custom_minimum_size = Vector2(280, 0)
 	_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	root.add_child(_money)
@@ -170,7 +170,7 @@ func _show_banner(id: String, kicker: String) -> void:
 
 
 func _refresh_money() -> void:
-	_money.text = "%.2f JD  ·  د.أ" % GameState.money
+	_money.text = "%.2f JD" % GameState.money
 
 
 func toast(text: String) -> void:

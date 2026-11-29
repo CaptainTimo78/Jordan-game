@@ -60,9 +60,9 @@ func run(player: Player, world_root: Node3D) -> void:
 	car.make_passenger_camera_current()
 	# Hold golden hour: the clock crawls during the ride (the jump cuts add
 	# their own minutes), so you arrive as the sun goes down, not at midnight.
-	var clock_scale := WorldClock.time_scale
-	WorldClock.time_scale = 0.12
-	finished.connect(func(): WorldClock.time_scale = clock_scale, CONNECT_ONE_SHOT)
+	WorldClock.scene_scale = 0.12
+	finished.connect(func(): WorldClock.scene_scale = -1.0, CONNECT_ONE_SHOT)
+	tree_exiting.connect(func(): WorldClock.scene_scale = -1.0, CONNECT_ONE_SHOT)
 	WorldStreamer.set_target(car)
 	car.driving = true
 	AudioDirector.set_ambience("car", -10.0)

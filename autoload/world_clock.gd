@@ -16,6 +16,9 @@ const WEEKDAYS := ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 ## Game minutes that pass per real second.
 var time_scale := 1.0
 var paused := false
+## Temporary pace for a scene (e.g. the drive holds golden hour). Not saved;
+## < 0 means use time_scale.
+var scene_scale := -1.0
 
 ## Minutes since 00:00 of the start date.
 var total_minutes := 0.0
@@ -36,6 +39,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	scene_scale = -1.0
 	var start: Dictionary = config.get("start_date", {"year": 2026, "month": 6, "day": 11})
 	start_unix = Time.get_unix_time_from_datetime_dict({
 		"year": int(start.year), "month": int(start.month), "day": int(start.day),
@@ -50,7 +54,7 @@ func reset() -> void:
 func _process(delta: float) -> void:
 	if paused:
 		return
-	advance(delta * time_scale)
+	advance(delta * (scene_scale if scene_scale >= 0.0 else time_scale))
 
 
 ## Advances the clock by game minutes, firing hour/day/prayer signals.

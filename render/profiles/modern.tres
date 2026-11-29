@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://render/render_profile.gd" id="1_ehaa0"]
 
 [resource]
+ambient_sky_contribution = 0.6
 script = ExtResource("1_ehaa0")
 msaa = 1
 screen_space_aa = 1
