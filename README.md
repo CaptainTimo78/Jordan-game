@@ -22,7 +22,7 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 | ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, zebra, Mohammed's classic saloon |
 
 ## Play in the browser
-**[Play chapter 1 →](https://claude.ai/artifact/2sG8DA3V3aQECR1xm9BDbR)** (about 47 MB; desktop browser with keyboard and mouse).
+**[Play chapter 1 →](https://claude.ai/artifact/2sG8DA3V3aQECR1xm9BDbR)** (about 47 MB). The launcher asks **Laptop** (keyboard and mouse) or **Phone** (touch controls, played sideways; best in Chrome on Android).
 
 The web build uses Godot's WebGL (Compatibility) renderer, so Modern mode has
 no global illumination or volumetric haze there. To rebuild it, run
@@ -49,6 +49,11 @@ no global illumination or volumetric haze there. To rebuild it, run
   - **Esc**: pause
   - **F5/F9**: quick save/load
   - **F8**: skip the current story stage (debug)
+- **Phone / touch** (`-- --touch`, or "Phone" in the web launcher):
+  - Movement: drag on the left half of the screen; push to the edge to run.
+  - Looking: drag on the right half.
+  - Buttons: USE/NEXT, JUMP, PHONE, THEN/NOW, VIEW, pause.
+  - Replies and menus are tapped.
 - **Render-mode test scene:** `scenes/test/render_mode_test.tscn`.
   - **T** cycles time of day.
   - **[ ]** change the memory reach.

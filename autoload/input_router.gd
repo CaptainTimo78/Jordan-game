@@ -39,6 +39,11 @@ const DEFAULT_JOY_BINDINGS := {
 }
 
 var mouse_sensitivity := 0.0025
+## Phone / tablet play (on-screen controls). Set by main.gd from `--touch` or
+## the web launcher's "Play on phone". Also used as the low-power hint.
+var touch_mode := false
+## Stick vector from TouchControls (x right, y back), length <= 1.
+var touch_move := Vector2.ZERO
 var _mouse_delta := Vector2.ZERO
 var _blockers: Dictionary = {}
 var _wants_capture := false
@@ -67,6 +72,8 @@ func _ensure_action(action: String, keys: Array, joy_buttons: Array) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if touch_mode and (event is InputEventMouseMotion or event is InputEventMouseButton):
+		return   # emulated from touches; TouchControls handles looking
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_delta += event.relative
 	elif event is InputEventMouseMotion and _wants_capture and not is_blocked() \
@@ -76,6 +83,21 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and _wants_capture and not is_blocked():
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Touch drag (in screen pixels) from the on-screen controls.
+func add_look(pixels: Vector2) -> void:
+	_mouse_delta += pixels
+
+
+## True when the launcher or command line asked for phone controls.
+static func wants_touch() -> bool:
+	if "--touch" in OS.get_cmdline_user_args() or "--touch" in OS.get_cmdline_args():
+		return true
+	if OS.has_feature("web") and ClassDB.class_exists("JavaScriptBridge"):
+		var v: Variant = JavaScriptBridge.eval("window.YALLA_TOUCH === true", true)
+		return v == true
+	return false
 
 
 ## Returns accumulated mouse motion (radians-scaled) and resets it.
@@ -92,6 +114,8 @@ func move_vector() -> Vector2:
 	if is_blocked():
 		return Vector2.ZERO
 	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if touch_move.length() > 0.12:
+		v = touch_move.limit_length(1.0)
 	var joy := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	if joy.length() > 0.2:
 		v = joy.limit_length(1.0)
@@ -130,7 +154,9 @@ func gameplay_action_pressed(action: String) -> bool:
 func _refresh_capture() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	if _wants_capture and not is_blocked():
+	if touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif _wants_capture and not is_blocked():
 		# Browsers only grant pointer lock from a click, and a refused request
 		# leaves the mouse state stuck; on the web we capture in _input() on
 		# the next click instead.

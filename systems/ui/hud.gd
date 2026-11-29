@@ -133,7 +133,15 @@ func _process(_d: float) -> void:
 	_clock.text = "%s  %s\n%s" % [WorldClock.weekday_name().capitalize(), WorldClock.clock_string(), next]
 
 
+## Keyboard names -> on-screen button names for phone play.
+static func touch_text(text: String) -> String:
+	return text.replace("(Tab)", "(PHONE)").replace("Tab to", "PHONE to").replace("(mouse)", "(drag the right side)") \
+		.replace("F2 —", "THEN —").replace("(F2)", "(THEN)").replace("F2 switches", "THEN switches")
+
+
 func _on_objective(text: String) -> void:
+	if InputRouter.touch_mode:
+		text = touch_text(text)
 	_objective.text = text
 	_card.visible = text != ""
 	var qid := _current_quest()
@@ -189,6 +197,8 @@ func toast(text: String) -> void:
 
 ## Big centred tutorial / story hint that fades by itself.
 func hint(text: String, hold := 4.0) -> void:
+	if InputRouter.touch_mode:
+		text = touch_text(text)
 	_hint.text = text
 	var tw := create_tween()
 	tw.tween_property(_hint, "modulate:a", 1.0, 0.4)
@@ -197,7 +207,7 @@ func hint(text: String, hold := 4.0) -> void:
 
 
 func _refresh_mode() -> void:
-	_mode.text = "F2  ·  %s" % ("THEN — memory  ذاكرة" if RenderMode.is_nostalgic() else "NOW  الآن")
+	_mode.text = ("" if InputRouter.touch_mode else "F2  ·  ") + ("THEN — memory  ذاكرة" if RenderMode.is_nostalgic() else "NOW  الآن")
 
 
 

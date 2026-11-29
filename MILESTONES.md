@@ -220,6 +220,18 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
   - Drag-to-look works when pointer lock is refused.
   - `.remap` resource names are handled in exports.
 
+- ✅ **Phone play:**
+  - The launcher asks "Laptop" or "Phone". Phone goes fullscreen, locks
+    landscape where the browser allows it, and shows "turn sideways" when
+    the phone is upright.
+  - `TouchControls`: a floating stick (push to the rim to run), drag-to-look,
+    and USE/NEXT, JUMP, PHONE, THEN/NOW, VIEW and pause buttons. Buttons
+    send the normal input actions.
+  - UI scales to the screen height, and the world renders at that size.
+  - Phones get lighter crowds. Hints name the on-screen buttons instead of
+    keys.
+  - Tested in Chrome emulating a Pixel 7. The e2e bot passes with `--touch`.
+
 ## Fixed during the slice (worth remembering)
 - **Mirrored facade pieces.** Kit pieces on half of all wall orientations
   were mirrored: left-handed bases culled the window glass and flipped sign

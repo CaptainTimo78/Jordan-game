@@ -31,6 +31,7 @@
     font-size: 15px;
     line-height: 1.55;
     overflow: hidden;
+    overscroll-behavior: none;
   }
   #canvas {
     position: fixed;
@@ -40,6 +41,10 @@
     display: block;
     background: #000;
     outline: none;
+    touch-action: none;   /* thumbs drive the game, not page scroll or zoom */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .launcher {
     position: fixed;
@@ -123,7 +128,28 @@
   button.play:hover { filter: brightness(1.06); }
   button.play:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   button.play:disabled { opacity: 0.6; cursor: progress; }
-  .size { font-size: 13px; color: var(--muted); }
+  .size { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .choose { margin: 26px 0 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .actions { margin-top: 10px; }
+  button.play { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 200px; text-align: left; }
+  button.play .dev { font: 600 18px/1 var(--font-body); }
+  button.play .how { font: 500 12.5px/1.2 var(--font-body); color: rgba(33, 21, 12, 0.78); }
+  button.play.alt { background: transparent; color: var(--ink); border: 1px solid var(--amber); box-shadow: none; }
+  button.play.alt .how { color: var(--muted); }
+  .rotate {
+    position: fixed; inset: 0; z-index: 10;
+    display: grid; place-items: center; text-align: center;
+    background: var(--dusk); color: var(--ink); padding: 24px;
+  }
+  .rotate[hidden] { display: none; }
+  .rotate p { margin: 10px 0 0; font-size: 18px; }
+  .rotate p[lang="ar"] { font-family: var(--font-ar); color: var(--muted); }
+  .phone-icon {
+    width: 46px; height: 80px; margin: 0 auto; border: 3px solid var(--amber); border-radius: 9px;
+    animation: turn 2.4s ease-in-out infinite;
+  }
+  @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (prefers-reduced-motion: reduce) { .phone-icon { animation: none; transform: rotate(-90deg); } }
   .progress {
     margin-top: 18px;
     max-width: 440px;
@@ -168,6 +194,7 @@
     color: var(--stone);
     white-space: nowrap;
     justify-self: start;
+    align-self: start;
   }
   .keys span { color: var(--muted); }
   .note { margin-top: 22px; max-width: 52ch; font-size: 12.5px; color: var(--muted); }
@@ -201,6 +228,19 @@
     .wrap { grid-template-columns: minmax(0, 1fr); align-items: start; }
     .stills { grid-template-columns: 1fr 1fr; }
   }
+  /* Phones held sideways: put the two buttons on the first screen. */
+  @media (max-height: 520px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); align-items: start; max-width: 720px; }
+    .stills, .pitch, .quote { display: none; }
+    .mark .ar { font-size: 52px; }
+    .mark .en { font-size: 18px; }
+    .choose { margin-top: 14px; }
+    .keys { margin-top: 18px; }
+  }
+  @media (max-width: 520px) {
+    .stills { display: none; }
+    button.play { min-width: 0; flex: 1 1 140px; }
+  }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 
@@ -214,10 +254,16 @@
       <p class="pitch">Twenty-five years after he left, Sami lands at Queen Alia airport. Get through passport control, find your bag on belt 2, and step out into the evening. Mohammed is already outside.</p>
       <p class="quote" lang="ar">يلّا يا حبيبي، أنا برّا!<span>“Yalla ya habibi, I’m outside!”</span></p>
 
+      <p class="choose" id="choose">How are you playing?</p>
       <div class="actions">
-        <button class="play" id="play" type="button">Play in the browser</button>
-        <span class="size">About 47 MB, downloaded once per visit</span>
+        <button class="play" id="play-laptop" type="button" data-device="laptop">
+          <span class="dev">Laptop</span><span class="how">keyboard and mouse</span>
+        </button>
+        <button class="play" id="play-phone" type="button" data-device="phone">
+          <span class="dev">Phone</span><span class="how">touch controls, turn sideways</span>
+        </button>
       </div>
+      <p class="size">About 47 MB, downloaded once per visit. On a phone, use Wi-Fi.</p>
 
       <div class="progress" id="progress" hidden>
         <div class="bar"><i id="bar"></i></div>
@@ -225,7 +271,7 @@
       </div>
       <div class="error" id="error" role="alert" hidden></div>
 
-      <div class="keys" aria-label="Controls">
+      <div class="keys" id="keys-laptop" aria-label="Laptop controls">
         <kbd>W A S D</kbd><span>Walk · Shift to run</span>
         <kbd>Mouse</kbd><span>Look. Click the game to lock the cursor, or drag to look.</span>
         <kbd>E</kbd><span>Talk, use, continue dialogue · 1–4 pick a reply</span>
@@ -233,8 +279,16 @@
         <kbd>F2</kbd><span>Switch Now ⇄ Then (Modern ⇄ Nostalgic)</span>
         <kbd>Esc</kbd><span>Pause, save, load · F8 skips a story beat</span>
       </div>
+      <div class="keys" id="keys-phone" aria-label="Phone controls" hidden>
+        <kbd>Left thumb</kbd><span>Walk: drag anywhere on the left. Push to the edge to run.</span>
+        <kbd>Right thumb</kbd><span>Look around: drag on the right.</span>
+        <kbd>USE / NEXT</kbd><span>Talk, use, continue dialogue. Tap a reply to choose it.</span>
+        <kbd>PHONE</kbd><span>Answer calls, contacts, texts</span>
+        <kbd>THEN / NOW</kbd><span>Switch Modern ⇄ Nostalgic</span>
+        <kbd>II</kbd><span>Pause, save, load</span>
+      </div>
 
-      <p class="note">Needs a computer with a keyboard and mouse. The browser version uses Godot's lighter WebGL renderer, so the Modern look has no global illumination or volumetric haze here; the Nostalgic look is the same as on desktop. The Abdoun streets are a synthetic test block on real Amman terrain until the OpenStreetMap data is imported. Map data © OpenStreetMap contributors.</p>
+      <p class="note">Works in Chrome on a laptop or an Android phone; iPhones need a recent iOS and may run out of memory. The browser version uses Godot's lighter WebGL renderer, so the Modern look has no global illumination or volumetric haze here; the Nostalgic look is the same as on desktop. The Abdoun streets are a synthetic test block on real Amman terrain until the OpenStreetMap data is imported. Map data © OpenStreetMap contributors.</p>
     </section>
 
     <section class="stills" aria-label="The same moment in both modes">
@@ -247,6 +301,14 @@
         <figcaption><span><b>Then</b> · Nostalgic</span><span>as he remembers it</span></figcaption>
       </figure>
     </section>
+  </div>
+</div>
+
+<div class="rotate" id="rotate" hidden>
+  <div>
+    <div class="phone-icon" aria-hidden="true"></div>
+    <p>Turn your phone sideways to play</p>
+    <p lang="ar">لفّ التلفون بالعرض</p>
   </div>
 </div>
 
@@ -265,7 +327,19 @@
   var PCK_SIZE = 7772208;
   var TOTAL = WASM_SIZE + PCK_SIZE;
 
-  var playBtn = document.getElementById("play");
+  var laptopBtn = document.getElementById("play-laptop");
+  var phoneBtn = document.getElementById("play-phone");
+  var buttons = [laptopBtn, phoneBtn];
+  var rotateEl = document.getElementById("rotate");
+  var device = "laptop";
+  var started = false;
+  // Suggest the right button: touch-first devices get "Phone" highlighted.
+  var touchFirst = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  (touchFirst ? laptopBtn : phoneBtn).classList.add("alt");
+  if (touchFirst) {
+    document.getElementById("keys-laptop").hidden = true;
+    document.getElementById("keys-phone").hidden = false;
+  }
   var launcher = document.getElementById("launcher");
   var progress = document.getElementById("progress");
   var bar = document.getElementById("bar");
@@ -296,8 +370,8 @@
     errorEl.textContent = "The game couldn't start. " + msg;
     errorEl.hidden = false;
     progress.hidden = true;
-    playBtn.disabled = false;
-    playBtn.textContent = "Try again";
+    buttons.forEach(function (b) { b.disabled = false; });
+    started = false;
     launcher.hidden = false;
   }
 
@@ -337,7 +411,37 @@
     return originalFetch(input, init);
   };
 
-  playBtn.addEventListener("click", function () {
+  function checkOrientation() {
+    var portrait = window.innerHeight > window.innerWidth;
+    rotateEl.hidden = !(device === "phone" && started && portrait);
+  }
+  window.addEventListener("resize", checkOrientation);
+  window.addEventListener("orientationchange", checkOrientation);
+
+  function goFullscreenLandscape() {
+    // Must run inside the tap. Android Chrome allows both; iPhone Safari
+    // allows neither, so we fall back to the "turn sideways" overlay.
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    try {
+      var p = req.call(el, { navigationUI: "hide" });
+      if (p && p.then) {
+        p.then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) { /* not allowed here; the overlay covers it */ }
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () { start(btn.getAttribute("data-device")); });
+  });
+
+  function start(choice) {
+    device = choice;
+    window.YALLA_TOUCH = device === "phone";
+    if (device === "phone") goFullscreenLandscape();
     errorEl.hidden = true;
     if (typeof Engine === "undefined") {
       showError(new Error("The engine script didn't load."));
@@ -348,12 +452,12 @@
       showError(new Error("This browser is missing: " + missing.join(", ") + "."));
       return;
     }
-    playBtn.disabled = true;
-    playBtn.textContent = "Loading…";
+    buttons.forEach(function (b) { b.disabled = true; });
+    started = true;
     progress.hidden = false;
     showProgress();
     var engine = new Engine({
-      args: [],
+      args: device === "phone" ? ["--", "--touch"] : [],
       canvas: canvas,
       canvasResizePolicy: 2,
       executable: "index",
@@ -371,7 +475,8 @@
     }).then(function () {
       launcher.hidden = true;
       canvas.focus();
+      checkOrientation();
     }, showError);
-  });
+  }
 })();
 </script>

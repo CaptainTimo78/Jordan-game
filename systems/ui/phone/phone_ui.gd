@@ -18,6 +18,7 @@ var _call_started := 0.0
 
 
 func _ready() -> void:
+	add_to_group("phone_ui")
 	layer = 30
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -132,7 +133,7 @@ func _show(view: String) -> void:
 			_btn("Contacts  ·  جهات الاتصال", func(): _show("contacts"))
 			_btn("Messages%s  ·  رسائل" % (" (%d)" % unread if unread > 0 else ""), func(): _show("messages"))
 			_btn("Settings  ·  إعدادات", func(): _show("settings"))
-			_screen.add_child(UIStyle.label("Tab — close", 13, UIStyle.MUTED))
+			_screen.add_child(UIStyle.label("PHONE button — close" if InputRouter.touch_mode else "Tab — close", 13, UIStyle.MUTED))
 		"tasks":
 			_title.text = "Tasks  ·  مهام"
 			var any := false
@@ -217,14 +218,14 @@ func _show(view: String) -> void:
 			_title.text = "Incoming call  ·  %s" % Relationships.display_name(_contact)
 			_screen.add_child(UIStyle.arabic_label(Relationships.display_name(_contact, "ar"), 26))
 			_screen.add_child(UIStyle.label("is calling…", 16, UIStyle.MUTED))
-			_btn("Answer   (Tab)", func(): Phone.answer())
+			_btn("Answer   (PHONE)" if InputRouter.touch_mode else "Answer   (Tab)", func(): Phone.answer())
 			_btn("Decline", func(): Phone.decline(); close())
 		"in_call":
 			_title.text = Relationships.display_name(_contact)
 			_screen.add_child(UIStyle.label("On the call — subtitles below.", 14, UIStyle.MUTED))
 		"settings":
 			_title.text = "Settings"
-			_btn("Graphics:  %s   (F2)" % RenderMode.profile().display_name, func(): RenderMode.toggle(); _show.call_deferred("settings"))
+			_btn("Graphics:  %s   (%s)" % [RenderMode.profile().display_name, "THEN" if InputRouter.touch_mode else "F2"], func(): RenderMode.toggle(); _show.call_deferred("settings"))
 			var subs: Dictionary = GameState.settings.subtitles
 			for lang in ["ar", "tr", "en"]:
 				var key: String = lang

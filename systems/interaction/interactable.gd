@@ -26,7 +26,7 @@ func can_interact() -> bool:
 
 
 func prompt_text() -> String:
-	return "E — %s%s" % [prompt_en, ("   ·   " + prompt_ar) if prompt_ar != "" else ""]
+	return "%s — %s%s" % ["USE" if InputRouter.touch_mode else "E", prompt_en, ("   ·   " + prompt_ar) if prompt_ar != "" else ""]
 
 
 func interact(by: Node3D) -> void:

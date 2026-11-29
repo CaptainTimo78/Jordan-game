@@ -139,6 +139,8 @@ func _desired_count() -> int:
 		k = 0.7
 	elif h >= 17 and h < 23:
 		k = 1.25
+	if InputRouter.touch_mode:
+		k *= 0.45   # phones: a lighter crowd
 	return int(BASE_WALKERS * k)
 
 

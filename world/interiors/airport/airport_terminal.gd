@@ -698,8 +698,9 @@ func _rig(outfit: String, pos: Vector3, yaw: float, pose := "stand") -> HumanRig
 func _crowd_flows() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 404
+	var light := InputRouter.touch_mode   # phones get about half the crowd
 	# Passengers off the same flight, walking toward passport control.
-	for i in 6:
+	for i in (3 if light else 6):
 		var x := rng.randf_range(-2.6, 2.6)
 		var w := _walker("", [Vector3(-16 + rng.randf() * 6, 0, 12), Vector3(x * 0.4, 0, 21), Vector3(x, 0, 45), Vector3(x, 0, 68),
 			Vector3(rng.randf_range(-12, 12), 0, 74)], rng.randf_range(1.15, 1.45), "respawn", i * 4.5)
@@ -707,7 +708,7 @@ func _crowd_flows() -> void:
 		w.respawn_delay = 18.0
 		w._dress()
 	# Out of customs, through the gap in the rail, out of the doors.
-	for i in 9:
+	for i in (5 if light else 9):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var x := side * rng.randf_range(3.0, 8.0)
 		var w := _walker("", [Vector3(x, 0, 141), Vector3(x, 0, 150), Vector3(rng.randf_range(-1.0, 1.0), 0, 156),
@@ -737,7 +738,7 @@ func _crowd_flows() -> void:
 	# Waiting at the belts, some with trolleys parked beside them.
 	var belt_waiters := 0
 	for c in [Vector2(-10, 122), Vector2(10, 122)]:
-		for k in 7:
+		for k in (3 if light else 7):
 			var a := rng.randf_range(0.0, TAU)
 			var p := Vector3(c.x + cos(a) * 4.0, 0, c.y + sin(a) * 10.4)
 			if p.distance_to(Vector3(6.5, 0, 122)) < 2.5:
@@ -745,13 +746,13 @@ func _crowd_flows() -> void:
 			_rig(TRAVELLERS[rng.randi() % TRAVELLERS.size()], p, atan2(p.x - c.x, p.z - c.y), "phone" if rng.randf() < 0.25 else "stand")
 			belt_waiters += 1
 	# Passport queue: a few more people in the lines.
-	for k in 8:
+	for k in (4 if light else 8):
 		var lx: float = [-10.0, 10.0][k % 2]
 		_rig(TRAVELLERS[rng.randi() % TRAVELLERS.size()], Vector3(lx + rng.randf_range(-0.4, 0.4), 0, 88.0 - k * 1.6), PI + rng.randf_range(-0.3, 0.3))
 	# Gate lounge: people still sitting, scrolling phones.
 	for row in 4:
 		for i in 6:
-			if rng.randf() < 0.45:
+			if rng.randf() < (0.75 if light else 0.45):
 				continue
 			var px: float = -20.0 + i * 3.0 + [-0.75, 0.0, 0.75][rng.randi() % 3]
 			_rig(TRAVELLERS[rng.randi() % TRAVELLERS.size()], Vector3(px, 0, 4.0 + row * 3.5), 0.0, "sit")

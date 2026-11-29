@@ -45,6 +45,8 @@ func _ready() -> void:
 	hud = HUD.new()
 	hud.add_to_group("hud")
 	add_child(hud)
+	if InputRouter.wants_touch():
+		_enable_touch()
 	dialogue_ui = DialogueUI.new()
 	add_child(dialogue_ui)
 	phone_ui = PhoneUI.new()
@@ -162,6 +164,26 @@ func _load(slot: String) -> void:
 	GameState.load_game(slot)
 
 
+# --- phones -------------------------------------------------------------------------------
+
+## Phone play: on-screen controls, UI scaled to the screen height (the world
+## also renders at that logical size, which keeps phones cool), lighter crowds.
+func _enable_touch() -> void:
+	InputRouter.touch_mode = true
+	var tc := TouchControls.new()
+	tc.name = "TouchControls"
+	add_child(tc)
+	get_tree().root.size_changed.connect(_scale_ui_for_touch)
+	_scale_ui_for_touch()
+
+
+func _scale_ui_for_touch() -> void:
+	var win := get_tree().root
+	var h := float(win.size.y)
+	if h > 0.0:
+		win.content_scale_factor = clampf(h / 640.0, 0.5, 4.0)
+
+
 # --- title screen ----------------------------------------------------------------------
 
 ## Behind the menu: the Abdoun block at golden hour, a slow orbit, people
@@ -263,7 +285,7 @@ func _build_title() -> void:
 	var b4 := UIStyle.button("Quit", 20)
 	b4.pressed.connect(func(): get_tree().quit())
 	v.add_child(b4)
-	var foot := UIStyle.label("F2 switches Modern / Nostalgic anywhere.   Map data © OpenStreetMap contributors (ODbL).", 13, UIStyle.MUTED)
+	var foot := UIStyle.label(("THEN button" if InputRouter.touch_mode else "F2") + " switches Modern / Nostalgic anywhere.   Map data © OpenStreetMap contributors (ODbL).", 13, UIStyle.MUTED)
 	foot.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	foot.position = Vector2(-430, -40)
 	foot.custom_minimum_size = Vector2(860, 0)
@@ -302,7 +324,7 @@ func _build_pause() -> void:
 		["Resume", func(): _set_paused(false)],
 		["Save", func(): GameState.save_game("slot1")],
 		["Load", func(): if GameState.has_save("slot1"): _load("slot1")],
-		["Switch graphics (F2)", func(): RenderMode.toggle()],
+		["Switch graphics (%s)" % ("THEN" if InputRouter.touch_mode else "F2"), func(): RenderMode.toggle()],
 		["Quit to title", func(): _set_paused(false); get_tree().reload_current_scene()],
 	]
 	for it in items:
