@@ -37,7 +37,7 @@
       "do": [
         "grow_memory(40)",
         "set_flag('balcony_view')",
-        "send_text('mohammed', 'wsilt? nam mni7. w ma tinsa: bukra mansaf el-sa3a 2 😋', 'Get in ok? Sleep well. And do not forget: mansaf tomorrow at 2 😋')"
+        "send_text('mohammed', 'wsilt? nam mni7. w ma tinsa: bukra mansaf el-sa3a 2 :P', 'Get in ok? Sleep well. And do not forget: mansaf tomorrow at 2 :P')"
       ]
     }
   ]

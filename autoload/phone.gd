@@ -11,7 +11,7 @@ signal messages_changed(contact_id: String)
 
 ## Canned replies the player can send. mood = effect on the friend.
 const QUICK_REPLIES := [
-	{"arabizi": "tamam 👍", "en": "OK 👍", "mood": 0.02},
+	{"arabizi": "tamam", "en": "OK", "mood": 0.02},
 	{"arabizi": "ana jay, 10 da2aye2", "en": "On my way, 10 minutes", "mood": 0.05},
 	{"arabizi": "hahahaha wallah", "en": "hahaha I swear", "mood": 0.04},
 	{"arabizi": "mish fadi hala2", "en": "Can't right now", "mood": -0.05},

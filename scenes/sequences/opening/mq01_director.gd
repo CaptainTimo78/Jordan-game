@@ -175,8 +175,9 @@ func _spawn_apartment_door() -> void:
 	var it := Interactable.attach(_apartment_door, "apartment_door", "Go up to the flat", "اطلع عالشقة", 3.5)
 	it.interacted.connect(func(_b): Locations.go_to("apartment", "default"))
 	var marker := Label3D.new()
-	marker.text = "⌂"
-	marker.font_size = 96
+	marker.text = "باب\nDOOR"
+	marker.font = load("res://assets/ui/font_sign.tres")
+	marker.font_size = 64
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	marker.position.y = 2.2
 	marker.modulate = Color(1, 0.8, 0.4)

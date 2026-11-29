@@ -49,6 +49,8 @@ func _load_district_defs() -> void:
 	if dir == null:
 		return
 	for f in dir.get_files():
+		# Exported builds list converted resources as "<name>.remap".
+		f = f.trim_suffix(".remap")
 		if f.ends_with(".tres") or f.ends_with(".res"):
 			var d: Resource = load(DISTRICT_DIR.path_join(f))
 			if d is DistrictDef:

@@ -47,7 +47,7 @@ func _ready() -> void:
 	_en.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_en)
-	_advance_hint = UIStyle.label("E ▸", 13, UIStyle.MUTED)
+	_advance_hint = UIStyle.label("E  ›", 13, UIStyle.MUTED)
 	_advance_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_advance_hint)
 
@@ -91,7 +91,7 @@ func _on_line(line: Dictionary) -> void:
 	_current_mode = line.mode
 	var subs: Dictionary = GameState.settings.get("subtitles", {})
 	var names: Dictionary = line.speaker_name
-	var icon := "📞 " if line.mode == "phone" else ""
+	var icon := "Phone  ·  " if line.mode == "phone" else ""
 	var name_en: String = names.get("en", "")
 	var name_ar: String = names.get("ar", "")
 	_speaker.text = icon + (name_en + ("  ·  " + name_ar if name_ar != "" and name_ar != name_en else "")) if name_en != "" else ""
@@ -116,7 +116,7 @@ func _on_choices(choices: Array, timeout: float) -> void:
 		if c.text.tr != "":
 			text += "   —  %s" % c.text.tr
 		if c.locked:
-			text = "🔒 " + text + "   (%s)" % c.lock_reason
+			text = "[locked]  " + text + "   (%s)" % c.lock_reason
 		var b := UIStyle.button(text, 17)
 		b.disabled = c.locked
 		b.pressed.connect(DialogueManager.choose.bind(i))

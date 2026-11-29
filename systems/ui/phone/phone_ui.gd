@@ -102,7 +102,7 @@ func _on_incoming(id: String) -> void:
 func _process(_d: float) -> void:
 	if not _open:
 		return
-	_status.text = "%s   ·   %s" % [WorldClock.clock_string(), "📶 4G" if Phone.in_call == "" else "📞"]
+	_status.text = "%s   ·   %s" % [WorldClock.clock_string(), "4G" if Phone.in_call == "" else "on a call"]
 	if _view == "in_call":
 		var secs := int((WorldClock.total_minutes - _call_started) * 60.0 / maxf(WorldClock.time_scale, 0.01))
 		_title.text = "%s   %02d:%02d" % [Relationships.display_name(_contact), (secs / 60) % 60, secs % 60]
@@ -127,19 +127,19 @@ func _show(view: String) -> void:
 		"home":
 			_title.text = "Phone  ·  هاتف"
 			var unread := Phone.unread_count()
-			_btn("👥  Contacts  ·  جهات الاتصال", func(): _show("contacts"))
-			_btn("💬  Messages%s  ·  رسائل" % (" (%d)" % unread if unread > 0 else ""), func(): _show("messages"))
-			_btn("⚙️  Settings  ·  إعدادات", func(): _show("settings"))
+			_btn("Contacts  ·  جهات الاتصال", func(): _show("contacts"))
+			_btn("Messages%s  ·  رسائل" % (" (%d)" % unread if unread > 0 else ""), func(): _show("messages"))
+			_btn("Settings  ·  إعدادات", func(): _show("settings"))
 			_screen.add_child(UIStyle.label("Tab — close", 13, UIStyle.MUTED))
 		"contacts":
 			_title.text = "Contacts"
 			for id in Relationships.contacts():
 				var av := Relationships.is_available(id)
-				var dot := "🟢" if av.available else "🔴"
-				var hearts := "♥".repeat(clampi(int((Relationships.get_affinity(id) + 20.0) / 20.0), 0, 5))
+				var dot := "free" if av.available else "busy"
+				var hearts := "affinity %d" % int(Relationships.get_affinity(id))
 				var cid: String = id
-				_btn("%s  %s   %s   %s" % [dot, Relationships.display_name(id), Relationships.display_name(id, "ar"), hearts], func(): _contact = cid; _show("contact"))
-			_btn("←  Back", func(): _show("home"))
+				_btn("[%s]  %s   %s   %s" % [dot, Relationships.display_name(id), Relationships.display_name(id, "ar"), hearts], func(): _contact = cid; _show("contact"))
+			_btn("Back", func(): _show("home"))
 		"contact":
 			_title.text = Relationships.display_name(_contact)
 			var def := Relationships.get_def(_contact)
@@ -153,12 +153,12 @@ func _show(view: String) -> void:
 				var r := UIStyle.label(av.reason, 14, UIStyle.ACCENT)
 				r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				_screen.add_child(r)
-			_btn("📞  Call", _call)
-			_btn("💬  Messages", func(): _show("thread"))
-			_btn("🍽️  Invite to eat", func(): _invite("eat"))
-			_btn("☕  Coffee?", func(): _invite("coffee"))
-			_btn("💨  Argileh tonight?", func(): _invite("argileh"))
-			_btn("←  Back", func(): _show("contacts"))
+			_btn("Call", _call)
+			_btn("Messages", func(): _show("thread"))
+			_btn("Invite to eat", func(): _invite("eat"))
+			_btn("Coffee?", func(): _invite("coffee"))
+			_btn("Argileh tonight?", func(): _invite("argileh"))
+			_btn("Back", func(): _show("contacts"))
 		"messages":
 			_title.text = "Messages"
 			if Phone.threads.is_empty():
@@ -167,9 +167,9 @@ func _show(view: String) -> void:
 				var last: Dictionary = Phone.threads[id].back()
 				var cid: String = id
 				_btn("%s: %s" % [Relationships.display_name(id), last.arabizi], func(): _contact = cid; _show("thread"))
-			_btn("←  Back", func(): _show("home"))
+			_btn("Back", func(): _show("home"))
 		"thread":
-			_title.text = "💬 " + Relationships.display_name(_contact)
+			_title.text = "Messages  ·  " + Relationships.display_name(_contact)
 			Phone.mark_read(_contact)
 			for m in Phone.threads.get(_contact, []):
 				var mine: bool = m.from == "player"
@@ -184,13 +184,13 @@ func _show(view: String) -> void:
 				var r: Dictionary = Phone.QUICK_REPLIES[i]
 				var idx := i
 				_btn(r.arabizi, func(): Phone.send_quick_reply(_contact, idx))
-			_btn("←  Back", func(): _show("contact"))
+			_btn("Back", func(): _show("contact"))
 		"incoming":
-			_title.text = "📞 %s" % Relationships.display_name(_contact)
+			_title.text = "Incoming call  ·  %s" % Relationships.display_name(_contact)
 			_screen.add_child(UIStyle.arabic_label(Relationships.display_name(_contact, "ar"), 26))
 			_screen.add_child(UIStyle.label("is calling…", 16, UIStyle.MUTED))
-			_btn("✅  Answer   (Tab)", func(): Phone.answer())
-			_btn("❌  Decline", func(): Phone.decline(); close())
+			_btn("Answer   (Tab)", func(): Phone.answer())
+			_btn("Decline", func(): Phone.decline(); close())
 		"in_call":
 			_title.text = Relationships.display_name(_contact)
 			_screen.add_child(UIStyle.label("On the call — subtitles below.", 14, UIStyle.MUTED))
@@ -203,8 +203,8 @@ func _show(view: String) -> void:
 				var lname: String = {"ar": "Arabic", "tr": "Transliteration", "en": "English"}[lang]
 				_btn("Subtitles %s:  %s" % [lname, "on" if subs.get(lang, true) else "off"], func(): subs[key] = not subs.get(key, true); _show("settings"))
 			_btn("Voice:  %s" % GameState.settings.voice, func(): _cycle_voice(); _show("settings"))
-			_btn("💾  Save game", func(): GameState.save_game())
-			_btn("←  Back", func(): _show("home"))
+			_btn("Save game", func(): GameState.save_game())
+			_btn("Back", func(): _show("home"))
 
 
 func _call() -> void:
@@ -226,11 +226,11 @@ func _cycle_voice() -> void:
 
 static func _mood_word(m: float) -> String:
 	if m > 0.6:
-		return "great 😄"
+		return "great"
 	if m > 0.2:
-		return "good 🙂"
+		return "good"
 	if m > -0.2:
-		return "meh 😐"
+		return "meh"
 	if m > -0.6:
-		return "annoyed 😒"
-	return "upset 😠"
+		return "annoyed"
+	return "upset"

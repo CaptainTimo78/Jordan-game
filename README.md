@@ -15,6 +15,13 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 
 ![night](docs/screenshots/street_night_closeup.jpg)
 
+## Play in the browser
+**[Play chapter 1 →](https://claude.ai/artifact/2sG8DA3V3aQECR1xm9BDbR)** (about 47 MB; desktop browser with keyboard and mouse).
+
+The web build uses Godot's WebGL (Compatibility) renderer, so Modern mode has
+no global illumination or volumetric haze there. To rebuild it, run
+`tools/build_web.sh`, then publish `build/artifact/`.
+
 ## Run
 - **Requires** Godot **4.7.1** (Forward+).
 - **Open the project** in Godot, or run it directly:

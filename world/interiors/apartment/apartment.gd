@@ -237,4 +237,4 @@ func _on_door(_by: Node3D) -> void:
 
 func _on_prayer(prayer: String) -> void:
 	if prayer == "maghrib" or prayer == "isha" or prayer == "fajr":
-		EventBus.notify.emit("🕌  The adhan rises from the mosques across the wadi — one, then another, then all of them.")
+		EventBus.notify.emit("The adhan rises from the mosques across the wadi — one, then another, then all of them.")

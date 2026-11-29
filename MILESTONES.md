@@ -133,6 +133,20 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
 - ⬜ **The memory replay that turns out to be wrong;** the toggle as the
   ending choice.
 
+## Web build ✅
+- ✅ **Browser export.** It uses the WebGL/Compatibility renderer with no
+  threads, so it needs no cross-origin isolation headers.
+  `tools/build_web.sh` exports the game, splits the 39.5 MB engine into
+  parts under the host's 15 MB cap, and assembles the publish folder.
+- ✅ **Launcher page** (`web/launcher.html`): downloads the parts with a
+  progress bar, stitches them back together, and shows the controls.
+- ✅ **Web fixes:**
+  - Glyphs outside the bundled fonts (emoji, symbols) are replaced with
+    plain text.
+  - The mouse is captured only after a click, which browsers require.
+  - Drag-to-look works when pointer lock is refused.
+  - `.remap` resource names are handled in exports.
+
 ## Fixed during the slice (worth remembering)
 - **Mirrored facade pieces.** Kit pieces on half of all wall orientations
   were mirrored: left-handed bases culled the window glass and flipped sign

@@ -274,7 +274,7 @@ func _arrivals_hall() -> void:
 	_sign("قهوة  ·  COFFEE", Vector3(-24, 2.6, 173.9), PI, 44, Color(1, 0.95, 0.85), "sign_board", Vector2(4, 0.8))
 	_mb_static.box("wood", Vector3(24, 0.55, 168), Vector3(4, 1.1, 2))
 	_sign("صرافة  ·  EXCHANGE", Vector3(24, 2.6, 166.9), PI, 44, Color(1, 0.95, 0.85), "signage_yellow", Vector2(4, 0.8))
-	_sign("الخروج  ·  EXIT  →  TAXI", Vector3(0, 6.0, 188.5), PI, 64, Color(1, 1, 1), "signage_green", Vector2(10, 1.1))
+	_sign("الخروج  ·  EXIT  ·  TAXI", Vector3(0, 6.0, 188.5), PI, 64, Color(1, 1, 1), "signage_green", Vector2(10, 1.1))
 	# NOW: SIM-card counter. THEN: a coin payphone on the wall.
 	_mb_now.box("appliance", Vector3(24, 0.55, 180), Vector3(4, 1.1, 2))
 	var now_sim := EraLayer.new()

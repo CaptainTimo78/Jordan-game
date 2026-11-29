@@ -262,7 +262,7 @@ func _build_era_demo() -> void:
 	mi2.mesh = mb2.commit()
 	now_layer.add_child(mi2)
 	var sign2 := Label3D.new()
-	sign2.text = "SPECIALTY COFFEE ☕ قهوة مختصة"
+	sign2.text = "SPECIALTY COFFEE · قهوة مختصة"
 	sign2.font = load("res://assets/ui/font_sign.tres")
 	sign2.font_size = 30
 	sign2.pixel_size = 0.006

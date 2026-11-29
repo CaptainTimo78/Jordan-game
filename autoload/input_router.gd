@@ -69,6 +69,10 @@ func _ensure_action(action: String, keys: Array, joy_buttons: Array) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_delta += event.relative
+	elif event is InputEventMouseMotion and _wants_capture and not is_blocked() \
+			and (event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT)) != 0:
+		# Fallback when the browser refuses pointer lock: drag to look.
+		_mouse_delta += event.relative
 	elif event is InputEventMouseButton and event.pressed and _wants_capture and not is_blocked():
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -127,7 +131,11 @@ func _refresh_capture() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if _wants_capture and not is_blocked():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	else:
+		# Browsers only grant pointer lock from a click, and a refused request
+		# leaves the mouse state stuck; on the web we capture in _input() on
+		# the next click instead.
+		if not OS.has_feature("web"):
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_mouse_delta = Vector2.ZERO

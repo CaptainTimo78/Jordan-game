@@ -3,7 +3,7 @@
 .import/
 *.translation
 export.cfg
-export_presets.cfg
+build/
 *.tmp
 
 # Raw DEM tiles are large; the cropped DEM resource in data/geo/ is committed instead.
