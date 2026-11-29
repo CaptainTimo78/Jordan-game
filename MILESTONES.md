@@ -164,6 +164,14 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
   - A "Tasks · مهام" phone app, and cash in the HUD and the phone wallet.
 - ✅ **Title screen:** the live Abdoun block at golden hour behind the menu,
   with a slow orbit and people walking.
+- ✅ **Fixed during the pass:**
+  - Sitting, driving, carrying and offering poses bent limbs backward; walking
+    knees folded forward. `scenes/test/pose_test.tscn` shows every pose from
+    the side.
+  - The junction now follows the road's slope; on the first try the water
+    seller spawned under the deck and fell out of the world.
+  - Traffic behind you queues at the red light instead of running it, and a
+    car can no longer roll through the stop line on a long frame.
 - ✅ **Golden hour holds through the drive:** the clock slows during the
   ride, so you arrive at sunset instead of after dark.
 

@@ -290,67 +290,73 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _hips == null:
 		return
+	# Rig front is -Z, so a positive X rotation swings a hanging limb forward.
 	match pose:
 		"sit":
 			_hips.position.y = 0.5
-			_leg_l.rotation = Vector3(-1.5, 0, 0)
-			_leg_r.rotation = Vector3(-1.5, 0, 0)
-			_knee_l.rotation.x = 1.5
-			_knee_r.rotation.x = 1.5
-			_arm_l.rotation = Vector3(-0.35, 0, 0.05)
-			_arm_r.rotation = Vector3(-0.6 - sin(_t * 0.7) * 0.15, 0, -0.05)
-			_elbow_r.rotation.x = -0.9
-			_elbow_l.rotation.x = -0.6
-			_torso.rotation.x = 0.05
+			_leg_l.rotation = Vector3(1.5, 0, 0)
+			_leg_r.rotation = Vector3(1.5, 0, 0)
+			_knee_l.rotation.x = -1.5
+			_knee_r.rotation.x = -1.5
+			_arm_l.rotation = Vector3(0.35, 0, 0.05)
+			_arm_r.rotation = Vector3(0.6 + sin(_t * 0.7) * 0.15, 0, -0.05)
+			_elbow_r.rotation.x = 0.9
+			_elbow_l.rotation.x = 0.6
+			_torso.rotation.x = -0.05
 			_head.rotation.y = sin(_t * 0.4) * 0.4
 			if _skirt:
-				_skirt.rotation.x = -1.2
+				_skirt.rotation.x = 1.2
 			return
 		"drive":
 			_hips.position.y = 0.5
-			_leg_l.rotation.x = -1.35
-			_leg_r.rotation.x = -1.35
-			_knee_l.rotation.x = 1.2
-			_knee_r.rotation.x = 1.2
-			_arm_l.rotation = Vector3(-1.1, 0, -0.15)
-			_arm_r.rotation = Vector3(-1.1 + sin(_t * 0.9) * 0.05, 0, 0.15)
-			_elbow_l.rotation.x = -0.5
-			_elbow_r.rotation.x = -0.5
+			_leg_l.rotation.x = 1.35
+			_leg_r.rotation.x = 1.35
+			_knee_l.rotation.x = -1.2
+			_knee_r.rotation.x = -1.2
+			_arm_l.rotation = Vector3(1.1, 0, -0.15)
+			_arm_r.rotation = Vector3(1.1 + sin(_t * 0.9) * 0.05, 0, 0.15)
+			_elbow_l.rotation.x = 0.5
+			_elbow_r.rotation.x = 0.5
 			_head.rotation.y = sin(_t * 0.3) * 0.25
 			if _skirt:
-				_skirt.rotation.x = -1.1
+				_skirt.rotation.x = 1.1
 			return
 		"wave":
 			_arm_r.rotation = Vector3(0, 0, 2.6 + sin(_t * 8.0) * 0.35)
-			_elbow_r.rotation.x = -0.3
+			_elbow_r.rotation.x = 0.3
 		"phone":
-			_arm_r.rotation = Vector3(-0.3, 0, 0.5)
-			_elbow_r.rotation.x = -2.2
+			_arm_r.rotation = Vector3(0.3, 0, 0.5)
+			_elbow_r.rotation.x = 2.2
 		"carry":
-			_arm_l.rotation.x = -0.9
-			_arm_r.rotation.x = -0.9
-			_elbow_l.rotation.x = -0.3
-			_elbow_r.rotation.x = -0.3
+			_arm_l.rotation.x = 0.9
+			_arm_r.rotation.x = 0.9
+			_elbow_l.rotation.x = 0.3
+			_elbow_r.rotation.x = 0.3
 		"offer":
-			_arm_r.rotation.x = -1.2
-			_elbow_r.rotation.x = -0.4
+			_arm_r.rotation.x = 1.2
+			_elbow_r.rotation.x = 0.4
 	var amp := clampf(speed / 1.3, 0.0, 1.4)
 	_phase += delta * speed * 4.4
 	var s := sin(_phase)
 	_leg_l.rotation.x = s * 0.5 * amp
 	_leg_r.rotation.x = -s * 0.5 * amp
-	_knee_l.rotation.x = maxf(0.0, -cos(_phase)) * 0.7 * amp
-	_knee_r.rotation.x = maxf(0.0, cos(_phase)) * 0.7 * amp
+	# Knees fold backward (shin swings to +Z).
+	_knee_l.rotation.x = -maxf(0.0, -cos(_phase)) * 0.7 * amp
+	_knee_r.rotation.x = -maxf(0.0, cos(_phase)) * 0.7 * amp
 	if pose not in ["carry", "offer"]:
 		_arm_l.rotation.x = -s * 0.45 * amp
-		_elbow_l.rotation.x = -0.15 - 0.2 * amp
+		_elbow_l.rotation.x = 0.15 + 0.2 * amp
 	if pose not in ["wave", "phone", "carry", "offer"]:
 		_arm_r.rotation.x = s * 0.45 * amp
-		_elbow_r.rotation.x = -0.15 - 0.2 * amp
+		_elbow_r.rotation.x = 0.15 + 0.2 * amp
 		_arm_r.rotation.z = 0.06
 	_arm_l.rotation.z = -0.06
 	_hips.position.y = 0.95 + absf(cos(_phase)) * 0.025 * amp - (1.0 - amp) * 0.0
-	_torso.rotation.x = 0.04 * amp + sin(_t * 1.6) * 0.01
-	_head.rotation.x = -0.03 * amp
+	_torso.rotation.x = -0.04 * amp + sin(_t * 1.6) * 0.01
+	_head.rotation.x = 0.03 * amp
+	if pose == "offer":
+		# Bend down to the car window, look up at the passenger.
+		_torso.rotation.x -= 0.32
+		_head.rotation.x = 0.35
 	if _skirt:
 		_skirt.rotation.x = s * 0.06 * amp

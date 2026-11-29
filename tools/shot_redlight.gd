@@ -5,6 +5,9 @@ extends SceneTree
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tools/shot_redlight.gd -- --stage=drive
 
 var _t_talk := -1.0
+var _inside_done := false
+var _outside: Camera3D
+var _t_out := 0.0
 var _t := 0.0
 var _last := -100.0
 
@@ -36,9 +39,23 @@ func _process(delta: float) -> bool:
 			_t_talk = _t
 		if dm._waiting_advance and _t - _t_talk < 6.0:
 			pass   # hold on the seller's lines
-		if _t - _t_talk > 3.5:
+		if _t - _t_talk > 3.5 and not _inside_done:
+			_inside_done = true
 			var img := root.get_texture().get_image()
 			img.save_png(ProjectSettings.globalize_path("res://tests/output/redlight.png"))
 			print("shot: saved tests/output/redlight.png")
+			# Second view from outside: the car, the seller, his corner.
+			var car: Node3D = ds.car
+			_outside = Camera3D.new()
+			car.get_parent().add_child(_outside)
+			var right: Vector3 = car.global_basis.x
+			_outside.global_position = car.global_position + right * 7.5 + car.global_basis.z * 4.0 + Vector3(0, 2.4, 0)
+			_outside.look_at(car.global_position + right * 1.6 + Vector3(0, 1.0, 0), Vector3.UP)
+			_outside.current = true
+			_t_out = _t
+		if _inside_done and _t - _t_out > 1.5:
+			var img2 := root.get_texture().get_image()
+			img2.save_png(ProjectSettings.globalize_path("res://tests/output/redlight_outside.png"))
+			print("shot: saved tests/output/redlight_outside.png")
 			return true
 	return _t > 2400.0

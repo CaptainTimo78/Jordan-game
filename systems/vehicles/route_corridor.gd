@@ -232,6 +232,10 @@ func build_junction(at_s: float) -> Dictionary:
 	var mb := MeshBuilder.new()
 	var props := KitOutput.new()
 	var cross_hw := 6.0
+	# The highway climbs and falls: anything placed along it must follow the
+	# deck height at its own distance, not the junction centre's.
+	var lift := func(p: Vector3) -> Vector3:
+		return p + Vector3(0, (_sample(at_s + p.dot(f)).pos as Vector3).y - origin.y, 0)
 	# Cross road, flush with the highway and easing onto the terrain.
 	var offs := [-110.0, -70.0, -45.0, -30.0, -22.0, -HALF_ROAD - 0.5, HALF_ROAD + 0.5, 22.0, 30.0, 45.0, 70.0, 110.0]
 	for k in offs.size() - 1:
@@ -244,7 +248,8 @@ func build_junction(at_s: float) -> Dictionary:
 			for side: float in [-1.0, 1.0]:
 				var g := origin + r * o + f * cross_hw * side
 				var k2 := smoothstep(HALF_ROAD, 30.0, absf(o))
-				var y := lerpf(origin.y + 0.03, _ground(g, origin.y, o) + 0.12, k2)
+				var deck_y: float = (_sample(at_s + cross_hw * side).pos as Vector3).y
+				var y := lerpf(deck_y + 0.03, _ground(g, deck_y, o) + 0.12, k2)
 				q.append(Vector3(g.x, y, g.z) - origin)
 		mb.quad("asphalt", q[0], q[1], q[3], q[2], Vector3.UP)
 		# Kerbs along the cross road.
@@ -257,15 +262,15 @@ func build_junction(at_s: float) -> Dictionary:
 	# Stop lines (ours: right carriageway before the junction; oncoming: mirrored).
 	for side: float in [1.0, -1.0]:
 		var sl := -f * (cross_hw + 5.6) * side
-		mb.quad("road_marking", sl + r * 1.7 * side - f * 0.25 + mark_y, sl + r * 11.3 * side - f * 0.25 + mark_y,
-			sl + r * 11.3 * side + f * 0.25 + mark_y, sl + r * 1.7 * side + f * 0.25 + mark_y, Vector3.UP)
+		mb.quad("road_marking", lift.call(sl + r * 1.7 * side - f * 0.25) + mark_y, lift.call(sl + r * 11.3 * side - f * 0.25) + mark_y,
+			lift.call(sl + r * 11.3 * side + f * 0.25) + mark_y, lift.call(sl + r * 1.7 * side + f * 0.25) + mark_y, Vector3.UP)
 		# Zebra stripes between stop line and junction.
 		var z0 := -f * (cross_hw + 4.6) * side
 		var o := -11.0
 		while o < 11.0:
 			if absf(o) > 1.8:
 				var p0 := z0 + r * o
-				mb.quad("road_marking", p0 + mark_y, p0 + r * 0.5 + mark_y, p0 + r * 0.5 + f * 3.4 * side + mark_y, p0 + f * 3.4 * side + mark_y, Vector3.UP)
+				mb.quad("road_marking", lift.call(p0) + mark_y, lift.call(p0 + r * 0.5) + mark_y, lift.call(p0 + r * 0.5 + f * 3.4 * side) + mark_y, lift.call(p0 + f * 3.4 * side) + mark_y, Vector3.UP)
 			o += 1.1
 	var node := Node3D.new()
 	node.name = "SignalJunction"
@@ -277,15 +282,15 @@ func build_junction(at_s: float) -> Dictionary:
 	# Corner furniture: lamps, a bilingual street sign, palms.
 	for side: float in [-1.0, 1.0]:
 		for fs: float in [-1.0, 1.0]:
-			var p: Vector3 = r * (HALF_ROAD + 2.4) * side + f * (cross_hw + 2.5) * fs
+			var p: Vector3 = lift.call(r * (HALF_ROAD + 2.4) * side + f * (cross_hw + 2.5) * fs)
 			props.add_instance("street_lamp", Transform3D(Basis(Vector3.UP, atan2(-r.x * side, -r.z * side)), p))
-	var sign_p: Vector3 = r * (HALF_ROAD + 3.2) - f * (cross_hw + 3.5)
+	var sign_p: Vector3 = lift.call(r * (HALF_ROAD + 3.2) - f * (cross_hw + 3.5))
 	var sign_xf := Transform3D(Basis.looking_at(-f, Vector3.UP), sign_p)
 	props.add_instance("street_sign", sign_xf)
 	props.add_label("شارع الياسمين\nAl-Yasmeen St.", sign_xf.translated_local(Vector3(0, 2.38, -0.04)), Color(1, 1, 1), 26)
 	# The water seller's corner: stacked shrink-wrapped packs, a plastic stool
 	# and a faded beach umbrella against the sun.
-	var stash: Vector3 = r * (HALF_ROAD + 1.4) - f * (cross_hw + 12.0)
+	var stash: Vector3 = lift.call(r * (HALF_ROAD + 1.4) - f * (cross_hw + 12.0))
 	var yaw := atan2(f.x, f.z)
 	for k in 5:
 		var off := Vector3([-0.2, 0.2, -0.2, 0.2, 0.0][k], [0.0, 0.0, 0.26, 0.26, 0.52][k], 0.0)
@@ -321,7 +326,7 @@ func build_junction(at_s: float) -> Dictionary:
 	for pl in placements:
 		var tl := TrafficLight.new()
 		tl.arm = pl[2]
-		tl.position = pl[0]
+		tl.position = lift.call(pl[0])
 		tl.basis = Basis.looking_at(pl[1], Vector3.UP)
 		node.add_child(tl)
 		lights.append(tl)

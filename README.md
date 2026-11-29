@@ -19,6 +19,7 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 |---|---|
 | ![](docs/screenshots/title.jpg) the title screen: the live Abdoun block at golden hour | ![](docs/screenshots/street_door.jpg) Abdoun street: limestone relief, a classic saloon, a dumpster |
 | ![](docs/screenshots/airport_arrivals.jpg) arrivals: tree columns, flags, trolleys, families at the rail | ![](docs/screenshots/airport_baggage.jpg) baggage hall: duty free, arrivals board, belts |
+| ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, zebra, Mohammed's classic saloon |
 
 ## Play in the browser
 **[Play chapter 1 →](https://claude.ai/artifact/2sG8DA3V3aQECR1xm9BDbR)** (about 47 MB; desktop browser with keyboard and mouse).

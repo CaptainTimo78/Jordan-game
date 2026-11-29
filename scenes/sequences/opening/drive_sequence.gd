@@ -186,10 +186,12 @@ func _red_light(delta: float) -> void:
 				car.stop_at(stop_s)
 				_hold_traffic(stop_s)
 		"approach":
+			_queue_traffic(stop_s)
 			if car.is_stopped() and car.s > stop_s - 4.0:
 				red_phase = "stopped"
 				_seller_approach()
 		"stopped", "talk":
+			_queue_traffic(stop_s)
 			_cross_timer -= delta
 			if _cross_timer <= 0.0 and is_instance_valid(corridor):
 				_cross_timer = randf_range(5.0, 9.0)
@@ -208,6 +210,24 @@ func _hold_traffic(stop_s: float) -> void:
 			c.stop_at(stop_s - randf_range(0.0, 6.0))
 
 
+## Everyone behind the line waits for green, queuing in their own lane.
+func _queue_traffic(stop_s: float) -> void:
+	# Our lane: Mohammed is first. The right lane starts one car back so the
+	# water seller has room at the passenger window.
+	var queued := {6.6: 1, 9.9: 1}
+	for t in traffic:
+		if not is_instance_valid(t.car) or t.oncoming:
+			continue
+		var c: Car = t.car
+		if c.s >= stop_s - 1.0:
+			continue
+		var lane := snappedf(c.lane_offset, 0.1)
+		if c._stop_s < 0.0:
+			var k: int = queued.get(lane, 0)
+			c.stop_at(stop_s - 6.6 * k - randf_range(0.0, 0.8))
+		queued[lane] = int(queued.get(lane, 0)) + 1
+
+
 func _cross_car(dir: float) -> void:
 	var c := Car.new()
 	c.name = "CrossTraffic"
@@ -223,13 +243,15 @@ func _cross_car(dir: float) -> void:
 
 
 func _window_pos() -> Vector3:
-	return car.global_transform * Vector3(1.45, 0.0, 0.15)
+	return car.global_transform * Vector3(2.2, 0.0, -0.35)
 
 
 func _seller_approach() -> void:
 	var start: Vector3 = WorldStreamer.to_local(junction.stash) if WorldStreamer.active else junction.stash
-	seller = NPC.spawn(_world, "vendor", start + Vector3(0, 0.3, 0), 0.0, "", "", "Water seller", "بيّاع ميّ", 41)
+	start.y = _deck_height(start)
+	seller = NPC.spawn(_world, "vendor", start + Vector3(0, 0.15, 0), 0.0, "", "", "Water seller", "بيّاع ميّ", 41)
 	seller.show_name = false
+	seller.collision_mask = 1   # walks on the road; never shoved along by a car
 	await get_tree().process_frame
 	if not is_instance_valid(seller):
 		return
@@ -250,7 +272,7 @@ func _seller_approach() -> void:
 		AudioDirector.play_at("knock", seller, -2.0, randf_range(0.95, 1.1))
 		await get_tree().create_timer(0.18).timeout
 	red_phase = "talk"
-	car.look_toward(seller.global_position + Vector3(0, 1.45, 0))
+	car.look_toward(seller.global_position + Vector3(0, 1.4, 0))
 	DialogueManager.play("mq01_redlight")
 	await DialogueManager.conversation_ended
 	car.look_toward(Vector3.INF)
@@ -265,6 +287,15 @@ func _seller_approach() -> void:
 			t.car.release_stop()
 	red_phase = "done"
 	GameState.set_flag("mq01_redlight_done")
+
+
+## Road/terrain height under a local point (layer 1), searching ±6 m.
+func _deck_height(local: Vector3) -> float:
+	var space := _world.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(local + Vector3(0, 6, 0), local - Vector3(0, 6, 0))
+	q.collision_mask = 1
+	var hit := space.intersect_ray(q)
+	return local.y if hit.is_empty() else hit.position.y
 
 
 func _seller_leave() -> void:

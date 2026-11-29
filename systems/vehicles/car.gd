@@ -233,7 +233,12 @@ func _process(delta: float) -> void:
 		speed = minf(speed + 2.6 * delta, cap)
 	else:
 		speed = maxf(speed - 5.5 * delta, cap)
-	s += speed * delta
+	var next_s := s + speed * delta
+	if _stop_s >= 0.0 and s <= _stop_s and next_s > _stop_s:
+		# Never roll through a red light, however long the frame was.
+		next_s = _stop_s
+		speed = 0.0
+	s = next_s
 	_wobble += delta
 	_place()
 	progress.emit(s, total_length())
