@@ -12,7 +12,9 @@ var flags: Dictionary = {}
 var vars: Dictionary = {}
 var player_profile: Dictionary = {}
 var inventory: Dictionary = {}
-var outfit := "travel"
+## Jordanian dinars ("lira" in everyday speech).
+var money := 35.0
+var outfit := "traditional"
 var current_location := ""
 ## Filled by load_game(); Locations consumes it to place the player.
 var pending_spawn: Dictionary = {}
@@ -37,7 +39,8 @@ func reset() -> void:
 	var player: Variant = DataUtil.load_json("res://data/characters/player.json")
 	player_profile = player if player is Dictionary else {"id": "player", "name": {"en": "Sami", "ar": "سامي", "tr": "Sami"}, "gender": "m"}
 	inventory = {}
-	outfit = "travel"
+	money = 35.0
+	outfit = "traditional"
 	current_location = ""
 	pending_spawn = {}
 
@@ -99,6 +102,15 @@ func take_item(item_id: String, count := 1) -> bool:
 	return true
 
 
+func pay(amount: float) -> bool:
+	if money < amount:
+		EventBus.notify.emit("Not enough cash.")
+		return false
+	money -= amount
+	EventBus.state_changed.emit("money")
+	return true
+
+
 # --- save / load -----------------------------------------------------------------
 
 func save_path(slot: String) -> String:
@@ -115,7 +127,7 @@ func save_game(slot := "slot1") -> Error:
 		"saved_at": Time.get_datetime_string_from_system(),
 		"state": {
 			"flags": flags, "vars": vars, "player_profile": player_profile,
-			"inventory": inventory, "outfit": outfit,
+			"inventory": inventory, "outfit": outfit, "money": money,
 		},
 		"location": Locations.serialize(),
 		"clock": WorldClock.serialize(),
@@ -141,7 +153,8 @@ func load_game(slot := "slot1") -> Error:
 	vars = st.get("vars", {})
 	player_profile = st.get("player_profile", player_profile)
 	inventory = st.get("inventory", {})
-	outfit = st.get("outfit", "travel")
+	outfit = st.get("outfit", "traditional")
+	money = float(st.get("money", 35.0))
 	WorldClock.deserialize(data.get("clock", {}))
 	Relationships.deserialize(data.get("relationships", {}))
 	QuestManager.deserialize(data.get("quests", {}))

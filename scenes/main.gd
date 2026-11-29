@@ -20,6 +20,9 @@ var phone_ui: PhoneUI
 var _debug_spawn := ""
 var _debug_time := ""
 var _title: CanvasLayer
+var _title_cam: Camera3D
+var _title_center := Vector3.ZERO
+var _title_t := 0.0
 var _pause: CanvasLayer
 var _continue_btn: Button
 
@@ -55,6 +58,17 @@ func _ready() -> void:
 			_debug_spawn = a.substr(8)
 		elif a.begins_with("--time="):
 			_debug_time = a.substr(7)
+	var debug := false
+	for a in args:
+		if a == "--new-game" or a.begins_with("--stage=") or a.begins_with("--location="):
+			debug = true
+	if not debug:
+		_title_backdrop.call_deferred()
+	_title.visibility_changed.connect(func():
+		hud.visible = not _title.visible
+		if not _title.visible:
+			_end_backdrop())
+	hud.visible = _title.visible == false
 	for a in args:
 		if a == "--new-game":
 			new_game.call_deferred()
@@ -94,6 +108,8 @@ func _reset_systems() -> void:
 
 func new_game() -> void:
 	_title.visible = false
+	while Locations.busy:
+		await get_tree().process_frame
 	_reset_systems()
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	QuestManager.start("mq01_homecoming")
@@ -148,14 +164,72 @@ func _load(slot: String) -> void:
 
 # --- title screen ----------------------------------------------------------------------
 
+## Behind the menu: the Abdoun block at golden hour, a slow orbit, people
+## walking, the call to prayer about to start. Same world the game uses.
+func _title_backdrop() -> void:
+	WorldClock.set_time_of_day("18:32")
+	WorldClock.paused = true
+	await Locations.go_to("amman", "default", false)
+	if not _title.visible:
+		return
+	_title_center = player.global_position
+	_title_cam = Camera3D.new()
+	_title_cam.name = "TitleCamera"
+	_title_cam.fov = 58.0
+	world.add_child(_title_cam)
+	_title_cam.current = true
+	_title_t = 0.0
+	_orbit(0.0)
+
+
+func _orbit(delta: float) -> void:
+	if not is_instance_valid(_title_cam):
+		return
+	_title_t += delta
+	var a := 0.6 + _title_t * 0.035
+	_title_cam.global_position = _title_center + Vector3(cos(a) * 52.0, 24.0 + sin(_title_t * 0.05) * 3.0, sin(a) * 52.0)
+	_title_cam.look_at(_title_center + Vector3(0, 7.0, 0), Vector3.UP)
+
+
+func _process(delta: float) -> void:
+	if _title.visible:
+		_orbit(delta)
+
+
+func _end_backdrop() -> void:
+	WorldClock.paused = false
+	if is_instance_valid(_title_cam):
+		_title_cam.queue_free()
+		_title_cam = null
+		player.make_camera_current()
+
+
 func _build_title() -> void:
 	_title = CanvasLayer.new()
 	_title.layer = 90
 	add_child(_title)
+	# Dark, slightly warm vignette over the live backdrop (opaque until the
+	# world has loaded, so there is never a flash of nothing).
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.04, 0.035)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_title.add_child(bg)
+	Locations.location_changed.connect(func(_id):
+		if _title.visible:
+			create_tween().tween_property(bg, "color", Color(0.04, 0.03, 0.02, 0.5), 1.6), CONNECT_ONE_SHOT)
+	var shade := TextureRect.new()
+	var grad := GradientTexture2D.new()
+	grad.gradient = Gradient.new()
+	grad.gradient.set_color(0, Color(0, 0, 0, 0.0))
+	grad.gradient.set_color(1, Color(0, 0, 0, 0.65))
+	grad.fill = GradientTexture2D.FILL_RADIAL
+	grad.fill_from = Vector2(0.5, 0.45)
+	grad.fill_to = Vector2(1.1, 1.1)
+	shade.texture = grad
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title.add_child(shade)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.offset_bottom = -60

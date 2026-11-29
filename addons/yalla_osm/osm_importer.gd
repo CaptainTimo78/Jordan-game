@@ -37,6 +37,9 @@ const ROAD_CLASSES := {
 	"runway": [45.0, 0, 0.0, 0.0], "taxiway": [23.0, 0, 0.0, 0.0],
 }
 const PEDESTRIAN_CLASSES := ["pedestrian", "footway", "steps", "path"]
+const TAXI_YELLOW := Color(0.96, 0.78, 0.12)
+const CLASSIC_COLORS := [Color(0.94, 0.93, 0.9), Color(0.94, 0.93, 0.9), Color(0.72, 0.7, 0.66), Color(0.2, 0.22, 0.26), Color(0.55, 0.12, 0.1), Color(0.78, 0.7, 0.52), Color(0.16, 0.28, 0.22)]
+const CROSSING_CLASSES := ["primary", "secondary", "tertiary"]
 const AEROWAY_CLASSES := ["runway", "taxiway"]
 const PARKING_CLASSES := ["residential", "tertiary", "unclassified", "living_street", "secondary"]
 const TREE_CLASSES := ["residential", "tertiary", "secondary", "living_street"]
@@ -565,11 +568,11 @@ func _build_junctions() -> void:
 		if int(node_degree.get(a, 0)) >= 2:
 			if not arms.has(a):
 				arms[a] = []
-			arms[a].append({"end": pts[0], "dir": pts[0] - pts[1], "hw": e.hw, "sw": e.sw, "ped": e.flags & RoadNetwork.FLAG_PEDESTRIAN})
+			arms[a].append({"end": pts[0], "dir": pts[0] - pts[1], "hw": e.hw, "sw": e.sw, "ped": e.flags & RoadNetwork.FLAG_PEDESTRIAN, "name": e.name, "name_ar": e.name_ar, "cls": e.cls})
 		if int(node_degree.get(b, 0)) >= 2:
 			if not arms.has(b):
 				arms[b] = []
-			arms[b].append({"end": pts[pts.size() - 1], "dir": pts[pts.size() - 1] - pts[pts.size() - 2], "hw": e.hw, "sw": e.sw, "ped": e.flags & RoadNetwork.FLAG_PEDESTRIAN})
+			arms[b].append({"end": pts[pts.size() - 1], "dir": pts[pts.size() - 1] - pts[pts.size() - 2], "hw": e.hw, "sw": e.sw, "ped": e.flags & RoadNetwork.FLAG_PEDESTRIAN, "name": e.name, "name_ar": e.name_ar, "cls": e.cls})
 	var plates := 0
 	for id in arms:
 		var list: Array = arms[id].filter(func(a): return not a.ped)
@@ -628,8 +631,42 @@ func _build_junctions() -> void:
 			_gquad("kerb_stripes", k0, k1, k1 + up, k0 + up, face_n.normalized())
 			_gquad("sidewalk", k0 + up, k1 + up, o1 + up, o0 + up, Vector3.UP)
 			_gquad("plinth_stone", o0 + up, o1 + up, o1 - Vector3(0, 2.5, 0), o0 - Vector3(0, 2.5, 0), -face_n.normalized())
+		_junction_furniture(id, center, list)
 		plates += 1
 	stats["junctions"] = plates
+
+
+## Street-name signs, traffic lights (tagged signals or big crossroads) and
+## zebra crossings at a junction.
+func _junction_furniture(id: int, center: Vector3, list: Array) -> void:
+	var signalled: bool = osm.node_tags.get(id, {}).get("highway", "") == "traffic_signals" \
+		or (list.size() >= 4 and list.any(func(a): return a.cls in ["primary", "secondary"]))
+	var signed := false
+	for a in list:
+		var left: Vector3 = a.left_dir
+		var out_dir: Vector3 = a.out
+		var corner: Vector3 = a.end + left * (float(a.hw) + 0.2 + maxf(float(a.sw) * 0.5, 0.6)) + Vector3(0, KERB_H if float(a.sw) > 0.0 else 0.0, 0)
+		if not signed and str(a.name) != "" and float(a.sw) > 0.0:
+			signed = true
+			var yaw := atan2(out_dir.x, out_dir.z) + PI * 0.5
+			var xf := Transform3D(Basis(Vector3.UP, yaw), corner)
+			_prop("street_sign", xf)
+			var text := "%s\n%s" % [a.name_ar, a.name] if str(a.name_ar) != "" and a.name_ar != a.name else str(a.name)
+			_label(text, xf.translated_local(Vector3(0, 2.45, -0.02)).rotated_local(Vector3.UP, PI), 22, Color(0.97, 0.97, 0.95))
+			_label(text, xf.translated_local(Vector3(0, 2.45, 0.02)), 22, Color(0.97, 0.97, 0.95))
+		if signalled and not a.ped:
+			# Light on the right-hand corner, facing traffic arriving along this arm.
+			var right_corner: Vector3 = a.end - left * (float(a.hw) + 0.6) + Vector3(0, KERB_H, 0) + out_dir * 1.0
+			_prop("traffic_light", Transform3D(Basis(Vector3.UP, atan2(out_dir.x, out_dir.z)), right_corner))
+		if CROSSING_CLASSES.has(str(a.cls)) and float(a.sw) > 0.0:
+			var c0: Vector3 = a.end + out_dir * 2.2
+			var hw: float = a.hw
+			var x := -hw + 0.4
+			while x < hw - 0.3:
+				var p0: Vector3 = c0 + left * x + Vector3(0, 0.05, 0)
+				var p1: Vector3 = p0 + left * 0.5
+				_gquad("road_marking", p0, p1, p1 + out_dir * 2.6, p0 + out_dir * 2.6, Vector3.UP)
+				x += 1.0
 
 
 # =====================================================================================
@@ -700,8 +737,81 @@ func _build_buildings() -> void:
 			skipped += 1
 		else:
 			count += 1
+			if config.get("plot_walls", true) and area < 2500.0:
+				_plot_wall(tile, pts, frontage, gmin, int(w.id))
 	stats["buildings"] = count
 	stats["buildings_skipped"] = skipped
+
+
+## Low limestone boundary wall around the plot with a gate on the street side
+## and a couple of trees in the yard — only where it stays clear of the street.
+func _plot_wall(tile: Vector2i, pts: PackedVector2Array, frontage: Array, ground: float, seed_id: int) -> void:
+	var ccw := BuildingAssembler.signed_area(pts) > 0.0
+	var rings := Geometry2D.offset_polygon(pts, 2.4 if ccw else -2.4, Geometry2D.JOIN_MITER)
+	if rings.is_empty():
+		return
+	var ring: PackedVector2Array = rings[0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_id
+	var gate_edge := -1
+	if not frontage.is_empty():
+		# The plot edge nearest the building's front gets the gate.
+		var fi: int = frontage[0][0]
+		var fm := (pts[fi] + pts[(fi + 1) % pts.size()]) * 0.5
+		var best := INF
+		for i in ring.size():
+			var m := (ring[i] + ring[(i + 1) % ring.size()]) * 0.5
+			if m.distance_to(fm) < best:
+				best = m.distance_to(fm)
+				gate_edge = i
+	var origin2 := Vector2(tile.x * TILE, tile.y * TILE)
+	var mb: MeshBuilder = tile_roads[tile]
+	var wall_col := Color(0.96, 0.93, 0.86).lerp(Color(0.9, 0.86, 0.78), rng.randf())
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var segs: Array = [[a, b]]
+		if i == gate_edge and a.distance_to(b) > 5.0:
+			var mid := (a + b) * 0.5
+			var dirv := (b - a).normalized()
+			segs = [[a, mid - dirv * 1.6], [mid + dirv * 1.6, b]]
+		for sg in segs:
+			var p0: Vector2 = sg[0]
+			var p1: Vector2 = sg[1]
+			var ok := true
+			for t in [0.0, 0.5, 1.0]:
+				var q := p0.lerp(p1, t)
+				var r := nearest_road(q.x, q.y, 3.0, true, false)
+				if not r.is_empty() and float(r.dist) < 0.6:
+					ok = false
+					break
+			if not ok or p0.distance_to(p1) < 0.8:
+				continue
+			var h0 := terrain_height(p0.x, p0.y)
+			var h1 := terrain_height(p1.x, p1.y)
+			var l0 := Vector3(p0.x - origin2.x, h0 - 0.3, p0.y - origin2.y)
+			var l1 := Vector3(p1.x - origin2.x, h1 - 0.3, p1.y - origin2.y)
+			var dir := (l1 - l0)
+			dir.y = 0
+			var side := Vector3(-dir.z, 0, dir.x).normalized() * 0.13
+			var up := Vector3(0, 1.55, 0)
+			mb.color = wall_col
+			mb.quad("limestone_old", l0 + side, l1 + side, l1 + side + up, l0 + side + up, side)
+			mb.quad("limestone_old", l1 - side, l0 - side, l0 - side + up, l1 - side + up, -side)
+			mb.quad("limestone", l0 + side + up, l1 + side + up, l1 - side + up, l0 - side + up, Vector3.UP)
+			mb.color = Color.WHITE
+	# Yard trees: cypress-like palms and olives inside the wall.
+	for k in rng.randi_range(1, 3):
+		var e := rng.randi() % ring.size()
+		var a2 := ring[e]
+		var b2 := ring[(e + 1) % ring.size()]
+		var p := a2.lerp(b2, rng.randf_range(0.2, 0.8))
+		var inward := (pts[0] + pts[2 % pts.size()]) * 0.5 - p
+		p += inward.normalized() * 1.2
+		if Geometry2D.is_point_in_polygon(p, pts):
+			continue
+		var h := terrain_height(p.x, p.y)
+		_prop("tree_olive" if rng.randf() < 0.65 else "tree_palm", Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, h, p.y)))
 
 
 ## Footprint edges that face a road: [[edge_index, road_class], ...], nearest first.
@@ -778,13 +888,28 @@ func _build_props() -> void:
 			var d := 4.0
 			while d < length - 4.0:
 				for side: float in [-1.0, 1.0]:
-					if rng.randf() < 0.45:
+					var roll := rng.randf()
+					if roll < 0.45:
 						var s := _sample(pts, d)
 						var p: Vector3 = s.pos + s.left * (hw - 1.05) * side + Vector3(0, 0.03, 0)
 						var fwd: Vector3 = s.dir * side
 						var yaw := atan2(-fwd.x, -fwd.z) + rng.randf_range(-0.04, 0.04)
-						_prop("car_parked", Transform3D(Basis(Vector3.UP, yaw), p), car_colors[rng.randi() % car_colors.size()])
+						var xf := Transform3D(Basis(Vector3.UP, yaw), p)
+						var kind := rng.randf()
+						if kind < 0.24:
+							# Classic saloons: still everywhere in Amman.
+							_prop("car_classic", xf, CLASSIC_COLORS[rng.randi() % CLASSIC_COLORS.size()])
+						elif kind < 0.36:
+							_prop("car_parked", xf, TAXI_YELLOW)
+							_prop("taxi_sign", xf)
+						else:
+							_prop("car_parked", xf, car_colors[rng.randi() % car_colors.size()])
 						cars += 1
+					elif roll < 0.5 and cls != "secondary":
+						var s2 := _sample(pts, d)
+						var p2: Vector3 = s2.pos + s2.left * (hw - 0.9) * side
+						var yaw2 := atan2(-s2.left.x * side, -s2.left.z * side)
+						_prop("dumpster", Transform3D(Basis(Vector3.UP, yaw2), p2))
 				d += 6.2
 		if cls in ["trunk", "motorway"]:
 			var d := 120.0
@@ -828,13 +953,13 @@ func _prop(piece: String, global_xf: Transform3D, color := Color.WHITE) -> void:
 	tile_props[t].add_instance(piece, xf, color)
 
 
-func _label(text: String, global_xf: Transform3D, size: int) -> void:
+func _label(text: String, global_xf: Transform3D, size: int, color := Color(1, 0.98, 0.92)) -> void:
 	var t := tile_of(global_xf.origin.x, global_xf.origin.z)
 	if not tile_props.has(t):
 		return
 	var xf := global_xf
 	xf.origin -= _origin(t)
-	tile_props[t].add_label(text, xf, Color(1, 0.98, 0.92), size)
+	tile_props[t].add_label(text, xf, color, size)
 
 
 # =====================================================================================

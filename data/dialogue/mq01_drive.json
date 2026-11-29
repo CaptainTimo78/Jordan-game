@@ -10,6 +10,12 @@
     },
     {
       "speaker": "mohammed",
+      "ar": "وعرفت السيارة؟ المرسيدس تبعت أبوي، الله يرحمه. موديل أربعة وتمانين، ولسّا بتمشي أحسن منّي.",
+      "tr": "W 3irift is-sayyarah? Il-marsedes tab3at abooy, Allah yirhamo. Model arb3a w tmaneen, w lissa btimshi ahsan minni.",
+      "en": "And you recognise the car? Dad's Mercedes, God rest him. An '84, and she still runs better than I do."
+    },
+    {
+      "speaker": "mohammed",
       "ar": "كل جمعة في حدا بتجوّز بهالبلد. كل. جمعة. رح تشوف، رح تنعزم على تلات أعراس قبل الأحد.",
       "tr": "Kol jum3a fi hada bitjawwaz b-hal-balad. Kol. Jum3a. Rah itshoof, rah tin3izem 3ala tlat a3ras 2abl il-ahad.",
       "en": "Someone in this country gets married every Friday. Every. Friday. You'll see — three wedding invites before Sunday."
@@ -157,6 +163,16 @@
     {
       "event": "jump_cut_2",
       "wait": 3.2
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "آه، الإشارة. أطول إشارة بعمّان، صدّقني.",
+      "tr": "Ah, il-isharah. Atwal isharah b-3amman, sadde2ni.",
+      "en": "Ah — the light. Longest red light in Amman, trust me."
+    },
+    {
+      "await_flag": "mq01_redlight_done",
+      "wait": 1.5
     },
     {
       "speaker": "mohammed",

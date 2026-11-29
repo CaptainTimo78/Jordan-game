@@ -129,6 +129,8 @@ func _build_library() -> void:
 	_sfx["eat"] = _noise_burst(0.12, 0.4, 0.5)
 	_sfx["stamp"] = _noise_burst(0.08, 0.9, 0.3)
 	_sfx["ui"] = _tone([[1200.0, 0.03]], 0.2, "sine")
+	_sfx["knock"] = _noise_burst(0.05, 0.85, 0.15)
+	_sfx["coin"] = _tone([[2350.0, 0.05], [3150.0, 0.16]], 0.22, "bell")
 	var ring := _tone([[880.0, 0.12], [660.0, 0.12], [880.0, 0.12], [660.0, 0.12], [0.0, 0.8]], 0.35, "sine")
 	ring.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	ring.loop_end = ring.data.size() / 2

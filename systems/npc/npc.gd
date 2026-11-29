@@ -12,18 +12,22 @@ extends CharacterBody3D
 @export var show_name := true
 
 var interactable: Interactable
+var rig: HumanRig
+## Varies skin, clothes colours and build between people with the same look.
+@export var seed_value := 0
 var _walk_target := Vector3.INF
 var _walk_speed := 1.4
 var _name_tag: Label3D
-var _bob := randf() * TAU
 
 signal reached
 
 
 func _ready() -> void:
 	add_to_group("npc")
-	collision_layer = 1 if not seated else 0
-	collision_mask = 1
+	# Layer 3 (value 4): obstacles the player bumps into, never "ground"
+	# for vehicle probes.
+	collision_layer = 4 if not seated else 0
+	collision_mask = 1 | 4
 	if not seated:
 		var cs := CollisionShape3D.new()
 		var cap := CapsuleShape3D.new()
@@ -32,10 +36,11 @@ func _ready() -> void:
 		cs.shape = cap
 		cs.position.y = 0.85
 		add_child(cs)
-	var mi := MeshInstance3D.new()
-	mi.name = "Body"
-	mi.mesh = CharacterMesh.get_mesh(look)
-	add_child(mi)
+	rig = HumanRig.make(HumanRig.outfit_for(look, seed_value), seed_value)
+	rig.name = "Body"
+	add_child(rig)
+	if seated:
+		rig.set_pose("drive")
 	if character_id != "" and name_en == "":
 		name_en = Relationships.display_name(character_id)
 		name_ar = Relationships.display_name(character_id, "ar")
@@ -55,11 +60,9 @@ func _ready() -> void:
 		interactable.position.y = 1.2
 
 
-func _process(delta: float) -> void:
-	_bob += delta * 2.0
-	var body := get_node_or_null("Body") as Node3D
-	if body and _walk_target == Vector3.INF:
-		body.position.y = sin(_bob) * 0.006
+func _process(_delta: float) -> void:
+	if rig and not seated:
+		rig.set_speed(Vector2(velocity.x, velocity.z).length())
 	if _name_tag:
 		var p := get_tree().get_first_node_in_group("player") as Node3D
 		_name_tag.visible = p != null and p.visible and p.global_position.distance_to(global_position) < 7.0
@@ -101,9 +104,10 @@ func face(target: Vector3) -> void:
 	rotation.y = atan2(-to.x, -to.z)
 
 
-static func spawn(parent: Node, look_: String, pos: Vector3, yaw := 0.0, char_id := "", dialogue := "", en := "", ar := "") -> NPC:
+static func spawn(parent: Node, look_: String, pos: Vector3, yaw := 0.0, char_id := "", dialogue := "", en := "", ar := "", seed_val := -1) -> NPC:
 	var n := NPC.new()
 	n.look = look_
+	n.seed_value = seed_val if seed_val >= 0 else randi() % 1000
 	n.character_id = char_id
 	n.talk_dialogue = dialogue
 	n.name_en = en

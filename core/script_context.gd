@@ -162,6 +162,10 @@ func ate_with(character_id: String) -> int:
 	return int(_autoload("Meals").times_eaten_with(character_id))
 
 
+func money() -> float:
+	return float(_autoload("GameState").money)
+
+
 func nostalgic() -> bool:
 	return _autoload("RenderMode").is_nostalgic()
 
@@ -224,6 +228,14 @@ func give(item_id: String, count: int = 1) -> bool:
 
 func take(item_id: String, count: int = 1) -> bool:
 	return _autoload("GameState").take_item(item_id, count)
+
+
+func pay(amount: float) -> bool:
+	var ok: bool = _autoload("GameState").pay(amount)
+	if ok:
+		_autoload("AudioDirector").play_sfx("coin", -4.0)
+		_autoload("EventBus").notify.emit("-%s JD" % str(snappedf(amount, 0.01)))
+	return ok
 
 
 func notify(text: String) -> bool:

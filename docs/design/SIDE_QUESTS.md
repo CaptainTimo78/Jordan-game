@@ -144,3 +144,12 @@ Rami insists Ammanis don't need sunscreen at the Dead Sea. A short, painful less
 **Beats:** Drive down 1,400 m to the lowest point on Earth → Float, read a newspaper → Mud → Regret
 
 **Outcomes:** lobster / listened_to_your_aunt
+
+## One Lira  ·  ليرة
+`sq16_water_seller` — unlocks with `free_roam` once you've met him at the red light in chapter 1
+
+The man who sells water at the light on the way in from the airport is Abu Ammar. He ran a falafel stand in Wehdat until the rent tripled. How you treated him on your first night decides how he greets you next time: the bottle you bought, the lira he wouldn't take without giving you the water, the five you gave, the "no change, uncle", or the window you didn't turn to.
+
+**Beats:** Pass the same light again; he recognises Mohammed's car first → Tea on his plastic stool: the stand, the rent, his daughter's tawjihi → Help without charity (a market stall through Khalto Hala's neighbour, Rami's catering cousin) or just keep stopping
+
+**Outcomes:** stall / regular / pride

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ed3xa")
 id = "abdoun"
-stone_tints = Array[Color]([Color(1, 1, 1, 1), Color(0.99, 0.97, 0.92, 1), Color(0.97, 0.94, 0.86, 1), Color(1, 0.99, 0.96, 1)])
+stone_tints = Array[Color]([Color(1, 1, 1, 1), Color(0.99, 0.97, 0.92, 1), Color(0.97, 0.93, 0.84, 1), Color(1, 0.99, 0.96, 1), Color(0.98, 0.92, 0.88, 1), Color(0.95, 0.9, 0.78, 1)])
 arch_window_chance = 0.12
 balcony_chance = 0.45
 stone_balcony_chance = 0.55

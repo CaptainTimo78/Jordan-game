@@ -68,11 +68,12 @@ east_ids = street(east_pts, main, start=EAST)
 
 hill = {"highway": "residential", "name": "Test Hill Road", "name:ar": "شارع التلة"}
 north_ids = street([(0, -R)] + [(6 * math.sin(z / 40.0), z) for z in range(-40, -301, -20)], hill, start=NORTH)
-south_ids = street([(0, R)] + [(-4 * math.sin(z / 50.0), z) for z in range(40, 241, 20)],
+south_ids = street([(0, R)] + [(-4 * math.sin(z / 50.0), z) for z in range(40, 381, 20)],
                    {"highway": "residential", "name": "Test Garden Street", "name:ar": "شارع الحديقة"}, start=SOUTH)
 
 # Cross street at x = -160 sharing a node with the main street.
 cross_join = west_ids[8]  # x = -160
+nodes[[n[0] for n in nodes].index(cross_join)] = (cross_join, nodes[[n[0] for n in nodes].index(cross_join)][1], nodes[[n[0] for n in nodes].index(cross_join)][2], {"highway": "traffic_signals"})
 cx, cz = -160.0, main_z(-160.0)
 street([(cx, z) for z in range(-240, int(cz) - 9, 20)] + [(cx, cz)], {"highway": "residential", "name": "Test Cross Street"}, end=cross_join)
 street([(cx, cz)] + [(cx, z) for z in range(int(cz) + 20, 201, 20)], {"highway": "residential", "name": "Test Cross Street"}, start=cross_join)

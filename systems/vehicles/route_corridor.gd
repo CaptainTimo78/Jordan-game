@@ -21,6 +21,8 @@ const BILLBOARDS := [
 var route := PackedVector3Array()
 var cum := PackedFloat32Array()
 var stop_at := INF
+## Route distance of the signalised junction (cross road); -1 = none.
+var junction_s := -1.0
 var focus_distance := 0.0
 var _chunks: Dictionary = {}
 var _style: BuildingStyle
@@ -90,6 +92,8 @@ func _build_chunk(i: int) -> Node3D:
 	var s1 := minf(s0 + CHUNK + STEP, stop_at)
 	var origin: Vector3 = _sample(s0).pos
 	var mb := MeshBuilder.new()
+	var deck := MeshBuilder.new()   # collision only: carriageways + verges
+	deck.collide = true
 	var props := KitOutput.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = i * 7919 + 17
@@ -104,6 +108,7 @@ func _build_chunk(i: int) -> Node3D:
 		var ra: Vector3 = a.right
 		var rb: Vector3 = b.right
 		var y := Vector3(0, 0.02, 0)
+		deck.quad("asphalt_highway", pa - ra * (HALF_ROAD + 2.0) + y, pb - rb * (HALF_ROAD + 2.0) + y, pb + rb * (HALF_ROAD + 2.0) + y, pa + ra * (HALF_ROAD + 2.0) + y, Vector3.UP)
 		# Two carriageways + raised median.
 		for side: float in [-1.0, 1.0]:
 			mb.quad("asphalt_highway", pa + ra * 1.6 * side + y, pb + rb * 1.6 * side + y, pb + rb * HALF_ROAD * side + y, pa + ra * HALF_ROAD * side + y, Vector3.UP)
@@ -114,9 +119,14 @@ func _build_chunk(i: int) -> Node3D:
 					_line(mb, pa + ra * lane * side, pb + rb * lane * side, ra, rb)
 			_line(mb, pa + ra * 11.4 * side, pb + rb * 11.4 * side, ra, rb)
 		var up := Vector3(0, 0.2, 0)
-		mb.quad("kerb_yellow", pa - ra * 1.6 + up, pb - rb * 1.6 + up, pb + rb * 1.6 + up, pa + ra * 1.6 + up, Vector3.UP)
-		mb.quad("kerb_yellow", pa - ra * 1.6, pb - rb * 1.6, pb - rb * 1.6 + up, pa - ra * 1.6 + up, -ra)
-		mb.quad("kerb_yellow", pa + ra * 1.6, pb + rb * 1.6, pb + rb * 1.6 + up, pa + ra * 1.6 + up, ra)
+		var at_junction := junction_s > 0.0 and d + STEP > junction_s - 7.0 and d < junction_s + 7.0
+		if at_junction:
+			# Median gap where the cross road passes: plain asphalt.
+			mb.quad("asphalt_highway", pa - ra * 1.6 + y, pb - rb * 1.6 + y, pb + rb * 1.6 + y, pa + ra * 1.6 + y, Vector3.UP)
+		else:
+			mb.quad("kerb_yellow", pa - ra * 1.6 + up, pb - rb * 1.6 + up, pb + rb * 1.6 + up, pa + ra * 1.6 + up, Vector3.UP)
+			mb.quad("kerb_yellow", pa - ra * 1.6, pb - rb * 1.6, pb - rb * 1.6 + up, pa - ra * 1.6 + up, -ra)
+			mb.quad("kerb_yellow", pa + ra * 1.6, pb + rb * 1.6, pb + rb * 1.6 + up, pa + ra * 1.6 + up, ra)
 		# Terrain bands from the road edge out to 220 m on both sides.
 		for k in offsets.size() - 1:
 			var o0: float = offsets[k]
@@ -133,7 +143,7 @@ func _build_chunk(i: int) -> Node3D:
 			var g3 := Vector3(q3.x, _ground(q3, a.pos.y, o1), q3.z) - origin
 			mb.quad("terrain", g0, g1, g2, g3, Vector3.UP)
 		# Median palms and lamps.
-		if int(d) % 40 == 0:
+		if int(d) % 40 == 0 and not (junction_s > 0.0 and absf(d - junction_s) < 16.0):
 			props.add_instance("tree_palm" if int(d / 40.0) % 2 == 0 else "street_lamp",
 				Transform3D(Basis(Vector3.UP, atan2(a.fwd.x, a.fwd.z)), pa + up))
 		d = d1
@@ -141,7 +151,7 @@ func _build_chunk(i: int) -> Node3D:
 	var bd := s0 + 30.0
 	while bd < s1 - 30.0:
 		for side: float in [-1.0, 1.0]:
-			if rng.randf() < 0.42:
+			if rng.randf() < 0.42 and not (junction_s > 0.0 and absf(bd - junction_s) < 40.0):
 				_roadside_building(props, _sample(bd), origin, side, rng)
 		bd += 75.0
 	# Billboard.
@@ -161,6 +171,14 @@ func _build_chunk(i: int) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit()
 	node.add_child(mi)
+	var shape := deck.collision_shape()
+	if shape:
+		var body := StaticBody3D.new()
+		body.name = "Deck"
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		body.add_child(cs)
+		node.add_child(body)
 	props.build(node)
 	return node
 
@@ -200,3 +218,133 @@ func _roadside_building(out: KitOutput, s: Dictionary, origin: Vector3, side: fl
 	var face := -r
 	var xf := Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)), Vector3(c.x - origin.x, top + 1.6, c.z - origin.z) - r * 0.3)
 	out.add_label(ROADSIDE[rng.randi() % ROADSIDE.size()], xf, Color(1, 0.96, 0.88), 220)
+
+
+## The signalised junction on the approach to the city: cross road, median
+## gap, stop lines, zebra crossings and working lights. Returns
+## {node, lights: Array[TrafficLight], stop_s, stash: Vector3 (global)}.
+func build_junction(at_s: float) -> Dictionary:
+	junction_s = at_s
+	var c: Dictionary = _sample(at_s)
+	var origin: Vector3 = c.pos
+	var f: Vector3 = c.fwd
+	var r: Vector3 = c.right
+	var mb := MeshBuilder.new()
+	var props := KitOutput.new()
+	var cross_hw := 6.0
+	# Cross road, flush with the highway and easing onto the terrain.
+	var offs := [-110.0, -70.0, -45.0, -30.0, -22.0, -HALF_ROAD - 0.5, HALF_ROAD + 0.5, 22.0, 30.0, 45.0, 70.0, 110.0]
+	for k in offs.size() - 1:
+		var o0: float = offs[k]
+		var o1: float = offs[k + 1]
+		if o0 < 0.0 and o1 > 0.0:
+			continue
+		var q := []
+		for o: float in [o0, o1]:
+			for side: float in [-1.0, 1.0]:
+				var g := origin + r * o + f * cross_hw * side
+				var k2 := smoothstep(HALF_ROAD, 30.0, absf(o))
+				var y := lerpf(origin.y + 0.03, _ground(g, origin.y, o) + 0.12, k2)
+				q.append(Vector3(g.x, y, g.z) - origin)
+		mb.quad("asphalt", q[0], q[1], q[3], q[2], Vector3.UP)
+		# Kerbs along the cross road.
+		for side: int in [0, 1]:
+			var a: Vector3 = q[side]
+			var b: Vector3 = q[2 + side]
+			var out := f * (1.0 if side == 1 else -1.0)
+			mb.quad("kerb_yellow", a, b, b + Vector3(0, 0.15, 0), a + Vector3(0, 0.15, 0), out)
+	var mark_y := Vector3(0, 0.045, 0)
+	# Stop lines (ours: right carriageway before the junction; oncoming: mirrored).
+	for side: float in [1.0, -1.0]:
+		var sl := -f * (cross_hw + 5.6) * side
+		mb.quad("road_marking", sl + r * 1.7 * side - f * 0.25 + mark_y, sl + r * 11.3 * side - f * 0.25 + mark_y,
+			sl + r * 11.3 * side + f * 0.25 + mark_y, sl + r * 1.7 * side + f * 0.25 + mark_y, Vector3.UP)
+		# Zebra stripes between stop line and junction.
+		var z0 := -f * (cross_hw + 4.6) * side
+		var o := -11.0
+		while o < 11.0:
+			if absf(o) > 1.8:
+				var p0 := z0 + r * o
+				mb.quad("road_marking", p0 + mark_y, p0 + r * 0.5 + mark_y, p0 + r * 0.5 + f * 3.4 * side + mark_y, p0 + f * 3.4 * side + mark_y, Vector3.UP)
+			o += 1.1
+	var node := Node3D.new()
+	node.name = "SignalJunction"
+	add_child(node)
+	node.global_position = WorldStreamer.to_local(origin)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit()
+	node.add_child(mi)
+	# Corner furniture: lamps, a bilingual street sign, palms.
+	for side: float in [-1.0, 1.0]:
+		for fs: float in [-1.0, 1.0]:
+			var p: Vector3 = r * (HALF_ROAD + 2.4) * side + f * (cross_hw + 2.5) * fs
+			props.add_instance("street_lamp", Transform3D(Basis(Vector3.UP, atan2(-r.x * side, -r.z * side)), p))
+	var sign_p: Vector3 = r * (HALF_ROAD + 3.2) - f * (cross_hw + 3.5)
+	var sign_xf := Transform3D(Basis.looking_at(-f, Vector3.UP), sign_p)
+	props.add_instance("street_sign", sign_xf)
+	props.add_label("شارع الياسمين\nAl-Yasmeen St.", sign_xf.translated_local(Vector3(0, 2.38, -0.04)), Color(1, 1, 1), 26)
+	# The water seller's corner: stacked shrink-wrapped packs, a plastic stool
+	# and a faded beach umbrella against the sun.
+	var stash: Vector3 = r * (HALF_ROAD + 1.4) - f * (cross_hw + 12.0)
+	var yaw := atan2(f.x, f.z)
+	for k in 5:
+		var off := Vector3([-0.2, 0.2, -0.2, 0.2, 0.0][k], [0.0, 0.0, 0.26, 0.26, 0.52][k], 0.0)
+		props.add_instance("water_crate", Transform3D(Basis(Vector3.UP, yaw + 0.1 * k), stash + Basis(Vector3.UP, yaw) * off + r * 0.6))
+	var um := MeshBuilder.new()
+	um.cylinder("aluminium", Vector3.ZERO, 0.025, 2.3, 6)
+	um.color = Color(0.85, 0.35, 0.25)
+	for k in 8:
+		var a0 := TAU * k / 8.0
+		var a1 := TAU * (k + 1) / 8.0
+		um.color = Color(0.86, 0.36, 0.24) if k % 2 == 0 else Color(0.95, 0.9, 0.75)
+		um.tri("awning", Vector3(0, 2.35, 0), Vector3(cos(a0) * 1.1, 2.0, sin(a0) * 1.1), Vector3(cos(a1) * 1.1, 2.0, sin(a1) * 1.1), Vector3.UP)
+		um.tri("awning", Vector3(0, 2.34, 0), Vector3(cos(a1) * 1.1, 1.99, sin(a1) * 1.1), Vector3(cos(a0) * 1.1, 1.99, sin(a0) * 1.1), Vector3.DOWN)
+	um.color = Color(0.2, 0.45, 0.75)
+	um.box("paint", Vector3(0.5, 0.22, 0.3), Vector3(0.36, 0.04, 0.36))
+	for lx: float in [0.36, 0.64]:
+		for lz: float in [0.16, 0.44]:
+			um.box("paint", Vector3(lx, 0.1, lz), Vector3(0.03, 0.2, 0.03))
+	var umi := MeshInstance3D.new()
+	umi.mesh = um.commit()
+	umi.position = stash + r * 0.3
+	umi.rotation.y = yaw
+	node.add_child(umi)
+	props.build(node)
+	# Working lights: ours (right verge with mast arm + median), oncoming mirrored.
+	var lights: Array = []
+	var placements := [
+		[r * (HALF_ROAD + 1.2) - f * (cross_hw + 3.0), -f, 9.5],
+		[r * 0.9 - f * (cross_hw + 3.0), -f, 0.0],
+		[-r * (HALF_ROAD + 1.2) + f * (cross_hw + 3.0), f, 9.5],
+		[-r * 0.9 + f * (cross_hw + 3.0), f, 0.0],
+	]
+	for pl in placements:
+		var tl := TrafficLight.new()
+		tl.arm = pl[2]
+		tl.position = pl[0]
+		tl.basis = Basis.looking_at(pl[1], Vector3.UP)
+		node.add_child(tl)
+		lights.append(tl)
+	return {
+		"node": node, "lights": lights, "ours": [lights[0], lights[1]],
+		"stop_s": at_s - cross_hw - 5.6 - 2.6,
+		"stash": origin + stash,
+		"right": r, "fwd": f,
+	}
+
+
+## Global points for a car crossing the junction on the cross road
+## (`dir` = +1 left-to-right as seen from the highway, -1 the other way).
+func cross_route(dir: float) -> PackedVector3Array:
+	var c: Dictionary = _sample(junction_s)
+	var origin: Vector3 = c.pos
+	var f: Vector3 = c.fwd
+	var r: Vector3 = c.right
+	var pts := PackedVector3Array()
+	var o := -110.0
+	while o <= 110.0:
+		var g: Vector3 = origin + r * o * dir + f * 2.2 * dir
+		var k2 := smoothstep(HALF_ROAD, 30.0, absf(o))
+		pts.append(Vector3(g.x, lerpf(origin.y + 0.03, _ground(g, origin.y, o) + 0.12, k2), g.z))
+		o += 5.0
+	return pts

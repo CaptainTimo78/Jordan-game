@@ -30,6 +30,19 @@ const PIECES := {
 	"tree_palm":     {"category": "street_prop", "width": 3.0, "stretch": false},
 	"car_parked":    {"category": "street_prop", "width": 1.8, "stretch": false},
 	"billboard":     {"category": "street_prop", "width": 6.0, "stretch": false},
+	"car_classic":   {"category": "street_prop", "width": 1.8, "stretch": false},
+	"taxi_sign":     {"category": "street_prop", "width": 0.6, "stretch": false},
+	"traffic_light": {"category": "street_prop", "width": 0.4, "stretch": false},
+	"dumpster":      {"category": "street_prop", "width": 1.8, "stretch": false},
+	"street_sign":   {"category": "street_prop", "width": 1.2, "stretch": false},
+	"chairs_tea":    {"category": "street_prop", "width": 2.0, "stretch": false},
+	"planter":       {"category": "street_prop", "width": 1.2, "stretch": false},
+	"awning":        {"category": "shop", "width": 3.0, "stretch": true},
+	"laundry":       {"category": "facade_prop", "width": 2.6, "stretch": true},
+	"window_shutter": {"category": "window", "width": 1.6, "stretch": false},
+	"roof_room":     {"category": "roof_prop", "width": 4.0, "stretch": false},
+	"antenna":       {"category": "roof_prop", "width": 1.2, "stretch": false},
+	"water_crate":   {"category": "street_prop", "width": 0.6, "stretch": false},
 }
 
 static var _meshes: Dictionary = {}

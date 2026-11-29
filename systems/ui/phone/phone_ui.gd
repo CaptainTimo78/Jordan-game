@@ -127,10 +127,38 @@ func _show(view: String) -> void:
 		"home":
 			_title.text = "Phone  ·  هاتف"
 			var unread := Phone.unread_count()
+			_screen.add_child(UIStyle.label("Wallet  %.2f JD   ·   المحفظة" % GameState.money, 14, UIStyle.ACCENT))
+			_btn("Tasks  ·  مهام", func(): _show("tasks"))
 			_btn("Contacts  ·  جهات الاتصال", func(): _show("contacts"))
 			_btn("Messages%s  ·  رسائل" % (" (%d)" % unread if unread > 0 else ""), func(): _show("messages"))
 			_btn("Settings  ·  إعدادات", func(): _show("settings"))
 			_screen.add_child(UIStyle.label("Tab — close", 13, UIStyle.MUTED))
+		"tasks":
+			_title.text = "Tasks  ·  مهام"
+			var any := false
+			for id in QuestManager.active_quests():
+				any = true
+				var q: Dictionary = QuestManager.defs.get(id, {})
+				var t: Dictionary = q.get("title", {})
+				var head := UIStyle.label("%s   %s" % [str(t.get("en", id)), t.get("ar", "")], 17, UIStyle.ACCENT if q.get("type", "") == "main" else UIStyle.INK, true)
+				_screen.add_child(head)
+				var obj: Variant = QuestManager.stage_def(id).get("objective")
+				if obj is Dictionary:
+					var l := UIStyle.label("•  " + str(obj.get("en", "")), 14)
+					l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					_screen.add_child(l)
+			if not any:
+				_screen.add_child(UIStyle.label("Nothing on your list. Walk around — Amman will find you.", 14, UIStyle.MUTED))
+			var done: Array = []
+			for id in QuestManager.states:
+				if QuestManager.is_completed(id):
+					done.append(id)
+			if not done.is_empty():
+				_screen.add_child(UIStyle.label("Done", 13, UIStyle.MUTED))
+				for id in done:
+					var t: Dictionary = QuestManager.defs.get(id, {}).get("title", {})
+					_screen.add_child(UIStyle.label("%s   %s" % [str(t.get("en", id)), t.get("ar", "")], 14, UIStyle.MUTED))
+			_btn("Back", func(): _show("home"))
 		"contacts":
 			_title.text = "Contacts"
 			for id in Relationships.contacts():

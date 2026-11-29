@@ -92,3 +92,7 @@ yalla_origin={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+yalla_sky_color={
+"type": "vec3",
+"value": Vector3(0.6, 0.7, 0.85)
+}

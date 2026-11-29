@@ -62,6 +62,58 @@ func tri(mat: String, a: Vector3, b: Vector3, c: Vector3, normal := Vector3.ZERO
 		collision_faces.append(c)
 
 
+## Triangle with a colour per vertex (for gradients such as grime near the ground).
+func tri_colors(mat: String, a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color, normal := Vector3.ZERO) -> void:
+	var n := (c - a).cross(b - a)
+	if n.length_squared() < 1e-12:
+		return
+	n = n.normalized()
+	if normal != Vector3.ZERO and n.dot(normal) < 0.0:
+		var t := b
+		b = c
+		c = t
+		var tc := cb
+		cb = cc
+		cc = tc
+		n = -n
+	var st := _st(mat)
+	var verts := [a, b, c]
+	var cols := [ca, cb, cc]
+	for i in 3:
+		st.set_color(cols[i])
+		st.set_normal(n)
+		st.set_uv(_auto_uv(verts[i], n))
+		st.add_vertex(verts[i])
+	_counts[mat] += 1
+	if collide:
+		collision_faces.append(a)
+		collision_faces.append(b)
+		collision_faces.append(c)
+
+
+## Walls like walls(), shaded from `c_bottom` at y0 to `c_top` at y1.
+func walls_gradient(mat: String, pts: PackedVector2Array, y0: float, y1: float, c_bottom: Color, c_top: Color, outward := true) -> void:
+	var ccw := Geometry2D.is_polygon_clockwise(pts) == false
+	for i in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		var d := (b - a)
+		if d.length_squared() < 1e-6:
+			continue
+		var n2 := Vector2(d.y, -d.x).normalized()
+		if not ccw:
+			n2 = -n2
+		if not outward:
+			n2 = -n2
+		var n := Vector3(n2.x, 0, n2.y)
+		var p0 := Vector3(a.x, y0, a.y)
+		var p1 := Vector3(b.x, y0, b.y)
+		var p2 := Vector3(b.x, y1, b.y)
+		var p3 := Vector3(a.x, y1, a.y)
+		tri_colors(mat, p0, p1, p2, c_bottom, c_bottom, c_top, n)
+		tri_colors(mat, p0, p2, p3, c_bottom, c_top, c_top, n)
+
+
 ## Quad p0-p1-p2-p3 (in order around the edge).
 func quad(mat: String, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, normal := Vector3.ZERO) -> void:
 	if normal == Vector3.ZERO:

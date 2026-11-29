@@ -64,7 +64,12 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 	mb.collide = true
 	mb.color = tint
 	mb.walls("plinth_stone", pts, ground_min - 0.6, floor0)
-	mb.walls(style.wall_material, pts, floor0, top)
+	# Grime collects near the street; upper floors stay cleaner.
+	var grime := tint.darkened(0.16)
+	var g1 := minf(floor0 + style.ground_floor_height, top)
+	mb.walls_gradient(style.wall_material, pts, floor0, g1, grime, tint)
+	if top > g1:
+		mb.walls(style.wall_material, pts, g1, top)
 	mb.color = Color.WHITE
 	mb.polygon("roof_slab", pts, top, true)
 	if not unfinished:
@@ -83,6 +88,7 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 				mb.quad("limestone_old", Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y), Vector3(d.x, y, d.y), Vector3.UP)
 	mb.color = Color.WHITE
 	mb.collide = false
+	_stone_details(mb, pts, ccw, floor0, top, levels, style, tint, unfinished)
 
 	# --- facades -------------------------------------------------------------
 	var frontage: Array = opts.get("frontage_edges", [])
@@ -125,6 +131,11 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 						var sx := clampf(bay / 3.0, 0.75, 1.35)
 						out.add_instance("shopfront", Transform3D(Basis(dir * sx, Vector3.UP, n), origin),
 							SIGN_COLORS[rng.randi() % SIGN_COLORS.size()], lit)
+						if rng.randf() < 0.45:
+							out.add_instance("awning", Transform3D(Basis(dir * sx, Vector3.UP, n), origin + n * 0.02))
+						if rng.randf() < 0.3:
+							var cpos := origin + n * 1.5 + dir * rng.randf_range(-0.6, 0.6) - Vector3(0, 0.15, 0)
+							out.add_instance("chairs_tea", Transform3D(Basis(Vector3.UP, atan2(n.x, n.z) + PI + rng.randf_range(-0.3, 0.3)), cpos))
 						var texts: Array = SIGNS.get(shop_kind, SIGNS.generic)
 						var text: String = texts[rng.randi() % texts.size()]
 						var sign_xf := Transform3D(basis, origin + Vector3.UP * 3.35 + n * 0.19)
@@ -140,6 +151,8 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 						var sxb := clampf(bay / 3.0, 0.75, 1.3)
 						var bid := "balcony_stone" if rng.randf() < style.stone_balcony_chance else "balcony"
 						out.add_instance(bid, Transform3D(Basis(dir * sxb, Vector3.UP, n), origin), tint, lit)
+						if rng.randf() < 0.22:
+							out.add_instance("laundry", Transform3D(Basis(dir * sxb, Vector3.UP, n), origin))
 					_:
 						out.add_instance(column, Transform3D(basis, origin), Color.WHITE, lit)
 						if rng.randf() < style.ac_unit_chance and bay > 2.3:
@@ -162,6 +175,17 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 	if roof_ring.size() > 0:
 		var usable: PackedVector2Array = roof_ring[0]
 		var placed: Array[Vector2] = []
+		# Stair room (ghurfa) on most finished roofs; tanks keep clear of it.
+		if not unfinished and area > 90.0 and rng.randf() < 0.7:
+			var before := placed.size()
+			_scatter(out, rng, Geometry2D.offset_polygon(pts, -2.2 if ccw else 2.2)[0] if Geometry2D.offset_polygon(pts, -2.2 if ccw else 2.2).size() > 0 else usable,
+				placed, 1, roof_y, "roof_room", 4.0, func(): return tint, 0.0)
+			if placed.size() > before:
+				var c: Vector2 = placed[placed.size() - 1]
+				for o in [Vector2(-1.6, -1.3), Vector2(1.6, -1.3), Vector2(-1.6, 1.3), Vector2(1.6, 1.3), Vector2(0, 0)]:
+					placed.append(c + o)
+		if rng.randf() < 0.3:
+			_scatter(out, rng, usable, placed, rng.randi_range(1, 2), roof_y, "antenna", 1.0, func(): return Color.WHITE)
 		var tanks := clampi(roundi(area / 100.0 * style.tanks_per_100m2 * (levels / 4.0 + 0.5)), 1, 28)
 		_scatter(out, rng, usable, placed, tanks, roof_y, "water_tank", 1.25, func(): return TANK_COLORS[rng.randi() % TANK_COLORS.size()])
 		if rng.randf() < style.dish_chance:
@@ -171,6 +195,40 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 			_scatter(out, rng, usable, placed, rng.randi_range(1, 3), roof_y, "solar_heater", 2.2,
 				func(): return Color.WHITE, 0.0)
 	return {"top": top, "roof": roof_y, "levels": levels, "area": area, "floor0": floor0}
+
+
+## Amman stone detailing: a projecting band at every floor line, darker
+## pilasters at the corners, and a cornice under the parapet.
+static func _stone_details(mb: MeshBuilder, pts: PackedVector2Array, ccw: bool, floor0: float, top: float,
+		levels: int, style: BuildingStyle, tint: Color, unfinished: bool) -> void:
+	var band := tint.darkened(0.05)
+	for i in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		var d := b - a
+		var length := d.length()
+		if length < 1.5:
+			continue
+		var dir2 := d / length
+		var n2 := Vector2(dir2.y, -dir2.x) if ccw else Vector2(-dir2.y, dir2.x)
+		var n := Vector3(n2.x, 0, n2.y)
+		var dir := Vector3.UP.cross(n).normalized()
+		var basis := Basis(dir, Vector3.UP, n)
+		var mid := Vector3((a.x + b.x) * 0.5, 0, (a.y + b.y) * 0.5)
+		mb.color = band
+		for f in range(1, levels):
+			var y := floor0 + style.ground_floor_height + (f - 1) * style.floor_height
+			mb.box("limestone_old", mid + n * 0.04 + Vector3(0, y - 0.02, 0), Vector3(length + 0.08, 0.16, 0.08), basis)
+		if not unfinished:
+			mb.box("limestone_old", mid + n * 0.08 + Vector3(0, top - 0.1, 0), Vector3(length + 0.2, 0.22, 0.16), basis)
+		# Pilasters at both ends of the face.
+		mb.color = tint.darkened(0.1)
+		var h := top - floor0
+		for end in [a, b]:
+			var e3 := Vector3(end.x, 0, end.y)
+			var inward := dir if end == a else -dir
+			mb.box("limestone_old", e3 + inward * 0.24 + n * 0.03 + Vector3(0, floor0 + h * 0.5, 0), Vector3(0.48, h, 0.06), basis)
+	mb.color = Color.WHITE
 
 
 static func _roll_column(rng: RandomNumberGenerator, style: BuildingStyle, bay: float) -> String:
@@ -183,6 +241,8 @@ static func _roll_column(rng: RandomNumberGenerator, style: BuildingStyle, bay: 
 	r = rng.randf()
 	if r < style.arch_window_chance:
 		return "window_arch"
+	if rng.randf() < 0.18:
+		return "window_shutter"
 	if bay >= 2.6 and rng.randf() < style.pair_window_chance:
 		return "window_pair"
 	return "window_rect"

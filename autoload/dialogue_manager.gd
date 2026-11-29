@@ -159,6 +159,13 @@ func play(dialogue_id: String, mode := "conversation", entry := "") -> void:
 
 		if ambient and token != _ambient_token:
 			return
+		# Hold until gameplay sets a flag (e.g. the red light is over), max 3 min.
+		if line.has("await_flag"):
+			var until := Time.get_ticks_msec() + 180000
+			while not GameState.get_flag(str(line["await_flag"])) and Time.get_ticks_msec() < until:
+				await get_tree().process_frame
+				if ambient and token != _ambient_token:
+					return
 		if line.has("wait"):
 			line_cleared.emit(mode)
 			await get_tree().create_timer(float(line["wait"])).timeout

@@ -49,6 +49,8 @@ func update_now() -> void:
 		env.volumetric_fog_albedo = Color("efe2c8").lerp(Color("f0b27a"), golden).lerp(Color("39415c"), night)
 		env.ambient_light_color = Color("cdbd9c").lerp(Color("c99a74"), golden).lerp(Color("232a3d"), night)
 		env.ambient_light_energy = lerpf(0.25, 1.0, day) * (0.75 if interior else 1.0)
+		var sky_ref := Color("8fa9c9").lerp(Color("e3a36c"), golden).lerp(Color("141a2b"), night)
+		RenderingServer.global_shader_parameter_set("yalla_sky_color", Vector3(sky_ref.r, sky_ref.g, sky_ref.b))
 		if env.sky and env.sky.sky_material is ProceduralSkyMaterial:
 			var sm: ProceduralSkyMaterial = env.sky.sky_material
 			sm.sky_top_color = Color("4d79ad").lerp(Color("5a6b9a"), golden).lerp(Color("070b18"), night)

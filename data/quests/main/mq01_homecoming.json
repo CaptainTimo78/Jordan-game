@@ -18,7 +18,8 @@
         "ar": "اتبع الإشارات للجوازات"
       },
       "complete_when": "flag('reached_passport')",
-      "next": "passport"
+      "next": "passport",
+      "marker": "passport_hall"
     },
     "passport": {
       "objective": {
@@ -26,7 +27,8 @@
         "ar": "سلّم جوازك للضابط — الكشك ٣"
       },
       "complete_when": "flag('passed_passport')",
-      "next": "baggage"
+      "next": "baggage",
+      "marker": "officer"
     },
     "baggage": {
       "objective": {
@@ -34,7 +36,8 @@
         "ar": "الحزام ٢ — شنطة حمرا بشريطة صفرا"
       },
       "complete_when": "flag('got_bag')",
-      "next": "arrivals"
+      "next": "arrivals",
+      "marker": "belt2"
     },
     "arrivals": {
       "objective": {
@@ -42,7 +45,8 @@
         "ar": "اطلع من صالة القادمين"
       },
       "complete_when": "flag('reached_curb')",
-      "next": "phone_call"
+      "next": "phone_call",
+      "marker": "exit_doors"
     },
     "phone_call": {
       "objective": {
@@ -75,7 +79,8 @@
         "ar": "اطلع عالشقة"
       },
       "complete_when": "location() == 'apartment'",
-      "next": "home"
+      "next": "home",
+      "marker": "apartment_door"
     },
     "home": {
       "objective": {
@@ -98,7 +103,8 @@
             "notify('Chapter 1 complete. (Um Mohammed will know about the maqluba.)')"
           ]
         }
-      ]
+      ],
+      "marker": "fridge"
     }
   },
   "on_complete": [

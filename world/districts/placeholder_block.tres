@@ -9,7 +9,7 @@ name_en = "Test block (synthetic, near Abdoun)"
 name_ar = "حي تجريبي"
 status = 1
 notes = "SYNTHETIC test data (tests/fixtures/synthetic_block.osm) with real SRTM terrain. Not real streets.
-Imported 2026-11-26 from res://tests/fixtures/synthetic_block.osm"
+Imported 2026-11-29 from res://tests/fixtures/synthetic_block.osm"
 center_lat = 31.945
 center_lon = 35.8845
 tile_dir = "res://world/tiles/placeholder_block"

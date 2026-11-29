@@ -1,0 +1,44 @@
+{
+  "id": "sq16_water_seller",
+  "type": "side",
+  "implemented": false,
+  "title": {
+    "en": "One Lira",
+    "ar": "ليرة"
+  },
+  "summary": "The man who sells water at the light on the way in from the airport is called Abu Ammar. He used to run a falafel stand in Wehdat until the rent tripled. What you did at the red light on your first night decides how he greets you the next time you pass — and whether he tells you the rest.",
+  "prerequisites": "flag('free_roam') and (flag('redlight_bought_water') or flag('redlight_gave_lira') or flag('redlight_gave_five') or flag('redlight_declined') or flag('redlight_ignored') or flag('redlight_mohammed_paid'))",
+  "start": "offer",
+  "design": {
+    "beats": [
+      "Pass the same light again (any drive or service taxi toward the airport); he recognises the car before he recognises you",
+      "Greeting depends on the red-light flags: bought / gave lira (he insisted on the water) / gave five / declined / ignored / Mohammed paid",
+      "Abu Ammar's story over tea on his plastic stool: the falafel stand, the rent, his daughter's tawjihi exam",
+      "Help without charity: find him a stall through Khalto Hala's neighbour, put him in touch with Rami's catering cousin, or just keep buying water every time",
+      "Ignored him the first night? He still says 'Allah ysahhel' — the quest can be started from his side after you've seen him three times"
+    ],
+    "outcomes": [
+      "stall (he gets a spot at the Friday market)",
+      "regular (you stop at the light every week)",
+      "pride (he refuses help; you respect it)"
+    ],
+    "flags_read": [
+      "redlight_bought_water",
+      "redlight_gave_lira",
+      "redlight_seller_insisted",
+      "redlight_gave_five",
+      "redlight_declined",
+      "redlight_ignored",
+      "redlight_mohammed_paid"
+    ]
+  },
+  "stages": {
+    "concept": {
+      "objective": {
+        "en": "One Lira (not built yet)",
+        "ar": "ليرة"
+      },
+      "complete_when": "false"
+    }
+  }
+}

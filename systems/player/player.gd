@@ -14,7 +14,9 @@ var first_person := false
 var pivot: Node3D
 var arm: SpringArm3D
 var cam: Camera3D
-var body_mesh: MeshInstance3D
+var body_mesh: Node3D
+var rig: HumanRig
+var _outfit_worn := ""
 
 var _yaw := 0.0
 var _pitch := -0.12
@@ -25,7 +27,7 @@ var _gravity := 9.8
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 4
 	floor_snap_length = 0.4
 	floor_max_angle = deg_to_rad(50)
 	var cs := CollisionShape3D.new()
@@ -35,9 +37,7 @@ func _ready() -> void:
 	cs.shape = cap
 	cs.position.y = 0.875
 	add_child(cs)
-	body_mesh = MeshInstance3D.new()
-	body_mesh.mesh = CharacterMesh.get_mesh("player")
-	add_child(body_mesh)
+	_dress()
 	pivot = Node3D.new()
 	pivot.position.y = 1.55
 	add_child(pivot)
@@ -53,6 +53,18 @@ func _ready() -> void:
 	arm.add_child(cam)
 	cam.current = true
 	InputRouter.set_gameplay_capture(true)
+
+
+## Builds the player's body from the current wardrobe choice
+## (traditional = white dishdasha, red shmagh and black agal).
+func _dress() -> void:
+	_outfit_worn = GameState.outfit
+	if is_instance_valid(rig):
+		rig.queue_free()
+	rig = HumanRig.make(HumanRig.outfit_for(GameState.outfit, 3), 3)
+	rig.name = "Body"
+	add_child(rig)
+	body_mesh = rig
 
 
 func can_control() -> bool:
@@ -97,6 +109,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if GameState.outfit != _outfit_worn:
+		_dress()
+	if rig:
+		rig.set_speed(Vector2(velocity.x, velocity.z).length())
 	if in_vehicle:
 		_set_focus(null)
 		return

@@ -22,3 +22,6 @@ func _ready() -> void:
 	sky.environment_node = we
 	sky.fixed_minute = fixed_minute
 	add_child(sky)
+	var crowd := StreetCrowd.new()
+	crowd.name = "StreetCrowd"
+	add_child(crowd)

@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_36vuy"]
+
+[resource]
+resource_name = "dumpster"
+render_priority = 0
+shader = ExtResource("1_36vuy")
+shader_parameter/albedo = Color(0.18431373, 0.3647059, 0.22745098, 1)
+shader_parameter/albedo_secondary = null
+shader_parameter/pattern = 10
+shader_parameter/pattern_scale = null
+shader_parameter/noise_amount = 0.4
+shader_parameter/roughness_value = 0.6
+shader_parameter/metallic_value = 0.3
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = null
+shader_parameter/bump_strength = null
+shader_parameter/weathering = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

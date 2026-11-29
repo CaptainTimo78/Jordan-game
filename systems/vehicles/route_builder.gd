@@ -12,6 +12,7 @@ extends RefCounted
 const HIGHWAY_MS := 23.6     # 85 km/h
 const APPROACH_MS := 14.0    # 50 km/h
 const CITY_MS := 8.5         # ~30 km/h
+const HIGHWAY_LANE := 6.6    # middle lane of the placeholder corridor's right carriageway
 
 
 static func _spawn_global(spawn: String) -> Vector3:
@@ -24,7 +25,41 @@ static func _load_net(district: String) -> RoadNetwork:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
-## {points, speeds, corridor_stop, source}
+## Where a car drives relative to a road's centreline (m, + = right).
+## Narrow streets with parked cars on both sides: straddle the middle, as
+## everyone in Amman does. Wider roads: the right-hand lane.
+const PARKED_CLASSES := ["residential", "tertiary", "unclassified", "living_street", "secondary"]
+
+
+static func lane_for(cls: String, width: float) -> float:
+	var hw := width * 0.5
+	var lane := clampf(hw * 0.38, 1.4, 4.2)
+	if cls in PARKED_CLASSES:
+		# Parked cars take 2 m at each kerb (centre at hw - 1.05, 1.8 wide);
+		# keep half a car's width plus a hand's breadth clear of them.
+		lane = minf(lane, hw - 2.0 - 0.9 - 0.15)
+	return lane if lane >= 0.6 else 0.0
+
+
+static func _lanes(net: RoadNetwork, steps: Array, count: int) -> PackedFloat32Array:
+	var lanes := PackedFloat32Array()
+	for st in steps:
+		var e: int = st[0]
+		var w: float = net.edge_width[e]
+		if w <= 0.0:
+			w = 7.0
+		var l := lane_for(net.edge_class[e], w)
+		for _i in (net.edge_points[e] as PackedVector3Array).size():
+			lanes.append(l)
+	if lanes.is_empty():
+		lanes.append(0.0)
+	while lanes.size() < count:
+		lanes.append(lanes[lanes.size() - 1])
+	lanes.resize(count)
+	return lanes
+
+
+## {points, speeds, lanes, corridor_stop, source}
 static func build_opening_route() -> Dictionary:
 	var start := _spawn_global("airport_curb")
 	var end := _spawn_global("apartment_street")
@@ -54,19 +89,22 @@ static func _osm_route(start: Vector3, end: Vector3) -> Dictionary:
 		for _i in (net.edge_points[s[0]] as PackedVector3Array).size():
 			speeds.append(v)
 	speeds.resize(pts.size())
-	return {"points": pts, "speeds": speeds, "corridor_stop": -1.0, "source": "osm"}
+	return {"points": pts, "speeds": speeds, "lanes": _lanes(net, steps, pts.size()), "corridor_stop": -1.0, "source": "osm"}
 
 
 static func _placeholder_route(start: Vector3, end: Vector3) -> Dictionary:
 	var dem: DemGrid = WorldStreamer.dem
 	var city := PackedVector3Array()
+	var city_lanes := PackedFloat32Array()
 	var entry := end + Vector3(0, 0, 140)
 	var block := _load_net("placeholder_block")
 	if block:
 		var entry_node := block.nearest_node(end + Vector3(0, 0, 130))
 		var end_node := block.nearest_node(end)
 		if entry_node >= 0 and end_node >= 0 and entry_node != end_node:
-			city = truncate_near(block.route_points(block.find_route(entry_node, end_node)), end)
+			var steps := block.find_route(entry_node, end_node)
+			city = truncate_near(block.route_points(steps), end)
+			city_lanes = _lanes(block, steps, city.size())
 			if city.size() > 1:
 				entry = city[0]
 	# Smooth S-curve from the curb (heading north) to the block entry (arriving from the south).
@@ -109,6 +147,8 @@ static func _placeholder_route(start: Vector3, end: Vector3) -> Dictionary:
 		smooth[i] = acc / cnt
 	var pts := PackedVector3Array()
 	var speeds := PackedFloat32Array()
+	var lanes := PackedFloat32Array()
+	var city_lane0 := city_lanes[0] if city_lanes.size() > 0 else 0.0
 	var total := 0.0
 	var lens := PackedFloat32Array()
 	for i in raw.size():
@@ -123,11 +163,17 @@ static func _placeholder_route(start: Vector3, end: Vector3) -> Dictionary:
 			y = lerpf(city[0].y, y, k)
 		pts.append(Vector3(raw[i].x, y, raw[i].z))
 		speeds.append(APPROACH_MS if total - lens[i] < 900.0 else HIGHWAY_MS)
+		# Middle lane of the divided highway; merge toward the street's lane
+		# over the 200 m where the corridor ends and the city begins.
+		var left := total - lens[i]
+		lanes.append(lerpf(city_lane0, HIGHWAY_LANE, clampf((left - 60.0) / 200.0, 0.0, 1.0)))
 	var corridor_len := total
 	for i in range(1, city.size()):
 		pts.append(city[i])
 		speeds.append(CITY_MS)
-	return {"points": pts, "speeds": speeds, "corridor_stop": corridor_len - 150.0, "source": "placeholder"}
+		lanes.append(city_lanes[i])
+	return {"points": pts, "speeds": speeds, "lanes": lanes, "corridor_stop": corridor_len - 150.0,
+		"red_light": corridor_len - 420.0, "source": "placeholder"}
 
 
 static func _catmull(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: float) -> Vector3:

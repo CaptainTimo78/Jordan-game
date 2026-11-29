@@ -14,9 +14,9 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
     placeholders), Locations, WorldStreamer
 - ✅ **Tooling:**
   - `tools/check_scripts.gd`
-  - `tests/run_tests.gd`: 26 unit tests
+  - `tests/run_tests.gd`: 30 unit tests
   - `tests/e2e_opening.gd`: plays chapter 1 end to end
-  - `tools/capture.gd`: screenshots under Xvfb
+  - `tools/capture.gd` and `tools/shot.gd`: screenshots under Xvfb
 - ✅ **Docs:** ARCHITECTURE, DATA_FORMATS, OSM_IMPORTER, design docs,
   ATTRIBUTION.
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
   - footprints → kit buildings, with frontage and shop detection
   - lamps, street trees, parked cars, billboards
   - tiles that need no GPU
-- ✅ **Modular kit** (18 pieces) and per-district styles (abdoun,
+- ✅ **Modular kit** (31 pieces) and per-district styles (abdoun,
   jabal_amman, airport_road, generic).
 - ✅ **RoadNetwork** with A* and cross-district merging. WorldStreamer:
   threaded rings, floating origin, stubs.
@@ -103,19 +103,83 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
 - ✅ **Placeholder voice:** syllable blips per speaker, OS TTS option,
   silent option.
 
+## M3.5 — Polish pass ✅
+- ✅ **Surfaces:** stone relief and bump from the procedural patterns,
+  weathering and ground-floor grime, sky-tinted glass reflections, cloth
+  patterns (shmagh check, embroidery, denim).
+- ✅ **People** (`HumanRig`): procedural rigged bodies with a walk cycle and
+  poses (sit, drive, wave, phone, carry, offer). Seventeen outfits.
+  - Traditional: white dishdasha with a red shmagh and agal, the elder's
+    jacket over a dishdasha, the embroidered thobe, hijab, abaya.
+  - Casual: jeans and T-shirts, suits, staff, porters, police, kids,
+    vendors.
+  - Sami wears the dishdasha and shmagh by default; the wardrobe has five
+    outfits.
+- ✅ **Streets that look like Amman:**
+  - Building details: limestone in cream, honey and pink Ma'an tones, floor
+    bands, cornices and pilasters.
+  - Roofs and balconies: roof rooms and antennas, laundry, shutters, and
+    shopfront awnings with plastic chairs and tea.
+  - Plot walls and gates, with yard trees.
+  - Street props: dumpsters, bilingual street signs, traffic lights at
+    signalised and major junctions, zebra crossings.
+  - Street furniture and parked cars now have colliders.
+- ✅ **Cars:**
+  - About a quarter of parked cars are classic 1980s Mercedes-style
+    saloons (boxy, chrome, no badge), alongside yellow taxis with roof signs.
+  - Mohammed drives his late father's white classic, with a wood dash, red
+    seats and a masbaha.
+- ✅ **Driving no longer clips:**
+  - Cars raycast the road surface: they sit on it and pitch with the slope.
+  - Per-road lane offsets keep moving cars clear of parked cars and walls;
+    a unit test checks every road class.
+  - The corridor has a collision deck.
+  - Vehicles and obstacles have their own physics layer.
+- ✅ **The red light:**
+  - A signalised junction near the city: cross road, stop lines, zebras,
+    working lights with mast arms (green, flashing green, amber, red).
+  - Mohammed brakes to the line; traffic stops beside you and crosses in
+    front.
+  - A man selling water walks from his stack of packs to your window and
+    asks for a lira. You can buy, give the lira (he insists you take the
+    water), give five, decline, or look straight ahead.
+  - Mohammed reacts to each choice, and every choice is remembered:
+    `sq16_water_seller` ("One Lira") picks it up later.
+- ✅ **Airport:**
+  - Branching "tree" columns under the domes, Jordan flags, an arrivals
+    board, duty free, prayer-room, toilet and ATM signs, potted palms.
+  - A crowd of 60+: passengers from your flight, travellers pushing
+    trolleys out of customs, greeters waving with balloons, a cleaner, a
+    porter, police, people seated at the gate and at the coffee kiosk.
+- ✅ **Street crowd:**
+  - Pedestrians on the sidewalks of the imported road network: they cross
+    at junctions and stop at shop windows.
+  - Groups talking on corners, and men on plastic chairs with tea.
+  - Walkers are pooled around the player, and density follows the clock.
+- ✅ **Quest UI:**
+  - Objective card with the quest title, chapter and quest banners.
+  - Waypoint diamond with distance, pinned to the screen edge when
+    off-screen.
+  - A "Tasks · مهام" phone app, and cash in the HUD and the phone wallet.
+- ✅ **Title screen:** the live Abdoun block at golden hour behind the menu,
+  with a slow orbit and people walking.
+- ✅ **Golden hour holds through the drive:** the clock slows during the
+  ride, so you arrive at sunset instead of after dark.
+
 ## M4 — Systems pass ⬜ (next)
 - ⬜ **Mansaf scene** (`sq08`): eat standing, right hand only, rice-ball
   rolling, the host refilling your plate, shake the coffee cup when done.
   The data hooks already exist.
 - ⬜ **Player driving model** ("deliberately chaotic": late braking,
   roundabout aggression, horn etiquette).
-- ⬜ **Ambient traffic on RoadNetwork lanes** in the open world.
+- ⬜ **Ambient traffic on RoadNetwork lanes** in the open world (the
+  per-road lane offsets and ground snapping it needs are done).
 - ⬜ **Service-taxi (servees) lines** (`sq11`).
 - ⬜ **NPC schedules in the world:** shops closing for Jumu'ah, quiet
   Fridays, Ramadan day/night inversion.
 - ⬜ **Phone invites** that turn into actual meet-ups (spawn friend, go
   eat).
-- ⬜ **Wardrobe visuals; outfit-gated dialogue.**
+- 🟡 **Wardrobe visuals** ✅ (HumanRig outfits); outfit-gated dialogue ⬜.
 
 ## M5 — City expansion ⬜
 - ⬜ **Import real data:** Abdoun, Airport Road, then Jabal Amman, Rainbow

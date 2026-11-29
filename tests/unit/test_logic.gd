@@ -125,3 +125,20 @@ func test_save_load_round_trip() -> void:
 	near(float(data.relationships.layla.affinity), 12.0, 0.01, "affinity persisted")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(gs.save_path("unit_test")))
 	al("Relationships").reset()
+
+
+func test_red_light_choices_cost_money() -> void:
+	var gs := al("GameState")
+	gs.money = 10.0
+	ScriptContext.run(["pay(1)", "give('water_bottle')"])
+	near(gs.money, 9.0, 0.001, "1 JD for the water")
+	check(gs.inventory.get("water_bottle", 0) >= 1, "got the bottle")
+	check(not ScriptContext.get_instance().pay(50.0), "can't pay what you don't have")
+	near(gs.money, 9.0, 0.001, "money unchanged after a failed payment")
+	var d: Dictionary = al("DialogueManager").get_dialogue("mq01_redlight")
+	check(not d.is_empty(), "red light dialogue loads")
+	var choice_line: Dictionary = {}
+	for l in d.lines:
+		if l.has("choices"):
+			choice_line = l
+	eq(choice_line.choices.size(), 5, "five ways to answer the water seller")

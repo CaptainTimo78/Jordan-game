@@ -16,23 +16,30 @@ var car: Car
 var corridor: RouteCorridor
 var traffic: Array = []
 var route_info: Dictionary = {}
+var junction: Dictionary = {}
+var seller: NPC
 var _cut_busy := false
+## "" -> "approach" -> "stopped" -> "talk" -> "go" -> "done"
+var red_phase := ""
+var _cross_timer := 0.0
+var _world: Node3D
 
 
 func run(player: Player, world_root: Node3D) -> void:
+	_world = world_root
 	route_info = RouteBuilder.build_opening_route()
 	var pts: PackedVector3Array = route_info.points
 	print("DriveSequence: %s route, %.1f km" % [route_info.source, _length(pts) / 1000.0])
 
 	car = Car.new()
 	car.name = "MohammedsCar"
-	car.paint = Color(0.96, 0.96, 0.94)
+	car.paint = Color(0.95, 0.94, 0.9)
+	car.model = "classic"   # his late father's Mercedes-style saloon
 	car.max_speed_kmh = 88.0
-	car.lane_offset = 6.6 if route_info.source == "placeholder" else 1.6
 	car.honk_chance_per_min = 3.0
 	world_root.add_child(car)
 	car.seat_driver("mohammed", "mohammed")
-	car.set_route(pts, route_info.speeds)
+	car.set_route(pts, route_info.speeds, 0.0, route_info.get("lanes", PackedFloat32Array()))
 
 	var stop: float = route_info.corridor_stop
 	if stop > 0.0:
@@ -40,11 +47,22 @@ func run(player: Player, world_root: Node3D) -> void:
 		corridor.name = "AirportRoadPlaceholder"
 		world_root.add_child(corridor)
 		corridor.setup(pts, stop)
+		var rl: float = route_info.get("red_light", -1.0)
+		if rl > 0.0:
+			junction = corridor.build_junction(rl)
+			for l: TrafficLight in junction.lights:
+				l.set_state("green")
 		corridor.set_focus(0.0)
-		_spawn_traffic(world_root, pts)
+		_spawn_traffic(world_root, pts.slice(0, _index_at_distance(pts, stop - 20.0)))
+	GameState.set_flag("mq01_redlight_done", junction.is_empty())
 
 	player.enter_vehicle(car)
 	car.make_passenger_camera_current()
+	# Hold golden hour: the clock crawls during the ride (the jump cuts add
+	# their own minutes), so you arrive as the sun goes down, not at midnight.
+	var clock_scale := WorldClock.time_scale
+	WorldClock.time_scale = 0.12
+	finished.connect(func(): WorldClock.time_scale = clock_scale, CONNECT_ONE_SHOT)
 	WorldStreamer.set_target(car)
 	car.driving = true
 	AudioDirector.set_ambience("car", -10.0)
@@ -55,11 +73,21 @@ func run(player: Player, world_root: Node3D) -> void:
 	finished.emit()
 
 
-func _process(_delta: float) -> void:
+static func _index_at_distance(pts: PackedVector3Array, d: float) -> int:
+	var acc := 0.0
+	for i in range(1, pts.size()):
+		acc += pts[i].distance_to(pts[i - 1])
+		if acc >= d:
+			return i
+	return pts.size()
+
+
+func _process(delta: float) -> void:
 	if not is_instance_valid(car):
 		return
 	if is_instance_valid(corridor):
 		corridor.set_focus(car.s)
+	_red_light(delta)
 	for t in traffic:
 		if not is_instance_valid(t.car):
 			continue
@@ -106,8 +134,8 @@ func _on_event(event_name: String, _line: Dictionary) -> void:
 		"jump_cut_2":
 			var total := car.total_length()
 			var stop: float = route_info.corridor_stop
-			var target := (stop - 450.0) / total if stop > 0.0 else 0.85
-			_cut(target, 11.0, "عبدون\nAbdoun")
+			var target := (stop - 520.0) / total if stop > 0.0 else 0.85
+			_cut(target, 11.0, "مدخل عمّان — شوي وبنوصل\nEntering Amman — almost there")
 		"honk":
 			AudioDirector.play_at("horn", car, 0.0)
 
@@ -137,3 +165,114 @@ static func _length(pts: PackedVector3Array) -> float:
 	for i in pts.size() - 1:
 		l += pts[i].distance_to(pts[i + 1])
 	return l
+
+
+# --- the red light ------------------------------------------------------------------------
+# Mohammed stops at the signal before the city. A man selling water from a
+# stack of packs on the corner walks up to Sami's window. What Sami does is
+# remembered (flags), Mohammed reacts, and sq16 can pick the thread up later.
+
+func _red_light(delta: float) -> void:
+	if junction.is_empty() or red_phase == "done":
+		return
+	var stop_s: float = junction.stop_s
+	match red_phase:
+		"":
+			if car.s > stop_s - 170.0:
+				red_phase = "approach"
+				for l: TrafficLight in junction.lights:
+					if l in junction.ours:
+						l.cycle_to_red()
+				car.stop_at(stop_s)
+				_hold_traffic(stop_s)
+		"approach":
+			if car.is_stopped() and car.s > stop_s - 4.0:
+				red_phase = "stopped"
+				_seller_approach()
+		"stopped", "talk":
+			_cross_timer -= delta
+			if _cross_timer <= 0.0 and is_instance_valid(corridor):
+				_cross_timer = randf_range(5.0, 9.0)
+				_cross_car(1.0 if randf() < 0.5 else -1.0)
+
+
+func _hold_traffic(stop_s: float) -> void:
+	for t in traffic:
+		if not is_instance_valid(t.car) or t.oncoming:
+			continue
+		var c: Car = t.car
+		if absf(c.lane_offset - 6.6) < 0.5 and c.s < stop_s + 10.0:
+			# Same lane as us: send it on through before the light changed.
+			c.jump_to(stop_s + randf_range(60.0, 140.0))
+		elif c.s < stop_s - 2.0 and c.s > car.s - 80.0:
+			c.stop_at(stop_s - randf_range(0.0, 6.0))
+
+
+func _cross_car(dir: float) -> void:
+	var c := Car.new()
+	c.name = "CrossTraffic"
+	c.paint = [Color(0.95, 0.78, 0.12), Color(0.94, 0.93, 0.9), Color(0.2, 0.22, 0.26), Color(0.55, 0.12, 0.1)][randi() % 4]
+	c.model = "classic" if randf() < 0.35 else "modern"
+	c.max_speed_kmh = randf_range(35.0, 55.0)
+	c.honk_chance_per_min = 0.5
+	_world.add_child(c)
+	c.set_route(corridor.cross_route(dir))
+	c.speed = c.max_speed_kmh / 3.6
+	c.driving = true
+	c.arrived.connect(c.queue_free)
+
+
+func _window_pos() -> Vector3:
+	return car.global_transform * Vector3(1.45, 0.0, 0.15)
+
+
+func _seller_approach() -> void:
+	var start: Vector3 = WorldStreamer.to_local(junction.stash) if WorldStreamer.active else junction.stash
+	seller = NPC.spawn(_world, "vendor", start + Vector3(0, 0.3, 0), 0.0, "", "", "Water seller", "بيّاع ميّ", 41)
+	seller.show_name = false
+	await get_tree().process_frame
+	if not is_instance_valid(seller):
+		return
+	var mb := MeshBuilder.new()
+	mb.cylinder("water_bottle", Vector3.ZERO, 0.036, 0.24, 8)
+	mb.cylinder("signage_green", Vector3(0, 0.24, 0), 0.016, 0.03, 6)
+	var bottle := MeshInstance3D.new()
+	bottle.mesh = mb.commit()
+	bottle.rotation.x = PI
+	seller.rig.hold(bottle)
+	seller.rig.set_pose("carry")
+	await seller.walk_to(_window_pos(), 1.25)
+	if not is_instance_valid(seller):
+		return
+	seller.face(car.global_position)
+	seller.rig.set_pose("offer")
+	for k in 2:
+		AudioDirector.play_at("knock", seller, -2.0, randf_range(0.95, 1.1))
+		await get_tree().create_timer(0.18).timeout
+	red_phase = "talk"
+	car.look_toward(seller.global_position + Vector3(0, 1.45, 0))
+	DialogueManager.play("mq01_redlight")
+	await DialogueManager.conversation_ended
+	car.look_toward(Vector3.INF)
+	_seller_leave()
+	await get_tree().create_timer(1.6).timeout
+	for l: TrafficLight in junction.lights:
+		l.set_state("green" if l in junction.ours else "red")
+	await get_tree().create_timer(0.6).timeout
+	car.release_stop()
+	for t in traffic:
+		if is_instance_valid(t.car):
+			t.car.release_stop()
+	red_phase = "done"
+	GameState.set_flag("mq01_redlight_done")
+
+
+func _seller_leave() -> void:
+	if not is_instance_valid(seller):
+		return
+	seller.rig.set_pose("carry")
+	var back: Vector3 = WorldStreamer.to_local(junction.stash) if WorldStreamer.active else junction.stash
+	await seller.walk_to(back + junction.right * 0.2, 1.1)
+	if is_instance_valid(seller):
+		seller.face(seller.global_position - junction.right)
+		seller.rig.set_pose("stand")

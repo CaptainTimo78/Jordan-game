@@ -1,0 +1,174 @@
+{
+  "id": "mq01_redlight",
+  "note": "Red light on the approach to Amman. A man selling water walks up to Sami's window. Played by DriveSequence once the car has stopped. Outcomes are remembered as flags (sq16_water_seller picks them up).",
+  "speakers": {
+    "seller": {
+      "ar": "بيّاع الميّ",
+      "tr": "Bayya3 il-mayy",
+      "en": "Water seller"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "seller",
+      "ar": "يا باشا، الله يخلّيك… ميّ باردة؟ بليرة بس.",
+      "tr": "Ya basha, Allah ykhallik… mayy bardeh? B-leera bas.",
+      "en": "Basha, God keep you… cold water? Just one lira."
+    },
+    {
+      "speaker": "seller",
+      "ar": "والله من الفجر واقف هون. الشوب اليوم ما برحم.",
+      "tr": "Wallah min il-fajr wa2ef hon. Ish-shoob il-yom ma birham.",
+      "en": "I've been standing here since dawn, I swear. The heat today shows no mercy."
+    },
+    {
+      "speaker": "player",
+      "timeout": 14.0,
+      "default": 4,
+      "choices": [
+        {
+          "ar": "أعطيني وحدة. تفضّل الليرة.",
+          "tr": "A3teeni wahdeh. Tfaddal il-leera.",
+          "en": "Give me one. Here's the lira.",
+          "do": [
+            "pay(1)",
+            "give('water_bottle')",
+            "set_flag('redlight_bought_water')"
+          ],
+          "goto": "bought"
+        },
+        {
+          "ar": "خذ الليرة، وخلّي الميّ لغيري.",
+          "tr": "Khod il-leera, w khalli il-mayy la-gheiri.",
+          "en": "Take the lira — keep the water for someone else.",
+          "do": [
+            "pay(1)",
+            "set_flag('redlight_gave_lira')"
+          ],
+          "goto": "gave"
+        },
+        {
+          "ar": "خذ خمسة. الله يسهّل عليك.",
+          "tr": "Khod khamseh. Allah ysahhel 3aleik.",
+          "en": "Take five. May God make it easy for you.",
+          "if": "money() >= 5",
+          "lock_reason": "You don't have 5 JD.",
+          "do": [
+            "pay(5)",
+            "give('water_bottle', 2)",
+            "set_flag('redlight_gave_five')",
+            "add_affinity('mohammed', 2)"
+          ],
+          "goto": "five"
+        },
+        {
+          "ar": "معلش يا عمّي، ما معي فكّة.",
+          "tr": "Ma3lesh ya 3ammi, ma ma3i fakkeh.",
+          "en": "Sorry, uncle, I don't have change.",
+          "do": [
+            "set_flag('redlight_declined')"
+          ],
+          "goto": "declined"
+        },
+        {
+          "ar": "…",
+          "tr": "…",
+          "en": "(Look straight ahead.)",
+          "say": false,
+          "do": [
+            "set_flag('redlight_ignored')",
+            "add_mood('mohammed', -0.05)"
+          ],
+          "goto": "ignored"
+        }
+      ]
+    },
+    {
+      "speaker": "seller",
+      "ar": "الله يرضى عليك يا رب. باردة — حسّ عليها!",
+      "tr": "Allah yirda 3aleik ya rabb. Bardeh — hiss 3aleiha!",
+      "en": "God be pleased with you. It's cold — feel it!",
+      "id": "bought",
+      "emote": "happy"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "هاد بوقف عهالإشارة من سنين. كل ما بمرق بشتري منه، حتى لو مش عطشان.",
+      "tr": "Had byo2af 3a hal-isharah min sneen. Kol ma bomro2 bashtri minno, hatta law mish 3atshan.",
+      "en": "He's stood at this light for years. Every time I pass I buy one, even when I'm not thirsty.",
+      "goto": "green"
+    },
+    {
+      "speaker": "seller",
+      "ar": "لا والله ما بصير. خذ الميّ — أنا مش شحّاد يا باشا، أنا ببيع.",
+      "tr": "La wallah ma bseer. Khod il-mayy — ana mish shahhad ya basha, ana babee3.",
+      "en": "No, by God, that won't do. Take the water — I'm not a beggar, basha. I sell.",
+      "id": "gave",
+      "do": [
+        "give('water_bottle')",
+        "set_flag('redlight_seller_insisted')"
+      ]
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "شفت؟ الناس هون عندها كرامة. ما حدا بوخذ إشي ببلاش.",
+      "tr": "Shift? In-nas hon 3indha karameh. Ma hada bookhod ishi b-balash.",
+      "en": "See? People here have their pride. Nobody takes something for nothing.",
+      "goto": "green"
+    },
+    {
+      "speaker": "seller",
+      "ar": "خمسة؟! الله يفتحها بوجهك… خذ، خذ تنتين. والله ما برجّعهم.",
+      "tr": "Khamseh?! Allah yiftahha b-wajhak… khod, khod tintein. Wallah ma barajji3hom.",
+      "en": "Five?! May God open every door for you… here, take two. I swear I'm not taking them back.",
+      "id": "five",
+      "emote": "happy"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "يا زلمة! صرت أمريكاني؟ هههه — لا، منيح عملت. منيح.",
+      "tr": "Ya zalameh! Sirt amreekani? Hahaha — la, mneeh 3milt. Mneeh.",
+      "en": "Man! Gone American on me? Haha — no, you did good. Good.",
+      "goto": "green"
+    },
+    {
+      "speaker": "seller",
+      "ar": "ولا يهمّك يا باشا. الله معك.",
+      "tr": "Wala yhimmak ya basha. Allah ma3ak.",
+      "en": "Don't worry about it, basha. God be with you.",
+      "id": "declined"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "خذ يا عمّي، أنا معي. [بيعطيه ليرة من الطبلون] — تنتين، واحدة إلو.",
+      "tr": "Khod ya 3ammi, ana ma3i. [bi3teeh leera min it-tabloon] — tintein, wahdeh ilo.",
+      "en": "Here, uncle, I've got it. [hands him a coin from the dashboard] — two; one's for him.",
+      "do": [
+        "set_flag('redlight_mohammed_paid')",
+        "give('water_bottle')"
+      ],
+      "goto": "green"
+    },
+    {
+      "speaker": "seller",
+      "ar": "…الله يسهّل.",
+      "tr": "…Allah ysahhel.",
+      "en": "…May God make it easy.",
+      "id": "ignored"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "صارلك عيون أوروبية يا زلمة. هون ما بنطنّش حدا — حتى لو ما اشترينا.",
+      "tr": "Saarlak 3yoon orobbiyeh ya zalameh. Hon ma bintannesh hada — hatta law ma ishtareina.",
+      "en": "You've got European eyes now, man. Here we don't pretend people aren't there — even if we don't buy.",
+      "goto": "green"
+    },
+    {
+      "speaker": "mohammed",
+      "ar": "يلا، أخضر. توكّلنا على الله.",
+      "tr": "Yalla, akhdar. Tawakkalna 3ala Allah.",
+      "en": "Yalla — green. In God's hands.",
+      "id": "green"
+    }
+  ]
+}

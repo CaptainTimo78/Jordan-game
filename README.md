@@ -54,11 +54,23 @@ no global illumination or volumetric haze there. To rebuild it, run
   (with film jump cuts), and ends at the flat in Abdoun. Dialogue is in
   Jordanian Arabic + transliteration + English, with code-switching and
   gendered lines.
+- **The red light.** On the way into the city Mohammed stops at a light
+  and a man selling water walks up to your window and asks for a lira.
+  Buy, give, give more, decline or ignore him: Mohammed reacts, and the
+  game remembers (side story "One Lira").
+- **People and streets.** Procedural people in traditional dress
+  (dishdasha and red shmagh, embroidered thobe, abaya, hijab) and casual
+  clothes walk the pavements and fill the airport. Streets have limestone
+  buildings with roof rooms and laundry, classic Mercedes-style saloons and
+  yellow taxis, plot walls, plastic chairs with tea, and working traffic
+  lights.
 - **Systems:**
-  - **Phone:** contacts, availability, texts in Arabizi, invites.
+  - **Quest UI:** objective card, quest banners, waypoint marker, and a
+    Tasks app on the phone.
+  - **Phone:** contacts, availability, texts in Arabizi, invites, wallet.
   - **Relationships:** affinity and mood.
   - **Food.**
-  - **Data-driven quests:** 1 main + 15 side-quest concepts.
+  - **Data-driven quests:** 1 main + 16 side-quest concepts.
   - **Clock:** Amman prayer times and sun position.
   - **Save/load.**
 - **OSM + SRTM importer** that produces streamable tiles of Amman-style
@@ -81,6 +93,7 @@ exist.
 godot --headless --path . --script res://tests/run_tests.gd                  # unit tests
 godot --headless --path . --script res://tests/e2e_opening.gd -- --new-game  # plays chapter 1 end to end
 godot --headless --path . --script res://tools/check_scripts.gd              # parse-check everything
+xvfb-run -a godot --path . --script res://tools/shot.gd -- --location=airport --pos=0,0.2,150 --yaw=180 --out=tests/output/shot.png
 ```
 
 ## Docs
@@ -92,6 +105,6 @@ godot --headless --path . --script res://tools/check_scripts.gd              # p
 - **[docs/OSM_IMPORTER.md](docs/OSM_IMPORTER.md):** importer pipeline.
 - **[docs/design/MAIN_QUEST.md](docs/design/MAIN_QUEST.md):** the 3 pitches
   and the chosen arc.
-- **[docs/design/SIDE_QUESTS.md](docs/design/SIDE_QUESTS.md):** 15 side
+- **[docs/design/SIDE_QUESTS.md](docs/design/SIDE_QUESTS.md):** 16 side
   quests.
 - **[ATTRIBUTION.md](ATTRIBUTION.md):** OSM (ODbL), SRTM, fonts.

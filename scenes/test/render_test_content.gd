@@ -176,11 +176,24 @@ func _build_props() -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var z := side * 3.4
 		var y := ground_y(cx, z) + 0.05
-		out.add_instance("car_parked", Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.05, 0.05)), Vector3(cx, y, z)),
-			car_colors[rng.randi() % car_colors.size()])
+		var xf := Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.05, 0.05)), Vector3(cx, y, z))
+		match i % 4:
+			0:
+				out.add_instance("car_classic", xf, [Color(0.94, 0.93, 0.9), Color(0.55, 0.12, 0.1), Color(0.2, 0.22, 0.26)][rng.randi() % 3])
+			1:
+				out.add_instance("car_parked", xf, Color(0.96, 0.78, 0.12))
+				out.add_instance("taxi_sign", xf)
+			_:
+				out.add_instance("car_parked", xf, car_colors[rng.randi() % car_colors.size()])
 	for p: Vector3 in [Vector3(-22, 0, -7.6), Vector3(10, 0, -7.6), Vector3(-44, 0, 7.6), Vector3(28, 0, 7.6), Vector3(50, 0, -7.6)]:
 		out.add_instance("tree_palm" if int(p.x) % 2 == 0 else "tree_olive",
 			Transform3D(Basis(Vector3.UP, p.x), Vector3(p.x, ground_y(p.x, p.z) + 0.17, p.z)))
+	out.add_instance("dumpster", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6, ground_y(-6, -3.4) + 0.05, -3.4)))
+	out.add_instance("dumpster", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(46, ground_y(46, 3.4) + 0.05, 3.4)))
+	var sxf := Transform3D(Basis(Vector3.UP, 0.0), Vector3(16, ground_y(16, -7.2) + 0.17, -7.2))
+	out.add_instance("street_sign", sxf)
+	out.add_label("شارع الأميرة بسمة\nPrincess Basma St.", sxf.translated_local(Vector3(0, 2.45, 0.02)), Color(0.97, 0.97, 0.95), 22)
+	out.add_instance("traffic_light", Transform3D(Basis(Vector3.UP, PI), Vector3(25.5, ground_y(25.5, -6.4) + 0.17, -6.4)))
 	var bb := Transform3D(Basis(Vector3.UP, 0.3), Vector3(75, ground_y(75, -30), -30))
 	out.add_instance("billboard", bb, Color(0.8, 0.25, 0.1))
 	out.add_label("يلّا عمّان\nYALLA AMMAN", bb.translated_local(Vector3(0, 8.6, 0.2)), Color(1, 0.97, 0.9), 160)

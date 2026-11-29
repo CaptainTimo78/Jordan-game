@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_6fb43"]
+
+[resource]
+resource_name = "shmagh"
+render_priority = 0
+shader = ExtResource("1_6fb43")
+shader_parameter/albedo = Color(0.95686275, 0.94509804, 0.91764706, 1)
+shader_parameter/albedo_secondary = Color(0.70980394, 0.13725491, 0.16862746, 1)
+shader_parameter/pattern = 12
+shader_parameter/pattern_scale = Vector2(1, 1)
+shader_parameter/noise_amount = null
+shader_parameter/roughness_value = 0.95
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = false
+shader_parameter/object_space_mapping = true
+shader_parameter/bump_strength = null
+shader_parameter/weathering = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

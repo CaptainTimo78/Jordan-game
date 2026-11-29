@@ -11,10 +11,17 @@ extends SceneTree
 ## Existing files are kept unless --force is passed, so editor tweaks survive.
 
 var force := false
+## --force=materials,kit regenerates only those groups (keeps profile/env tweaks).
+var force_groups: PackedStringArray = []
+var _group := ""
 
 
 func _initialize() -> void:
-	force = OS.get_cmdline_user_args().has("--force")
+	for a in OS.get_cmdline_user_args():
+		if a == "--force":
+			force = true
+		elif a.begins_with("--force="):
+			force_groups = a.substr(8).split(",")
 	for d in ["res://render/materials", "res://render/profiles", "res://render/environments",
 			"res://world/kit/styles", "res://world/kit/meshes"]:
 		DirAccess.make_dir_recursive_absolute(d)
@@ -29,7 +36,7 @@ func _initialize() -> void:
 
 
 func _save(res: Resource, path: String) -> void:
-	if ResourceLoader.exists(path) and not force:
+	if ResourceLoader.exists(path) and not force and not force_groups.has(_group):
 		print("  keep ", path)
 		return
 	var err := ResourceSaver.save(res, path)
@@ -37,6 +44,7 @@ func _save(res: Resource, path: String) -> void:
 
 
 func _materials() -> void:
+	_group = "materials"
 	var defs := Mats.definitions()
 	for mat_name in defs:
 		var m := Mats.make(mat_name, defs[mat_name])
@@ -44,6 +52,7 @@ func _materials() -> void:
 
 
 func _profiles() -> void:
+	_group = "profiles"
 	var modern := RenderProfile.new()
 	modern.id = "modern"
 	modern.display_name = "Modern"
@@ -128,6 +137,7 @@ func _sky() -> Sky:
 
 
 func _environments() -> void:
+	_group = "environments"
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = _sky()
@@ -168,6 +178,7 @@ func _environments() -> void:
 
 
 func _styles() -> void:
+	_group = "styles"
 	var generic := BuildingStyle.new()
 	generic.id = "generic"
 	_save(generic, "res://world/kit/styles/generic.tres")
@@ -184,7 +195,8 @@ func _styles() -> void:
 	abdoun.tanks_per_100m2 = 1.4
 	abdoun.solar_chance = 0.5
 	abdoun.ground_grille_chance = 0.5
-	abdoun.stone_tints = [Color(1, 1, 1), Color(0.99, 0.97, 0.92), Color(0.97, 0.94, 0.86), Color(1.0, 0.99, 0.96)]
+	# White, cream, honey and the faint pink of Ma'an stone.
+	abdoun.stone_tints = [Color(1, 1, 1), Color(0.99, 0.97, 0.92), Color(0.97, 0.93, 0.84), Color(1.0, 0.99, 0.96), Color(0.98, 0.92, 0.88), Color(0.95, 0.9, 0.78)]
 	_save(abdoun, "res://world/kit/styles/abdoun.tres")
 
 	var old := BuildingStyle.new()
@@ -197,7 +209,7 @@ func _styles() -> void:
 	old.stone_balcony_chance = 0.3
 	old.unfinished_top_chance = 0.25
 	old.ac_unit_chance = 0.5
-	old.stone_tints = [Color(1, 1, 1), Color(0.97, 0.93, 0.84), Color(0.93, 0.88, 0.78)]
+	old.stone_tints = [Color(1, 1, 1), Color(0.97, 0.93, 0.84), Color(0.93, 0.88, 0.78), Color(0.95, 0.88, 0.82), Color(0.9, 0.85, 0.72)]
 	_save(old, "res://world/kit/styles/jabal_amman.tres")
 
 	var road := BuildingStyle.new()

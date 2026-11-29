@@ -5,8 +5,8 @@ extends Node3D
 ## sleep. Gas canister: nearly empty (side quest hook). Balcony: the view over
 ## the wadi to the next jebel — and a memory beat for the main story.
 
-const OUTFITS := ["travel", "casual", "smart", "friday"]
-const OUTFIT_NAMES := {"travel": "Travel clothes", "casual": "Jeans & t-shirt", "smart": "Shirt for weddings & aunts", "friday": "Friday: dishdasha + shmagh"}
+const OUTFITS := ["traditional", "casual", "smart", "travel", "elder"]
+const OUTFIT_NAMES := {"traditional": "Dishdasha, red shmagh and agal", "casual": "Jeans and a t-shirt", "smart": "Suit for weddings and aunts", "travel": "Travel clothes", "elder": "Jacket over the dishdasha, like your grandfather"}
 
 var _mb: MeshBuilder
 

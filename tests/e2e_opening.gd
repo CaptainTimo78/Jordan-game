@@ -113,6 +113,21 @@ func _drive_stage(stage: String) -> void:
 					scene.mohammed_car.door.interact(p)
 		"drive":
 			Engine.time_scale = 1.0 if _shots and _stage_t < 8.0 else 8.0
+			var ds := root.find_child("DriveSequence", true, false)
+			if ds and ds.get("red_phase") != null:
+				var ph: String = ds.red_phase
+				if _once("red_" + ph):
+					_log.append("%6.1fs  red light -> %s" % [_t, ph if ph != "" else "waiting"])
+					print("[e2e] %6.1fs red light -> %s" % [_t, ph])
+					if _shots and ph == "talk":
+						Engine.time_scale = 1.0
+						_snap("redlight_talk")
+				if ph in ["approach", "stopped", "talk"]:
+					Engine.time_scale = 1.0 if _shots else 4.0
+				if ds.car and _once("car_y_%d" % int(_stage_t / 10.0)):
+					var c: Node3D = ds.car
+					var hit := _ground_gap(c)
+					print("[e2e] %6.1fs car s=%.0f ground gap=%.2f m" % [_t, c.s, hit])
 		"keys":
 			Engine.time_scale = 1.0
 			if _stage_t > 3.0 and not _al("DialogueManager").is_in_conversation():
@@ -130,6 +145,15 @@ func _drive_stage(stage: String) -> void:
 					var v := _find_interactable("balcony_view")
 					if v:
 						v.interact(p)
+
+
+## Height of the car above the surface under it (should stay ~0).
+func _ground_gap(c: Node3D) -> float:
+	var space: PhysicsDirectSpaceState3D = c.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(c.global_position + Vector3(0, 6, 0), c.global_position + Vector3(0, -30, 0))
+	q.collision_mask = 1
+	var hit := space.intersect_ray(q)
+	return INF if hit.is_empty() else c.global_position.y - hit.position.y
 
 
 func _find_interactable(id_prefix: String) -> Node:

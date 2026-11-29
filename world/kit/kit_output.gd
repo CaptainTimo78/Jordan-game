@@ -5,6 +5,20 @@ extends RefCounted
 ## per tile keeps draw calls low: one shell mesh and one MultiMesh per piece type.
 
 const SIGN_FONT := "res://assets/ui/font_sign.tres"
+## Instanced pieces that get simple collision so people and cars can't pass
+## through them: [shape, size, centre offset].
+const COLLIDERS := {
+	"car_parked": ["box", Vector3(1.8, 1.4, 4.4), Vector3(0, 0.75, 0)],
+	"car_classic": ["box", Vector3(1.8, 1.4, 4.7), Vector3(0, 0.75, 0)],
+	"street_lamp": ["cyl", Vector3(0.12, 8.0, 0), Vector3(0, 4.0, 0)],
+	"traffic_light": ["cyl", Vector3(0.12, 4.2, 0), Vector3(0, 2.1, 0)],
+	"tree_palm": ["cyl", Vector3(0.24, 6.0, 0), Vector3(0, 3.0, 0)],
+	"tree_olive": ["cyl", Vector3(0.2, 1.6, 0), Vector3(0, 0.8, 0)],
+	"billboard": ["cyl", Vector3(0.3, 7.0, 0), Vector3(0, 3.5, 0)],
+	"dumpster": ["box", Vector3(1.75, 1.3, 1.1), Vector3(0, 0.65, 0)],
+	"planter": ["box", Vector3(1.1, 0.6, 1.1), Vector3(0, 0.3, 0)],
+	"street_sign": ["cyl", Vector3(0.06, 2.6, 0), Vector3(0, 1.3, 0)],
+}
 
 var shell := MeshBuilder.new()
 var instances: Dictionary = {}   # piece_id -> {"xf": Array[Transform3D], "color": Array[Color], "custom": Array[float]}
@@ -63,6 +77,8 @@ func build(parent: Node3D, scene_owner: Node = null, prefix := "") -> void:
 		# offline keep only the compact instance data.
 		parent.add_child(kmm)
 		_own(kmm, scene_owner)
+		if COLLIDERS.has(id):
+			_add_colliders(parent, scene_owner, prefix + "Col_" + id, COLLIDERS[id], e.xf)
 	if not labels.is_empty():
 		var font: Font = load(SIGN_FONT)
 		var holder := Node3D.new()
@@ -81,6 +97,34 @@ func build(parent: Node3D, scene_owner: Node = null, prefix := "") -> void:
 			lab.double_sided = false
 			holder.add_child(lab)
 			_own(lab, scene_owner)
+
+
+static func _add_colliders(parent: Node3D, scene_owner: Node, node_name: String, spec: Array, xforms: Array) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	# Street furniture and parked cars are obstacles (layer 3), not ground:
+	# walkers bump into them but vehicle ground probes never land on them.
+	body.collision_layer = 4
+	body.collision_mask = 0
+	parent.add_child(body)
+	_own(body, scene_owner)
+	var shape: Shape3D
+	if spec[0] == "box":
+		var b := BoxShape3D.new()
+		b.size = spec[1]
+		shape = b
+	else:
+		var c := CylinderShape3D.new()
+		c.radius = spec[1].x
+		c.height = spec[1].y
+		shape = c
+	for xf in xforms:
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		var t: Transform3D = xf
+		cs.transform = Transform3D(t.basis.orthonormalized(), t.origin + t.basis.orthonormalized() * spec[2])
+		body.add_child(cs)
+		_own(cs, scene_owner)
 
 
 static func _own(n: Node, scene_owner: Node) -> void:
