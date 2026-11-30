@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/shaders/yalla_surface.gdshader" id="1_paepx"]
+
+[resource]
+resource_name = "wool"
+render_priority = 0
+shader = ExtResource("1_paepx")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_secondary = Color(0.8117647, 0.7764706, 0.7058824, 1)
+shader_parameter/pattern = 8
+shader_parameter/pattern_scale = Vector2(3.5, 3.5)
+shader_parameter/noise_amount = 0.4
+shader_parameter/roughness_value = 1.0
+shader_parameter/metallic_value = null
+shader_parameter/specular_value = null
+shader_parameter/use_vertex_color = null
+shader_parameter/object_space_mapping = true
+shader_parameter/bump_strength = 1.6
+shader_parameter/weathering = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/emission_night_instances = null
+shader_parameter/use_albedo_texture = null
+shader_parameter/uv_scale = null
+shader_parameter/retro_texture_size = null

@@ -50,6 +50,12 @@ func get_def(location_id: String) -> Dictionary:
 	return defs.get(location_id, {})
 
 
+## The world a location lives in: itself, or the "world" it names (the flat
+## is a place *inside* the "amman" open world).
+func world_of(location_id: String) -> String:
+	return str(defs.get(location_id, {}).get("world", location_id))
+
+
 func go_to(location_id: String, spawn := "default", fade := true) -> void:
 	if not defs.has(location_id):
 		push_error("Locations: unknown location %s" % location_id)
@@ -59,25 +65,28 @@ func go_to(location_id: String, spawn := "default", fade := true) -> void:
 		await fade_out(0.5)
 	if current_id != "":
 		EventBus.location_exited.emit(current_id)
-	if is_instance_valid(current_node):
-		current_node.queue_free()
-		current_node = null
-	WorldStreamer.deactivate()
-	await get_tree().process_frame
-
 	var def: Dictionary = defs[location_id]
+	var world_id := world_of(location_id)
+	var same_world := current_id != "" and world_of(current_id) == world_id and is_instance_valid(current_node)
+	if not same_world:
+		if is_instance_valid(current_node):
+			current_node.queue_free()
+			current_node = null
+		WorldStreamer.deactivate()
+		await get_tree().process_frame
+		var wdef: Dictionary = defs[world_id]
+		if wdef.has("scene"):
+			var ps: PackedScene = load(wdef.scene)
+			current_node = ps.instantiate()
+			world_root.add_child(current_node)
+		if wdef.get("open_world", false):
+			WorldStreamer.activate(world_root)
+			WorldStreamer.set_target(player)
 	current_id = location_id
 	GameState.current_location = location_id
-	if def.has("scene"):
-		var ps: PackedScene = load(def.scene)
-		current_node = ps.instantiate()
-		world_root.add_child(current_node)
-	if def.get("open_world", false):
-		WorldStreamer.activate(world_root)
-		WorldStreamer.set_target(player)
 	await get_tree().process_frame
 	await place_player(spawn)
-	AudioDirector.set_ambience(str(def.get("ambience", "")))
+	AudioDirector.set_ambience(str(def.get("ambience", defs[world_id].get("ambience", ""))))
 	location_changed.emit(location_id)
 	EventBus.location_entered.emit(location_id)
 	if fade:
@@ -91,11 +100,25 @@ func place_player(spawn: String) -> void:
 	if player == null:
 		return
 	var def := get_def(current_id)
-	if def.get("open_world", false):
-		var spawns: Dictionary = def.get("spawns", {})
+	var wdef := get_def(world_of(current_id))
+	if wdef.get("open_world", false):
+		var spawns: Dictionary = def.get("spawns", wdef.get("spawns", {}))
 		var s: Variant = spawns.get(spawn, spawns.get("default"))
 		var global_pos := Vector3.ZERO
 		var yaw := 0.0
+		if s is Dictionary and s.has("home"):
+			# A marker in the home building (inside the flat, or at its door).
+			var center := HomeBuilding.global_center()
+			if WorldStreamer.origin.distance_to(Vector3(center.x, 0, center.z)) > WorldStreamer.REBASE_DISTANCE * 0.5:
+				WorldStreamer.recenter_on(center)
+			await WorldStreamer.wait_for_area(center)
+			var t0 := Time.get_ticks_msec()
+			while (HomeBuilding.instance == null or HomeBuilding.instance.marker_global(str(s.home)).is_empty()) and Time.get_ticks_msec() - t0 < 15000:
+				await get_tree().process_frame
+			var m: Dictionary = HomeBuilding.instance.marker_global(str(s.home)) if HomeBuilding.instance else {}
+			if not m.is_empty():
+				_teleport(WorldStreamer.to_local(m.pos), m.yaw)
+				return
 		if s is Dictionary:
 			if s.has("lat"):
 				global_pos = GeoProjection.to_world(float(s.lat), float(s.lon))

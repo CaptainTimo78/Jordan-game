@@ -173,6 +173,7 @@ static func _placeholder_route(start: Vector3, end: Vector3) -> Dictionary:
 		speeds.append(CITY_MS)
 		lanes.append(city_lanes[i])
 	return {"points": pts, "speeds": speeds, "lanes": lanes, "corridor_stop": corridor_len - 150.0,
+		"corridor_end": corridor_len, "city_entry": entry,
 		"red_light": corridor_len - 420.0, "source": "placeholder"}
 
 

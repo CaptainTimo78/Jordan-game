@@ -38,6 +38,9 @@ static func build(id: String) -> ArrayMesh:
 		"roof_room": _roof_room(mb)
 		"antenna": _antenna(mb)
 		"water_crate": _water_crate(mb)
+		"sheep": _sheep(mb, false)
+		"sheep_graze": _sheep(mb, true)
+		"dog": _dog(mb)
 		_:
 			push_warning("KitMeshFactory: unknown piece %s" % id)
 			mb.box("plaster", Vector3(0, 0.5, 0.1), Vector3(1, 1, 0.2))
@@ -502,3 +505,41 @@ static func _water_crate(mb: MeshBuilder) -> void:
 		for j in 2:
 			mb.cylinder("water_bottle", Vector3(-0.11 + i * 0.11, 0.08, -0.06 + j * 0.12), 0.035, 0.24, 6)
 			mb.cylinder("signage_green", Vector3(-0.11 + i * 0.11, 0.32, -0.06 + j * 0.12), 0.015, 0.025, 6)
+
+
+
+## Awassi sheep, the breed you see along Airport Road: cream fleece, a brown
+## head and legs, and the fat tail. Faces -Z. `graze` puts the head down.
+static func _sheep(mb: MeshBuilder, graze: bool) -> void:
+	mb.color = Color("efe6d2")
+	mb.sphere("wool", Vector3(0, 0.66, 0.02), Vector3(0.33, 0.3, 0.56), 5, 9)
+	mb.sphere("wool", Vector3(0, 0.6, 0.5), Vector3(0.22, 0.2, 0.17), 4, 7)    # fat tail
+	mb.sphere("wool", Vector3(0, 0.8, -0.32), Vector3(0.24, 0.2, 0.22), 4, 7)  # shoulders
+	mb.color = Color("6b4a32")
+	for x: float in [-0.15, 0.15]:
+		for z: float in [-0.32, 0.34]:
+			mb.cylinder("hair", Vector3(x, 0.0, z), 0.045, 0.46, 5, Vector3.UP, true, 0.04)
+	var head_c := Vector3(0, 0.36, -0.74) if graze else Vector3(0, 0.88, -0.66)
+	var tilt := Basis(Vector3.RIGHT, 0.9 if graze else -0.25)
+	mb.color = Color("efe6d2")
+	mb.cylinder("wool", Vector3(0, 0.74, -0.48), 0.13, (head_c - Vector3(0, 0.74, -0.48)).length(), 6, head_c - Vector3(0, 0.74, -0.48), true, 0.1)
+	mb.color = Color("5a3b26")
+	mb.box("hair", head_c, Vector3(0.16, 0.18, 0.28), tilt)
+	for x: float in [-1.0, 1.0]:
+		mb.box("hair", head_c + tilt * Vector3(0.12 * x, 0.04, 0.06), Vector3(0.14, 0.04, 0.07), tilt * Basis(Vector3.FORWARD, 0.5 * x))
+	mb.color = Color.WHITE
+
+
+## A shepherd's dog: lean, sandy, ears up. Faces -Z.
+static func _dog(mb: MeshBuilder) -> void:
+	mb.color = Color("c9a46a")
+	mb.box("hair", Vector3(0, 0.5, 0), Vector3(0.24, 0.24, 0.72))
+	mb.box("hair", Vector3(0, 0.66, -0.42), Vector3(0.2, 0.2, 0.22))
+	mb.box("hair", Vector3(0, 0.61, -0.58), Vector3(0.11, 0.1, 0.16))
+	for x: float in [-0.06, 0.06]:
+		mb.box("hair", Vector3(x, 0.8, -0.4), Vector3(0.05, 0.1, 0.03))
+	mb.box("hair", Vector3(0, 0.6, 0.42), Vector3(0.05, 0.05, 0.28), Basis(Vector3.RIGHT, -0.6))
+	for x: float in [-0.08, 0.08]:
+		for z: float in [-0.25, 0.27]:
+			mb.box("hair", Vector3(x, 0.19, z), Vector3(0.06, 0.38, 0.06))
+	mb.color = Color.WHITE

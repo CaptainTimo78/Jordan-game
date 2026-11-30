@@ -163,25 +163,9 @@ func _drive_off(car: Car) -> void:
 
 
 func _spawn_apartment_door() -> void:
-	var s: Dictionary = Locations.get_def("amman").get("spawns", {}).get("apartment_door", {})
-	if s.is_empty():
-		return
-	var g := GeoProjection.to_world(float(s.lat), float(s.lon))
-	g.y = WorldStreamer.surface_height(g)
-	_apartment_door = Node3D.new()
-	_apartment_door.name = "ApartmentDoor"
-	Locations.world_root.add_child(_apartment_door)
-	_apartment_door.global_position = WorldStreamer.to_local(g) + Vector3(0, 1.0, 0)
-	var it := Interactable.attach(_apartment_door, "apartment_door", "Go up to the flat", "اطلع عالشقة", 3.5)
-	it.interacted.connect(func(_b): Locations.go_to("apartment", "default"))
-	var marker := Label3D.new()
-	marker.text = "باب\nDOOR"
-	marker.font = load("res://assets/ui/font_sign.tres")
-	marker.font_size = 64
-	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.position.y = 2.2
-	marker.modulate = Color(1, 0.8, 0.4)
-	_apartment_door.add_child(marker)
+	# The home building (HomeBuilding, in the open world) has the street door
+	# with the "apartment_door" Interactable; the quest marker points at it.
+	pass
 
 
 ## Debug: jump past the current stage (F8).

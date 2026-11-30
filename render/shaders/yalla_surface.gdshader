@@ -195,14 +195,19 @@ Surf pat_fabric(vec2 c) {
 Surf pat_ground(vec2 c, float up) {
 	vec2 s = c / pattern_scale;
 	float dirt = fbm(s * 0.25);
-	float pebbles = step(0.82, hash12(floor(s * 6.0)));
+	// Scattered round stones (jittered cells), not a grid of squares.
+	vec2 cell = floor(s * 3.0);
+	vec2 jitter = vec2(hash12(cell + 7.1), hash12(cell + 3.7)) - 0.5;
+	float d = length(fract(s * 3.0) - 0.5 - jitter * 0.45);
+	float pebbles = smoothstep(0.2, 0.1, d) * step(0.72, hash12(cell));
+	float grain = fbm(s * 3.0);
 	float scrub = smoothstep(0.62, 0.78, fbm(s * 0.08 + 13.0)) * smoothstep(0.75, 0.95, up);
-	vec3 col = albedo.rgb * (0.85 + dirt * 0.3 + pebbles * 0.12);
+	vec3 col = albedo.rgb * (0.86 + dirt * 0.26 + grain * 0.06 + pebbles * 0.07);
 	col = mix(col, albedo_secondary.rgb, scrub);
 	// Steep slopes expose pale limestone bedrock.
 	float rock = 1.0 - smoothstep(0.55, 0.8, up);
 	col = mix(col, vec3(0.78, 0.74, 0.66) * (0.85 + fbm(s * 2.0) * 0.3), rock);
-	return surf(col, 1.0, pebbles * 0.6 + dirt * 0.4);
+	return surf(col, 1.0, pebbles * 0.35 + dirt * 0.45 + grain * 0.2);
 }
 
 Surf pat_metal(vec2 c) {

@@ -681,17 +681,39 @@ func _build_buildings() -> void:
 			shops.append([_xz(id), str(t.get("shop", t.get("amenity", "generic")))])
 	var count := 0
 	var skipped := 0
+	# Footprints the game builds itself; anything overlapping them is dropped
+	# too, so nothing pokes into the hand-built interior.
+	var hand_built: Array[PackedVector2Array] = []
+	for w in osm.ways:
+		if w.tags.has("building") and w.tags.has("yalla:hand_built") and OsmData.is_closed(w) and osm.has_all_nodes(w):
+			var hp := PackedVector2Array()
+			for i in w.nodes.size() - 1:
+				hp.append(_xz(w.nodes[i]))
+			hand_built.append(hp)
 	for w in osm.ways:
 		if not w.tags.has("building") or not OsmData.is_closed(w) or not osm.has_all_nodes(w):
 			continue
 		var kind: String = w.tags.building
 		if kind in ["roof", "carport", "no"]:
 			continue
+		if w.tags.has("yalla:hand_built"):
+			# Built by the game itself (e.g. the home building with the flat
+			# inside); leave the plot empty.
+			skipped += 1
+			continue
 		var pts := PackedVector2Array()
 		for i in w.nodes.size() - 1:
 			pts.append(_xz(w.nodes[i]))
 		pts = BuildingAssembler.clean_polygon(pts)
 		if pts.size() < 3:
+			skipped += 1
+			continue
+		var clashes := false
+		for hp in hand_built:
+			for part in Geometry2D.intersect_polygons(pts, hp):
+				if absf(BuildingAssembler.signed_area(part)) > 0.5:
+					clashes = true
+		if clashes:
 			skipped += 1
 			continue
 		var centroid := Vector2.ZERO

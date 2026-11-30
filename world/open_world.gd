@@ -25,3 +25,5 @@ func _ready() -> void:
 	var crowd := StreetCrowd.new()
 	crowd.name = "StreetCrowd"
 	add_child(crowd)
+	if not HomeBuilding.definition().is_empty():
+		add_child(HomeBuilding.new())

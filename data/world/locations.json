@@ -40,17 +40,39 @@
           "lat": 31.944012,
           "lon": 35.884405,
           "note": "Entrance of 'Test Apartment Building' in the synthetic placeholder block."
+        },
+        "home_street": {
+          "home": "street_door",
+          "note": "Outside the home building's entrance."
         }
       },
-      "scene": "res://world/open_world.tscn"
+      "scene": "res://world/open_world.tscn",
+      "home_building": {
+        "lat": 31.944012,
+        "lon": 35.88432,
+        "street_dir": [
+          1.0,
+          0.0
+        ],
+        "note": "The building with Sami's flat (synthetic block: 'Test Apartment Building', tagged yalla:hand_built so the importer leaves the plot empty). street_dir = direction from the building to its street, in game x/z."
+      }
     },
     "apartment": {
       "name": {
         "en": "The flat in Abdoun",
         "ar": "الشقة في عبدون"
       },
-      "scene": "res://world/interiors/apartment/apartment.tscn",
-      "ambience": "apartment"
+      "world": "amman",
+      "ambience": "apartment",
+      "spawns": {
+        "default": {
+          "home": "flat_door"
+        },
+        "balcony": {
+          "home": "flat_balcony"
+        }
+      },
+      "note": "Inside the home building in the streamed city (HomeBuilding); same world as 'amman', so walking in or out never reloads it."
     },
     "render_test": {
       "name": {

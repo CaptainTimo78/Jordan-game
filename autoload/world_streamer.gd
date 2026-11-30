@@ -33,6 +33,7 @@ var districts: Dictionary = {}     # id -> DistrictDef
 var _tile_index: Dictionary = {}   # Vector2i -> path
 var _loaded: Dictionary = {}       # Vector2i -> Node3D
 var _pending: Dictionary = {}      # Vector2i -> path
+var _pinned: Dictionary = {}       # Vector2i -> true: kept loaded regardless of distance
 var _tiles_node: Node3D
 var _stubs_node: Node3D
 var _check_timer := 0.0
@@ -84,6 +85,7 @@ func activate(root: Node3D) -> void:
 
 func deactivate() -> void:
 	active = false
+	_pinned.clear()
 	for c in _loaded.keys():
 		_unload(c)
 	_pending.clear()
@@ -175,8 +177,27 @@ func _update_rings(center: Vector2i) -> void:
 		for dx in range(-load_radius, load_radius + 1):
 			request_tile(center + Vector2i(dx, dz))
 	for c in _loaded.keys():
+		if _pinned.has(c):
+			continue
 		if absi(c.x - center.x) > unload_radius or absi(c.y - center.y) > unload_radius:
 			_unload(c)
+
+
+## Starts loading the tiles around a global position now and keeps them
+## loaded until unpin_all() (e.g. the city at the end of a drive, so it's
+## there before the car arrives instead of popping in).
+func pin_area(global_pos: Vector3, radius := 2) -> void:
+	var center := tile_of(global_pos)
+	for dz in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			var c := center + Vector2i(dx, dz)
+			if _tile_index.has(c):
+				_pinned[c] = true
+				request_tile(c)
+
+
+func unpin_all() -> void:
+	_pinned.clear()
 
 
 func request_tile(c: Vector2i) -> void:

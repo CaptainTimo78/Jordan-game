@@ -47,6 +47,11 @@ func run(player: Player, world_root: Node3D) -> void:
 		corridor.name = "AirportRoadPlaceholder"
 		world_root.add_child(corridor)
 		corridor.setup(pts, stop)
+		# Lay road all the way to the first city street (narrowing into it).
+		var end_s: float = route_info.get("corridor_end", -1.0)
+		if end_s > 0.0:
+			corridor.end_s = end_s
+			corridor.stop_at = end_s
 		var rl: float = route_info.get("red_light", -1.0)
 		if rl > 0.0:
 			junction = corridor.build_junction(rl)
@@ -70,6 +75,7 @@ func run(player: Player, world_root: Node3D) -> void:
 	DialogueManager.play("mq01_drive", "ambient")
 	await car.arrived
 	EventBus.dialogue_event.disconnect(_on_event)
+	WorldStreamer.unpin_all()
 	finished.emit()
 
 
@@ -95,6 +101,29 @@ func _process(delta: float) -> void:
 		var rel: float = (c.s if not t.oncoming else c.total_length() - c.s) - car.s
 		if absf(rel) > 700.0 or not c.driving:
 			_reposition(t, randf_range(150.0, 500.0) * (1.0 if randf() < 0.7 else -0.4))
+	_follow()
+
+
+## Car-following: each car learns where the next car ahead in its lane is.
+## Two groups share an s-axis each: our direction (Mohammed + traffic) and
+## the oncoming carriageway.
+func _follow() -> void:
+	var ours: Array = [[car, car._lane_at(car.s) + car.lane_offset]]
+	var theirs: Array = []
+	for t in traffic:
+		if is_instance_valid(t.car):
+			(theirs if t.oncoming else ours).append([t.car, t.car.lane_offset])
+	for group in [ours, theirs]:
+		for a in group:
+			var c: Car = a[0]
+			var best := INF
+			for b in group:
+				if b[0] == c or absf(float(b[1]) - float(a[1])) > 1.6:
+					continue
+				var bs: float = (b[0] as Car).s
+				if bs > c.s and bs < best:
+					best = bs
+			c.lead_s = best
 
 
 func _spawn_traffic(world_root: Node3D, pts: PackedVector3Array) -> void:
@@ -121,7 +150,22 @@ func _reposition(t: Dictionary, ahead: float) -> void:
 	var c: Car = t.car
 	var target := car.s + ahead
 	var stop: float = route_info.corridor_stop
-	target = clampf(target, 0.0, maxf(stop - 50.0, 0.0))
+	# Never drop a car into the queue at the light or onto Mohammed.
+	if not junction.is_empty() and red_phase not in ["", "done"]:
+		var zone_a: float = car.s - 220.0
+		var zone_b: float = junction.stop_s + 60.0
+		if target > zone_a and target < zone_b:
+			target = zone_b + randf_range(20.0, 200.0) if not t.oncoming else zone_a - randf_range(20.0, 200.0)
+	var hi := maxf(stop - 50.0, 0.0)
+	# Keep clear of any car already in that lane: try spots further out on
+	# either side until one is free.
+	var picked := clampf(target, 0.0, hi)
+	for k in 16:
+		var cand := clampf(target + (30.0 * ((k + 1) / 2)) * (1.0 if k % 2 == 1 else -1.0) if k > 0 else target, 0.0, hi)
+		if _lane_free(t, cand):
+			picked = cand
+			break
+	target = picked
 	c.jump_to(c.total_length() - target if t.oncoming else target)
 	c.speed = c.max_speed_kmh / 3.6 * 0.8
 	c.driving = true
@@ -132,12 +176,23 @@ func _on_event(event_name: String, _line: Dictionary) -> void:
 		"jump_cut_1":
 			_cut(0.45, 14.0, "طريق المطار — بعد ربع ساعة\nAirport Road — a quarter of an hour later")
 		"jump_cut_2":
+			_pin_city()
 			var total := car.total_length()
 			var stop: float = route_info.corridor_stop
 			var target := (stop - 520.0) / total if stop > 0.0 else 0.85
 			_cut(target, 11.0, "مدخل عمّان — شوي وبنوصل\nEntering Amman — almost there")
 		"honk":
 			AudioDirector.play_at("horn", car, 0.0)
+
+
+## Start loading the city's tiles while we're still on Airport Road, so the
+## streets are there when the car arrives instead of popping in.
+func _pin_city() -> void:
+	var entry: Variant = route_info.get("city_entry")
+	if entry is Vector3:
+		WorldStreamer.pin_area(entry, 2)
+	elif car.route.size() > 0:
+		WorldStreamer.pin_area(car.route[car.route.size() - 1], 2)
 
 
 func _cut(fraction: float, minutes: float, caption: String) -> void:
@@ -180,9 +235,10 @@ func _red_light(delta: float) -> void:
 		"":
 			if car.s > stop_s - 170.0:
 				red_phase = "approach"
+				_pin_city()
+				# Both highway directions go red; the cross road gets green.
 				for l: TrafficLight in junction.lights:
-					if l in junction.ours:
-						l.cycle_to_red()
+					l.cycle_to_red()
 				car.stop_at(stop_s)
 				_hold_traffic(stop_s)
 		"approach":
@@ -198,34 +254,54 @@ func _red_light(delta: float) -> void:
 				_cross_car(1.0 if randf() < 0.5 else -1.0)
 
 
+## Who stops for the red: everyone in our direction still behind the line,
+## except cars ahead of Mohammed in his lane (they make the amber). The
+## right lane stops one car back so the water seller has room at the window.
+## Oncoming traffic stops at its own line. Queues form by car-following.
 func _hold_traffic(stop_s: float) -> void:
-	for t in traffic:
-		if not is_instance_valid(t.car) or t.oncoming:
+	_queue_traffic(stop_s)
+
+
+func _lane_free(t: Dictionary, at: float) -> bool:
+	var c: Car = t.car
+	for o in traffic:
+		if o == t or not is_instance_valid(o.car) or o.oncoming != t.oncoming:
 			continue
-		var c: Car = t.car
-		if absf(c.lane_offset - 6.6) < 0.5 and c.s < stop_s + 10.0:
-			# Same lane as us: send it on through before the light changed.
-			c.jump_to(stop_s + randf_range(60.0, 140.0))
-		elif c.s < stop_s - 2.0 and c.s > car.s - 80.0:
-			c.stop_at(stop_s - randf_range(0.0, 6.0))
+		if absf(o.car.lane_offset - c.lane_offset) < 1.6:
+			var os: float = o.car.s if not o.oncoming else o.car.total_length() - o.car.s
+			if absf(os - at) < 25.0:
+				return false
+	if not t.oncoming and absf(c.lane_offset - 6.6) < 1.6 and absf(car.s - at) < 25.0:
+		return false
+	if not junction.is_empty() and red_phase not in ["", "done"]:
+		if at > car.s - 220.0 and at < junction.stop_s + 60.0:
+			return false
+	return true
 
 
-## Everyone behind the line waits for green, queuing in their own lane.
+func _lane_line(lane: float, stop_s: float) -> float:
+	return stop_s - 7.5 if absf(lane - 9.9) < 1.0 else stop_s
+
+
 func _queue_traffic(stop_s: float) -> void:
-	# Our lane: Mohammed is first. The right lane starts one car back so the
-	# water seller has room at the passenger window.
-	var queued := {6.6: 1, 9.9: 1}
+	var onc_line: float = junction.get("oncoming_stop_s", -1.0)
 	for t in traffic:
-		if not is_instance_valid(t.car) or t.oncoming:
+		if not is_instance_valid(t.car):
 			continue
 		var c: Car = t.car
+		if c._stop_s >= 0.0:
+			continue
+		if t.oncoming:
+			if onc_line > 0.0:
+				var line := c.total_length() - onc_line
+				if c.s < line - 1.0:
+					c.stop_at(line)
+			continue
 		if c.s >= stop_s - 1.0:
 			continue
-		var lane := snappedf(c.lane_offset, 0.1)
-		if c._stop_s < 0.0:
-			var k: int = queued.get(lane, 0)
-			c.stop_at(stop_s - 6.6 * k - randf_range(0.0, 0.8))
-		queued[lane] = int(queued.get(lane, 0)) + 1
+		if absf(c.lane_offset - 6.6) < 1.0 and c.s > car.s:
+			continue
+		c.stop_at(_lane_line(c.lane_offset, stop_s))
 
 
 func _cross_car(dir: float) -> void:
@@ -279,7 +355,7 @@ func _seller_approach() -> void:
 	_seller_leave()
 	await get_tree().create_timer(1.6).timeout
 	for l: TrafficLight in junction.lights:
-		l.set_state("green" if l in junction.ours else "red")
+		l.set_state("green")
 	await get_tree().create_timer(0.6).timeout
 	car.release_stop()
 	for t in traffic:

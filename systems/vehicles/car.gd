@@ -30,6 +30,11 @@ var _body: MeshInstance3D
 var _interior: MeshInstance3D
 
 var _stop_s := -1.0
+## Route distance of the vehicle ahead in this lane (INF = clear road). Set
+## every frame by whoever runs the traffic (DriveSequence); cars keep
+## FOLLOW_GAP centre-to-centre behind it and never drive through it.
+var lead_s := INF
+const FOLLOW_GAP := 6.4
 var _ground_y := INF
 var _pitch := 0.0
 var _look_yaw := 0.0
@@ -187,6 +192,10 @@ func _speed_cap(dist: float) -> float:
 	if _stop_s >= 0.0 and dist <= _stop_s:
 		var left := _stop_s - dist
 		cap = minf(cap, 0.0 if left < 0.4 else sqrt(2.0 * 3.2 * left))
+	# Queue behind the car in front.
+	if lead_s < INF:
+		var room := lead_s - FOLLOW_GAP - dist
+		cap = minf(cap, 0.0 if room < 0.4 else sqrt(2.0 * 4.0 * room))
 	return cap
 
 
@@ -237,6 +246,10 @@ func _process(delta: float) -> void:
 	if _stop_s >= 0.0 and s <= _stop_s and next_s > _stop_s:
 		# Never roll through a red light, however long the frame was.
 		next_s = _stop_s
+		speed = 0.0
+	if lead_s < INF and next_s > lead_s - FOLLOW_GAP:
+		# ...or through the car in front.
+		next_s = maxf(s, lead_s - FOLLOW_GAP)
 		speed = 0.0
 	s = next_s
 	_wobble += delta

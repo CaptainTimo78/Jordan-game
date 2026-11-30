@@ -29,6 +29,24 @@ var _style: BuildingStyle
 var _dem: DemGrid
 
 
+## Half-width of the carriageways at route distance d: the divided highway,
+## narrowing over the last few hundred metres into a two-lane city street
+## that meets the first street of the imported block.
+var end_s := INF
+
+
+func half_road(d: float) -> float:
+	if end_s == INF:
+		return HALF_ROAD
+	return lerpf(HALF_ROAD, 3.8, smoothstep(end_s - 360.0, end_s - 80.0, d))
+
+
+## True where an imported city tile already provides ground (so the corridor
+## must not lay its own terrain on top of it).
+func _city_ground(p: Vector3) -> bool:
+	return WorldStreamer.has_tile(WorldStreamer.tile_of(p))
+
+
 func setup(points: PackedVector3Array, stop_distance: float) -> void:
 	route = points
 	cum = PackedFloat32Array()
@@ -81,10 +99,55 @@ func _sample(d: float) -> Dictionary:
 	return {"pos": p, "fwd": fwd, "right": fwd.cross(Vector3.UP).normalized()}
 
 
-func _ground(p: Vector3, road_y: float, offset: float) -> float:
+func _ground(p: Vector3, road_y: float, offset: float, hw := HALF_ROAD) -> float:
 	var dem_h := _dem.sample(p.x, p.z) if _dem else road_y
-	var k := smoothstep(HALF_ROAD + 2.0, 70.0, absf(offset))
+	var k := smoothstep(hw + 2.0, 70.0, absf(offset))
 	return lerpf(road_y - 0.6, dem_h, k)
+
+
+## Highest DEM point across the road at a route sample (+ a little), for
+## laying the road over city-tile terrain.
+func _city_lift(center: Vector3, right: Vector3, hw: float) -> float:
+	if _dem == null:
+		return -INF
+	var h := -INF
+	for o: float in [-hw - 1.5, 0.0, hw + 1.5]:
+		var p := center + right * o
+		if _city_ground(p):
+			h = maxf(h, _dem.sample(p.x, p.z) + 0.06)
+	return h
+
+
+## Road surface for one step: the divided highway (median kerb, three lanes
+## each way), tapering into a two-lane street with kerbs and pavements.
+func _carriageway(mb: MeshBuilder, d: float, pa: Vector3, pb: Vector3, ra: Vector3, rb: Vector3, ha: float, hb: float, y: Vector3) -> void:
+	var med_a := 1.6 * clampf((ha - 6.0) / 6.0, 0.0, 1.0)
+	var med_b := 1.6 * clampf((hb - 6.0) / 6.0, 0.0, 1.0)
+	var at_junction := junction_s > 0.0 and d + STEP > junction_s - 7.0 and d < junction_s + 7.0
+	var up := Vector3(0, 0.2, 0)
+	for side: float in [-1.0, 1.0]:
+		mb.quad("asphalt_highway", pa + ra * med_a * side + y, pb + rb * med_b * side + y, pb + rb * hb * side + y, pa + ra * ha * side + y, Vector3.UP)
+		mb.quad("concrete_raw", pa + ra * ha * side, pb + rb * hb * side, pb + rb * hb * side - Vector3(0, 3, 0), pa + ra * ha * side - Vector3(0, 3, 0), ra * side)
+		if ha > 8.0:
+			var w := (ha - med_a) / 3.0
+			for lane: float in [med_a + w, med_a + 2.0 * w]:
+				if int(d / 6.0) % 2 == 0:
+					_line(mb, pa + ra * lane * side, pb + rb * lane * side, ra, rb)
+		_line(mb, pa + ra * (ha - 0.6) * side, pb + rb * (hb - 0.6) * side, ra, rb)
+		if ha < 7.0:
+			# City street: kerb and a pavement on each side.
+			var kh := Vector3(0, 0.15, 0)
+			mb.quad("kerb_stripes", pa + ra * ha * side + y, pb + rb * hb * side + y, pb + rb * hb * side + kh, pa + ra * ha * side + kh, -ra * side)
+			mb.quad("sidewalk", pa + ra * ha * side + kh, pb + rb * hb * side + kh, pb + rb * (hb + 2.2) * side + kh, pa + ra * (ha + 2.2) * side + kh, Vector3.UP)
+	if med_a > 0.3:
+		if at_junction:
+			mb.quad("asphalt_highway", pa - ra * med_a + y, pb - rb * med_b + y, pb + rb * med_b + y, pa + ra * med_a + y, Vector3.UP)
+		else:
+			mb.quad("kerb_yellow", pa - ra * med_a + up, pb - rb * med_b + up, pb + rb * med_b + up, pa + ra * med_a + up, Vector3.UP)
+			mb.quad("kerb_yellow", pa - ra * med_a, pb - rb * med_b, pb - rb * med_b + up, pa - ra * med_a + up, -ra)
+			mb.quad("kerb_yellow", pa + ra * med_a, pb + rb * med_b, pb + rb * med_b + up, pa + ra * med_a + up, ra)
+	elif int(d / 5.0) % 2 == 0:
+		_line(mb, pa, pb, ra, rb)   # dashed centre line
 
 
 func _build_chunk(i: int) -> Node3D:
@@ -95,9 +158,9 @@ func _build_chunk(i: int) -> Node3D:
 	var deck := MeshBuilder.new()   # collision only: carriageways + verges
 	deck.collide = true
 	var props := KitOutput.new()
+	var node_extras: Array = []   # [Node3D, local position] added to the chunk node
 	var rng := RandomNumberGenerator.new()
 	rng.seed = i * 7919 + 17
-	var offsets := [-220.0, -140.0, -80.0, -40.0, -20.0, -HALF_ROAD - 1.0, HALF_ROAD + 1.0, 20.0, 40.0, 80.0, 140.0, 220.0]
 	var d := s0
 	while d < s1 - 0.01:
 		var d1 := minf(d + STEP, s1)
@@ -108,26 +171,20 @@ func _build_chunk(i: int) -> Node3D:
 		var ra: Vector3 = a.right
 		var rb: Vector3 = b.right
 		var y := Vector3(0, 0.02, 0)
-		deck.quad("asphalt_highway", pa - ra * (HALF_ROAD + 2.0) + y, pb - rb * (HALF_ROAD + 2.0) + y, pb + rb * (HALF_ROAD + 2.0) + y, pa + ra * (HALF_ROAD + 2.0) + y, Vector3.UP)
-		# Two carriageways + raised median.
-		for side: float in [-1.0, 1.0]:
-			mb.quad("asphalt_highway", pa + ra * 1.6 * side + y, pb + rb * 1.6 * side + y, pb + rb * HALF_ROAD * side + y, pa + ra * HALF_ROAD * side + y, Vector3.UP)
-			mb.quad("concrete_raw", pa + ra * HALF_ROAD * side, pb + rb * HALF_ROAD * side, pb + rb * HALF_ROAD * side - Vector3(0, 3, 0), pa + ra * HALF_ROAD * side - Vector3(0, 3, 0), ra * side)
-			# Lane lines (dashed) and edge lines (solid).
-			for lane: float in [4.9, 8.4]:
-				if int(d / 6.0) % 2 == 0:
-					_line(mb, pa + ra * lane * side, pb + rb * lane * side, ra, rb)
-			_line(mb, pa + ra * 11.4 * side, pb + rb * 11.4 * side, ra, rb)
-		var up := Vector3(0, 0.2, 0)
-		var at_junction := junction_s > 0.0 and d + STEP > junction_s - 7.0 and d < junction_s + 7.0
-		if at_junction:
-			# Median gap where the cross road passes: plain asphalt.
-			mb.quad("asphalt_highway", pa - ra * 1.6 + y, pb - rb * 1.6 + y, pb + rb * 1.6 + y, pa + ra * 1.6 + y, Vector3.UP)
-		else:
-			mb.quad("kerb_yellow", pa - ra * 1.6 + up, pb - rb * 1.6 + up, pb + rb * 1.6 + up, pa + ra * 1.6 + up, Vector3.UP)
-			mb.quad("kerb_yellow", pa - ra * 1.6, pb - rb * 1.6, pb - rb * 1.6 + up, pa - ra * 1.6 + up, -ra)
-			mb.quad("kerb_yellow", pa + ra * 1.6, pb + rb * 1.6, pb + rb * 1.6 + up, pa + ra * 1.6 + up, ra)
-		# Terrain bands from the road edge out to 220 m on both sides.
+		var ha := half_road(d)
+		var hb := half_road(d1)
+		var city := d > end_s - 420.0
+		if city:
+			# Inside the imported block's tiles the ground is theirs: keep the
+			# road on top of it (DEM) so it never sinks under their terrain.
+			pa.y = maxf(pa.y, _city_lift(a.pos, ra, ha) - origin.y)
+			pb.y = maxf(pb.y, _city_lift(b.pos, rb, hb) - origin.y)
+		if d < end_s - 4.0:
+			deck.quad("asphalt_highway", pa - ra * (ha + 2.0) + y, pb - rb * (hb + 2.0) + y, pb + rb * (hb + 2.0) + y, pa + ra * (ha + 2.0) + y, Vector3.UP)
+			_carriageway(mb, d, pa, pb, ra, rb, ha, hb, y)
+		# Terrain bands from the road edge out to 220 m on both sides, except
+		# where a city tile already has ground.
+		var offsets := [-220.0, -140.0, -80.0, -40.0, -20.0, -ha - 1.0, ha + 1.0, 20.0, 40.0, 80.0, 140.0, 220.0]
 		for k in offsets.size() - 1:
 			var o0: float = offsets[k]
 			var o1: float = offsets[k + 1]
@@ -137,13 +194,16 @@ func _build_chunk(i: int) -> Node3D:
 			var q1: Vector3 = b.pos + rb * o0
 			var q2: Vector3 = b.pos + rb * o1
 			var q3: Vector3 = a.pos + ra * o1
-			var g0 := Vector3(q0.x, _ground(q0, a.pos.y, o0), q0.z) - origin
-			var g1 := Vector3(q1.x, _ground(q1, b.pos.y, o0), q1.z) - origin
-			var g2 := Vector3(q2.x, _ground(q2, b.pos.y, o1), q2.z) - origin
-			var g3 := Vector3(q3.x, _ground(q3, a.pos.y, o1), q3.z) - origin
+			if city and (_city_ground(q0) or _city_ground(q1) or _city_ground(q2) or _city_ground(q3)):
+				continue
+			var g0 := Vector3(q0.x, _ground(q0, a.pos.y, o0, ha), q0.z) - origin
+			var g1 := Vector3(q1.x, _ground(q1, b.pos.y, o0, hb), q1.z) - origin
+			var g2 := Vector3(q2.x, _ground(q2, b.pos.y, o1, hb), q2.z) - origin
+			var g3 := Vector3(q3.x, _ground(q3, a.pos.y, o1, ha), q3.z) - origin
 			mb.quad("terrain", g0, g1, g2, g3, Vector3.UP)
+		var up := Vector3(0, 0.2, 0)
 		# Median palms and lamps.
-		if int(d) % 40 == 0 and not (junction_s > 0.0 and absf(d - junction_s) < 16.0):
+		if int(d) % 40 == 0 and ha > 9.0 and not (junction_s > 0.0 and absf(d - junction_s) < 16.0):
 			props.add_instance("tree_palm" if int(d / 40.0) % 2 == 0 else "street_lamp",
 				Transform3D(Basis(Vector3.UP, atan2(a.fwd.x, a.fwd.z)), pa + up))
 		d = d1
@@ -151,11 +211,14 @@ func _build_chunk(i: int) -> Node3D:
 	var bd := s0 + 30.0
 	while bd < s1 - 30.0:
 		for side: float in [-1.0, 1.0]:
-			if rng.randf() < 0.42 and not (junction_s > 0.0 and absf(bd - junction_s) < 40.0):
+			if rng.randf() < 0.42 and bd < end_s - 450.0 and not (junction_s > 0.0 and absf(bd - junction_s) < 40.0):
 				_roadside_building(props, _sample(bd), origin, side, rng)
 		bd += 75.0
+	# Sheep: a flock grazing on the open ground, a shepherd and his dog.
+	if rng.randf() < 0.45 and s0 + 100.0 < end_s - 500.0 and not (junction_s > 0.0 and absf(s0 + 100.0 - junction_s) < 120.0):
+		_flock(props, node_extras, _sample(s0 + rng.randf_range(40.0, 160.0)), origin, rng)
 	# Billboard.
-	if i % 2 == 1:
+	if i % 2 == 1 and s0 + 90.0 < end_s - 450.0:
 		var sb := _sample(s0 + 90.0)
 		var side := 1.0 if i % 4 == 1 else -1.0
 		var p: Vector3 = sb.pos + sb.right * 26.0 * side
@@ -180,7 +243,49 @@ func _build_chunk(i: int) -> Node3D:
 		body.add_child(cs)
 		node.add_child(body)
 	props.build(node)
+	for e in node_extras:
+		var n: Node3D = e[0]
+		n.position = e[1]
+		node.add_child(n)
 	return node
+
+
+## 10-30 Awassi sheep scattered on a slope 25-90 m off the road, most with
+## their heads down, a shepherd in a dishdasha and shmagh with his stick,
+## and a dog keeping an eye on the road.
+func _flock(out: KitOutput, extras: Array, s: Dictionary, origin: Vector3, rng: RandomNumberGenerator) -> void:
+	var fwd: Vector3 = s.fwd
+	var right: Vector3 = s.right
+	var spos: Vector3 = s.pos
+	var side := 1.0 if rng.randf() < 0.5 else -1.0
+	var hw := half_road(0.0)
+	var off := rng.randf_range(hw + 14.0, hw + 70.0)
+	var center: Vector3 = spos + right * off * side
+	var drift := fwd.rotated(Vector3.UP, rng.randf_range(-0.8, 0.8))   # flock heading
+	var count := rng.randi_range(10, 30)
+	for k in count:
+		var p := center + Vector3(rng.randfn(0.0, 6.5), 0, rng.randfn(0.0, 4.5))
+		var o: float = (p - spos).dot(right) * side
+		if o < hw + 6.0:
+			continue
+		p.y = _ground(p, spos.y, o)
+		var yaw := atan2(drift.x, drift.z) + rng.randf_range(-0.9, 0.9) + PI
+		var tint := Color(1, 1, 1).lerp(Color(0.82, 0.74, 0.62), rng.randf() * 0.7)
+		out.add_instance("sheep_graze" if rng.randf() < 0.65 else "sheep", Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * rng.randf_range(0.85, 1.1)), p - origin), tint)
+	# Shepherd, slightly downhill of the flock, facing it.
+	var sp := center - drift * 9.0 + right * side * rng.randf_range(-4.0, 4.0)
+	sp.y = _ground(sp, spos.y, (sp - spos).dot(right) * side)
+	var rig := HumanRig.make("elder" if rng.randf() < 0.5 else "traditional", rng.randi() % 10000)
+	rig.rotation.y = atan2(-(center - sp).x, -(center - sp).z)
+	var stick := MeshInstance3D.new()
+	var smb := MeshBuilder.new()
+	smb.cylinder("wood", Vector3(0, -0.9, 0), 0.02, 1.6, 5)
+	stick.mesh = smb.commit()
+	extras.append([rig, sp - origin])
+	rig.ready.connect(func(): rig.hold(stick), CONNECT_ONE_SHOT)
+	var dp := sp + right * side * -3.0 + drift * 2.0
+	dp.y = _ground(dp, spos.y, (dp - spos).dot(right) * side)
+	out.add_instance("dog", Transform3D(Basis(Vector3.UP, atan2(-right.x * side, -right.z * side)), dp - origin))
 
 
 func _line(mb: MeshBuilder, a: Vector3, b: Vector3, ra: Vector3, rb: Vector3) -> void:
@@ -333,6 +438,8 @@ func build_junction(at_s: float) -> Dictionary:
 	return {
 		"node": node, "lights": lights, "ours": [lights[0], lights[1]],
 		"stop_s": at_s - cross_hw - 5.6 - 2.6,
+		# Same line for the other carriageway, as a forward route distance.
+		"oncoming_stop_s": at_s + cross_hw + 5.6 + 2.6,
 		"stash": origin + stash,
 		"right": r, "fwd": f,
 	}

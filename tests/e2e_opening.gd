@@ -141,9 +141,10 @@ func _drive_stage(stage: String) -> void:
 					if f:
 						f.interact(p)
 				elif _stage_t > 4.0 and not _al("DialogueManager").is_in_conversation() and _once("balcony"):
-					p.teleport(Vector3(-8.2, 0.2, 0.5), PI * 0.5)
 					var v := _find_interactable("balcony_view")
 					if v:
+						# Step out onto the balcony (it's in the real building now).
+						p.teleport(v.global_position + Vector3(0.6, -0.9, 0), PI * 0.5)
 						v.interact(p)
 
 

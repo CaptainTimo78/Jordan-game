@@ -43,6 +43,9 @@ const PIECES := {
 	"roof_room":     {"category": "roof_prop", "width": 4.0, "stretch": false},
 	"antenna":       {"category": "roof_prop", "width": 1.2, "stretch": false},
 	"water_crate":   {"category": "street_prop", "width": 0.6, "stretch": false},
+	"sheep":         {"category": "animal", "width": 0.8, "stretch": false},
+	"sheep_graze":   {"category": "animal", "width": 0.8, "stretch": false},
+	"dog":           {"category": "animal", "width": 0.5, "stretch": false},
 }
 
 static var _meshes: Dictionary = {}

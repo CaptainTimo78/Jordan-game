@@ -56,7 +56,7 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 	var tint: Color = style.stone_tints[rng.randi() % style.stone_tints.size()]
 	var floor0 := ground_max + 0.15
 	var top := floor0 + style.ground_floor_height + (levels - 1) * style.floor_height
-	var unfinished := levels >= 2 and rng.randf() < style.unfinished_top_chance
+	var unfinished: bool = levels >= 2 and rng.randf() < style.unfinished_top_chance and not bool(opts.get("finished", false))
 	var ccw := signed_area(pts) > 0.0
 
 	# --- shell -------------------------------------------------------------
@@ -68,8 +68,22 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 	var grime := tint.darkened(0.16)
 	var g1 := minf(floor0 + style.ground_floor_height, top)
 	mb.walls_gradient(style.wall_material, pts, floor0, g1, grime, tint)
+	# skip_floor: leave one storey's walls open for a hand-built interior
+	# (the game's own flat), which brings its own outer walls.
+	var skip := int(opts.get("skip_floor", -1))
+	var band0 := INF
+	var band1 := -INF
+	if skip >= 1 and skip < levels:
+		band0 = floor0 + style.ground_floor_height + (skip - 1) * style.floor_height
+		band1 = band0 + style.floor_height
 	if top > g1:
-		mb.walls(style.wall_material, pts, g1, top)
+		if band0 < INF:
+			if band0 > g1:
+				mb.walls(style.wall_material, pts, g1, band0)
+			if top > band1:
+				mb.walls(style.wall_material, pts, band1, top)
+		else:
+			mb.walls(style.wall_material, pts, g1, top)
 	mb.color = Color.WHITE
 	mb.polygon("roof_slab", pts, top, true)
 	if not unfinished:
@@ -121,6 +135,8 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 			var center2 := a2 + dir2 * (bi + 0.5) * bay
 			var column := _roll_column(rng, style, bay)
 			for f in levels:
+				if f == skip:
+					continue
 				var y := floor0 if f == 0 else floor0 + style.ground_floor_height + (f - 1) * style.floor_height
 				var origin := Vector3(center2.x, y, center2.y) + n * 0.01
 				var lit := 1.0 if rng.randf() < style.lit_window_chance else 0.0
@@ -194,7 +210,8 @@ static func assemble(out: KitOutput, footprint: PackedVector2Array, ground_min: 
 		if rng.randf() < style.solar_chance:
 			_scatter(out, rng, usable, placed, rng.randi_range(1, 3), roof_y, "solar_heater", 2.2,
 				func(): return Color.WHITE, 0.0)
-	return {"top": top, "roof": roof_y, "levels": levels, "area": area, "floor0": floor0}
+	return {"top": top, "roof": roof_y, "levels": levels, "area": area, "floor0": floor0, "tint": tint,
+		"floor_y": func(f: int) -> float: return floor0 if f == 0 else floor0 + style.ground_floor_height + (f - 1) * style.floor_height}
 
 
 ## Amman stone detailing: a projecting band at every floor line, darker

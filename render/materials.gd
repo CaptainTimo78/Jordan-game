@@ -92,6 +92,7 @@ static func definitions() -> Dictionary:
 		"signage_yellow": {"albedo": c.call("e6b31e"), "roughness_value": 0.4, "emission_color": c.call("e6b31e"), "emission_energy": 0.3},
 		# People (vertex-coloured clothes; patterns in object space so they move with the body)
 		"cloth": {"pattern": 8, "albedo": c.call("ffffff"), "albedo_secondary": c.call("d8d8d8"), "noise_amount": 0.18, "roughness_value": 0.92, "object_space_mapping": true, "pattern_scale": Vector2(0.6, 0.6)},
+		"wool": {"pattern": 8, "albedo": c.call("ffffff"), "albedo_secondary": c.call("cfc6b4"), "noise_amount": 0.4, "roughness_value": 1.0, "object_space_mapping": true, "pattern_scale": Vector2(3.5, 3.5), "bump_strength": 1.6},
 		"skin": {"pattern": 15, "albedo": c.call("ffffff"), "roughness_value": 0.6, "specular_value": 0.35, "object_space_mapping": true},
 		"hair": {"albedo": c.call("ffffff"), "roughness_value": 0.75},
 		"shmagh": {"pattern": 12, "albedo": c.call("f4f1ea"), "albedo_secondary": c.call("b5232b"), "roughness_value": 0.95, "object_space_mapping": true, "pattern_scale": Vector2(1.0, 1.0), "use_vertex_color": false},

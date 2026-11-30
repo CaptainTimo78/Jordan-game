@@ -126,11 +126,13 @@ for z in list(range(-280, -40, 24)) + list(range(50, 230, 24)):
     for side in (-1, 1):
         if abs(z - upper_z) < 16:
             continue
+        if side < 0 and abs(z - 110.0) < 16:
+            continue  # the home building's plot (hand-built by the game)
         building(side * 16.0, z, 12.0, 14.0, 0.0)
         building(cx + side * 16.0, z, 12.0, 13.0, 0.0)
 
 # The flat Sami moves into (opening sequence), on Test Garden Street.
-building(-17.0, 110.0, 16.0, 14.0, 0.0, {"building": "apartments", "building:levels": "4", "name": "Test Apartment Building"})
+building(-17.0, 110.0, 16.0, 14.0, 0.0, {"building": "apartments", "building:levels": "4", "name": "Test Apartment Building", "yalla:hand_built": "home"})
 
 # A small park.
 pk = [node(-130, 60), node(-60, 60), node(-60, 120), node(-130, 120)]
