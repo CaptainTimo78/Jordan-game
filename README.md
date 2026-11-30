@@ -22,11 +22,18 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 | ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, zebra, Mohammed's classic saloon |
 
 ## Play in the browser
-**[Play chapter 1 →](https://claude.ai/artifact/2sG8DA3V3aQECR1xm9BDbR)** (about 47 MB). The launcher asks **Laptop** (keyboard and mouse) or **Phone** (touch controls, played sideways; best in Chrome on Android).
+**[Play chapter 1 → captaintimo78.github.io/Jordan-game](https://captaintimo78.github.io/Jordan-game/)** (public, no sign-in, about 47 MB). The launcher asks **Laptop** (keyboard and mouse) or **Phone** (touch controls, played sideways; best in Chrome on Android).
 
 The web build uses Godot's WebGL (Compatibility) renderer, so Modern mode has
-no global illumination or volumetric haze there. To rebuild it, run
-`tools/build_web.sh`, then publish `build/artifact/`.
+no global illumination or volumetric haze there.
+
+**Updating the public site:**
+1. Rebuild with `tools/build_web.sh && tools/publish_pages.sh`; this writes
+   `docs/play/`.
+2. Commit and push.
+
+GitHub Pages serves the `/docs` folder of the branch selected under
+Settings → Pages.
 
 ## Run
 - **Requires** Godot **4.7.1** (Forward+).
