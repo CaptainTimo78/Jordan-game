@@ -1,0 +1,106 @@
+{
+  "id": "eat_knafeh",
+  "speakers": {
+    "owner": {
+      "ar": "أم سليم",
+      "tr": "Um Salim",
+      "en": "Um Salim"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "owner",
+      "ar": "أهلين يا ابني. كنافة ناعمة ولا خشنة؟",
+      "tr": "Ahlein ya ibni. Knafeh na3meh walla khishneh?",
+      "en": "Hello, son. Knafeh — smooth or coarse?"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "ناعمة",
+          "tr": "Na3meh",
+          "en": "Smooth — 1 JD",
+          "if": "money() >= 1",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(1)",
+            "eat('knafeh')",
+            "set_flag('knafeh_naameh')"
+          ],
+          "goto": "soft"
+        },
+        {
+          "ar": "خشنة",
+          "tr": "Khishneh",
+          "en": "Coarse — 1 JD",
+          "if": "money() >= 1",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(1)",
+            "eat('knafeh')",
+            "set_flag('knafeh_khishneh')"
+          ],
+          "goto": "rough"
+        },
+        {
+          "ar": "نص ونص، ومعها كعكة",
+          "tr": "Nuss w nuss, w ma3ha ka3keh",
+          "en": "Half and half, in a sesame ka'ak — 1.50 JD",
+          "if": "money() >= 1.5",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(1.5)",
+            "eat('knafeh')"
+          ],
+          "goto": "both"
+        },
+        {
+          "ar": "بعدين، يسلمو",
+          "tr": "Ba3dein, yislamu",
+          "en": "Later — thank you.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "speaker": "owner",
+      "ar": "ناعمة… مثل أبوك الله يرحمه، كان ياخدها ناعمة دايماً.",
+      "tr": "Na3meh… mithl abook, Allah yirhamo, kan yakhudha na3meh dayman.",
+      "en": "Smooth… like your father, God rest him — he always had it smooth.",
+      "id": "soft",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "خشنة! هيك بتنوكل الكنافة. حط عليها قطر زيادة.",
+      "tr": "Khishneh! Heik btinwakal il-knafeh. Hutt 3aleiha 2atir zyadeh.",
+      "en": "Coarse! That's how knafeh should be eaten. Have more syrup.",
+      "id": "rough",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "يا عيني على اللي بعرف شو بده. بالهنا.",
+      "tr": "Ya 3eini 3ala elli bya3rif shu biddo. Bil-hana.",
+      "en": "Bless the ones who know what they want. Enjoy.",
+      "id": "both",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "الصينية رح تخلص على المغرب، لا تتأخر.",
+      "tr": "Is-sineyyeh rah tikhlas 3al-maghrib, la tit2akhar.",
+      "en": "The tray will be gone by maghrib — don't be late.",
+      "id": "bye",
+      "goto": "end"
+    },
+    {
+      "id": "end",
+      "wait": 0.1
+    }
+  ]
+}

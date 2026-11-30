@@ -10,6 +10,11 @@ const SIGN_FONT := "res://assets/ui/font_sign.tres"
 const COLLIDERS := {
 	"car_parked": ["box", Vector3(1.8, 1.4, 4.4), Vector3(0, 0.75, 0)],
 	"car_classic": ["box", Vector3(1.8, 1.4, 4.7), Vector3(0, 0.75, 0)],
+	"pickup": ["box", Vector3(1.8, 1.8, 5.2), Vector3(0, 0.9, 0)],
+	"pickup_sheep": ["box", Vector3(1.8, 1.8, 5.2), Vector3(0, 0.9, 0)],
+	"minibus": ["box", Vector3(2.0, 2.5, 6.9), Vector3(0, 1.25, 0)],
+	"sheep": ["box", Vector3(0.5, 0.9, 1.2), Vector3(0, 0.45, 0)],
+	"sheep_graze": ["box", Vector3(0.5, 0.9, 1.2), Vector3(0, 0.45, 0)],
 	"street_lamp": ["cyl", Vector3(0.12, 8.0, 0), Vector3(0, 4.0, 0)],
 	"traffic_light": ["cyl", Vector3(0.12, 4.2, 0), Vector3(0, 2.1, 0)],
 	"tree_palm": ["cyl", Vector3(0.24, 6.0, 0), Vector3(0, 3.0, 0)],
@@ -23,6 +28,9 @@ const COLLIDERS := {
 var shell := MeshBuilder.new()
 var instances: Dictionary = {}   # piece_id -> {"xf": Array[Transform3D], "color": Array[Color], "custom": Array[float]}
 var labels: Array = []           # {text, xf, color, size}
+## Street furniture gets physics colliders by default; scenery nobody can
+## walk up to (the Airport Road drive) turns them off.
+var make_colliders := true
 
 
 func add_instance(piece: String, xf: Transform3D, color := Color.WHITE, custom := 0.0) -> void:
@@ -77,7 +85,7 @@ func build(parent: Node3D, scene_owner: Node = null, prefix := "") -> void:
 		# offline keep only the compact instance data.
 		parent.add_child(kmm)
 		_own(kmm, scene_owner)
-		if COLLIDERS.has(id):
+		if make_colliders and COLLIDERS.has(id):
 			_add_colliders(parent, scene_owner, prefix + "Col_" + id, COLLIDERS[id], e.xf)
 	if not labels.is_empty():
 		var font: Font = load(SIGN_FONT)

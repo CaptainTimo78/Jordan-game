@@ -142,3 +142,17 @@ func test_red_light_choices_cost_money() -> void:
 		if l.has("choices"):
 			choice_line = l
 	eq(choice_line.choices.size(), 5, "five ways to answer the water seller")
+
+
+func test_eateries_sell_and_feed() -> void:
+	var gs := al("GameState")
+	gs.money = 5.0
+	gs.flags.erase("ate_shawarma")
+	ScriptContext.run(["pay(1.25)", "eat('shawarma')"])
+	near(gs.money, 3.75, 0.001, "paid for the sandwich")
+	check(gs.get_flag("ate_shawarma"), "ate it")
+	var dm := al("DialogueManager")
+	for id in ["eat_shawarma", "eat_falafel", "eat_knafeh", "city_shepherd"]:
+		check(dm.has_dialogue(id), "%s dialogue exists" % id)
+	var eats: Array = al("Locations").get_def("amman").get("eateries", [])
+	check(eats.size() >= 3, "three eateries in the city")

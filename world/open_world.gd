@@ -27,3 +27,8 @@ func _ready() -> void:
 	add_child(crowd)
 	if not HomeBuilding.definition().is_empty():
 		add_child(HomeBuilding.new())
+	Eatery.spawn_all(self)
+	CityFlock.spawn_all(self)
+	var traffic := CityTraffic.new()
+	traffic.name = "CityTraffic"
+	add_child(traffic)

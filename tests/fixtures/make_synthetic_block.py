@@ -134,6 +134,14 @@ for z in list(range(-280, -40, 24)) + list(range(50, 230, 24)):
 # The flat Sami moves into (opening sequence), on Test Garden Street.
 building(-17.0, 110.0, 16.0, 14.0, 0.0, {"building": "apartments", "building:levels": "4", "name": "Test Apartment Building", "yalla:hand_built": "home"})
 
+# Lots the game builds on itself (yalla:hand_built): the importer leaves them,
+# and anything overlapping them, empty. Two street eateries on Test Garden
+# Street and a knafeh kiosk on the main street.
+building(12.0, 98.0, 12.0, 14.0, 0.0, {"building": "retail", "name": "Test Shawarma Lot", "yalla:hand_built": "eatery"})
+building(12.0, 146.0, 12.0, 14.0, 0.0, {"building": "retail", "name": "Test Falafel Lot", "yalla:hand_built": "eatery"})
+_kx = 81.0
+building(_kx, main_z(_kx) + 17.5, 15.0, 12.0, math.atan(14.0 / 140.0 * math.cos(_kx / 140.0)), {"building": "retail", "name": "Test Knafeh Lot", "yalla:hand_built": "eatery"})
+
 # A small park.
 pk = [node(-130, 60), node(-60, 60), node(-60, 120), node(-130, 120)]
 way(pk + [pk[0]], {"leisure": "park", "name": "Test Park"})

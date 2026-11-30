@@ -13,8 +13,12 @@ signal progress(distance: float, total: float)
 @export var max_speed_kmh := 80.0
 @export var honk_chance_per_min := 2.0
 @export var lane_offset := 0.0
-## "modern" (generic saloon) or "classic" (boxy 1980s saloon with chrome).
+## "modern" (generic saloon), "classic" (boxy 1980s saloon with chrome),
+## "pickup", "pickup_sheep" (with three passengers in the back), "minibus".
 @export var model := "modern"
+## Bumper-to-bumper length; queues keep (own + leader) / 2 + a gap.
+var length := 4.5
+var lead_gap := FOLLOW_GAP
 
 var route := PackedVector3Array()
 var route_speed := PackedFloat32Array()   ## m/s cap per route point (0 = use max)
@@ -58,9 +62,11 @@ func _ready() -> void:
 	sb.collision_mask = 0
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.8, 1.4, 4.4)
+	length = {"pickup": 5.2, "pickup_sheep": 5.2, "minibus": 6.9, "classic": 4.7}.get(model, 4.4)
+	var tall: float = {"pickup": 1.8, "pickup_sheep": 1.8, "minibus": 2.5}.get(model, 1.4)
+	box.size = Vector3(2.0 if model == "minibus" else 1.8, tall, length)
 	cs.shape = box
-	cs.position.y = 0.8
+	cs.position.y = tall * 0.55
 	sb.add_child(cs)
 	add_child(sb)
 	passenger_cam = Camera3D.new()
@@ -77,10 +83,17 @@ static func _body_mesh(c: Color, kind: String) -> ArrayMesh:
 		return _mesh_cache[key]
 	var mb := MeshBuilder.new()
 	mb.color = c
-	if kind == "classic":
-		KitMeshFactory.classic_body(mb)
-	else:
-		KitMeshFactory.car_body(mb)
+	match kind:
+		"classic":
+			KitMeshFactory.classic_body(mb)
+		"pickup":
+			KitMeshFactory.pickup_body(mb, false)
+		"pickup_sheep":
+			KitMeshFactory.pickup_body(mb, true)
+		"minibus":
+			KitMeshFactory.minibus_body(mb)
+		_:
+			KitMeshFactory.car_body(mb)
 	var m := mb.commit()
 	_mesh_cache[key] = m
 	return m
@@ -194,7 +207,7 @@ func _speed_cap(dist: float) -> float:
 		cap = minf(cap, 0.0 if left < 0.4 else sqrt(2.0 * 3.2 * left))
 	# Queue behind the car in front.
 	if lead_s < INF:
-		var room := lead_s - FOLLOW_GAP - dist
+		var room := lead_s - lead_gap - dist
 		cap = minf(cap, 0.0 if room < 0.4 else sqrt(2.0 * 4.0 * room))
 	return cap
 
@@ -247,9 +260,9 @@ func _process(delta: float) -> void:
 		# Never roll through a red light, however long the frame was.
 		next_s = _stop_s
 		speed = 0.0
-	if lead_s < INF and next_s > lead_s - FOLLOW_GAP:
+	if lead_s < INF and next_s > lead_s - lead_gap:
 		# ...or through the car in front.
-		next_s = maxf(s, lead_s - FOLLOW_GAP)
+		next_s = maxf(s, lead_s - lead_gap)
 		speed = 0.0
 	s = next_s
 	_wobble += delta

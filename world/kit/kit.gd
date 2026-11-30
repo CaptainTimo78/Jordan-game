@@ -46,6 +46,14 @@ const PIECES := {
 	"sheep":         {"category": "animal", "width": 0.8, "stretch": false},
 	"sheep_graze":   {"category": "animal", "width": 0.8, "stretch": false},
 	"dog":           {"category": "animal", "width": 0.5, "stretch": false},
+	"grill_stand":   {"category": "street_prop", "width": 1.8, "stretch": false},
+	"greenhouse":    {"category": "rural", "width": 7.0, "stretch": false},
+	"bedouin_tent":  {"category": "rural", "width": 10.0, "stretch": false},
+	"pylon":         {"category": "rural", "width": 11.0, "stretch": false},
+	"lamp_flag":     {"category": "street_prop", "width": 0.8, "stretch": false},
+	"pickup":        {"category": "street_prop", "width": 1.8, "stretch": false},
+	"pickup_sheep":  {"category": "street_prop", "width": 1.8, "stretch": false},
+	"minibus":       {"category": "street_prop", "width": 2.0, "stretch": false},
 }
 
 static var _meshes: Dictionary = {}

@@ -14,7 +14,7 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
     placeholders), Locations, WorldStreamer
 - ✅ **Tooling:**
   - `tools/check_scripts.gd`
-  - `tests/run_tests.gd`: 32 unit tests
+  - `tests/run_tests.gd`: 33 unit tests
   - `tests/e2e_opening.gd`: plays chapter 1 end to end
   - `tools/capture.gd`, `tools/shot.gd`, `tools/shot_redlight.gd` and
     `tools/shot_drive.gd`: screenshots under Xvfb
@@ -213,14 +213,43 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
 - ✅ **UI:** tighter line spacing (the Arabic fallback font was inflating
   every line). Phone mode shows NEXT instead of E.
 
+## M3.7 — Jordan, not desert ✅
+- ✅ **Airport Road zones** (`RouteCorridor._zone`), so the drive changes
+  as you go:
+  - **Towns:** a service road with parked taxis, classics and pickups;
+    pavements; rows of shops and restaurants (bilingual signs, awnings,
+    shawarma grills, tables, people eating); houses on the slope; mosques
+    with domes and minarets; Jordan flags on the lamp posts.
+  - **Farms:** olive groves in rows, greenhouse tunnels, dry-stone walls,
+    farmhouses, flocks.
+  - **Open ground:** flocks right up to the verge, Bedouin tents with the
+    family pickup, lone houses, pylons.
+  - Buildings are assembled a few per frame on a time budget, and the
+    scenery has no colliders, so the drive stays smooth.
+- ✅ **Vehicles:** a Hilux-style pickup (with a livestock rack and three
+  sheep), a Coaster-style minibus. Traffic and parked cars use the full
+  mix. Queue gaps depend on vehicle length.
+- ✅ **City traffic** (`CityTraffic`): cars drive the imported road network
+  junction to junction, keep their distance, stop for the player and honk.
+- ✅ **Eateries** (`Eatery`, data in `locations.json`):
+  - Abu Ahmad's shawarma, Friends Falafel and Um Salim's knafeh, each with
+    a kiosk, awning, lit sign, owner, customers and an Order prompt.
+  - Dialogues have priced choices: `pay()` and the new `eat()` script
+    command.
+  - Abu Ahmad insists your first sandwich is on him.
+- ✅ **A flock in the city** (`CityFlock`): sheep wander, graze, bleat (a
+  synthesised "baa") and scatter from you. Abu Salem the shepherd will chat
+  and quote you a price for one.
+- ✅ **Tests:** 33 unit tests; e2e passes in laptop and touch modes.
+
 ## M4 — Systems pass ⬜ (next)
 - ⬜ **Mansaf scene** (`sq08`): eat standing, right hand only, rice-ball
   rolling, the host refilling your plate, shake the coffee cup when done.
   The data hooks already exist.
 - ⬜ **Player driving model** ("deliberately chaotic": late braking,
   roundabout aggression, horn etiquette).
-- ⬜ **Ambient traffic on RoadNetwork lanes** in the open world (the
-  per-road lane offsets and ground snapping it needs are done).
+- ✅ **Ambient traffic on RoadNetwork lanes** in the open world
+  (`CityTraffic`).
 - ⬜ **Service-taxi (servees) lines** (`sq11`).
 - ⬜ **NPC schedules in the world:** shops closing for Jumu'ah, quiet
   Fridays, Ramadan day/night inversion.

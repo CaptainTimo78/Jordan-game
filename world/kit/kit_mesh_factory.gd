@@ -40,6 +40,14 @@ static func build(id: String) -> ArrayMesh:
 		"water_crate": _water_crate(mb)
 		"sheep": _sheep(mb, false)
 		"sheep_graze": _sheep(mb, true)
+		"grill_stand": _grill_stand(mb)
+		"greenhouse": _greenhouse(mb)
+		"bedouin_tent": _bedouin_tent(mb)
+		"pylon": _pylon(mb)
+		"lamp_flag": _lamp_flag(mb)
+		"pickup": pickup_body(mb, false)
+		"pickup_sheep": pickup_body(mb, true)
+		"minibus": minibus_body(mb)
 		"dog": _dog(mb)
 		_:
 			push_warning("KitMeshFactory: unknown piece %s" % id)
@@ -510,24 +518,96 @@ static func _water_crate(mb: MeshBuilder) -> void:
 
 ## Awassi sheep, the breed you see along Airport Road: cream fleece, a brown
 ## head and legs, and the fat tail. Faces -Z. `graze` puts the head down.
-static func _sheep(mb: MeshBuilder, graze: bool) -> void:
+static func _sheep(mb: MeshBuilder, graze: bool, o := Vector3.ZERO, k := 1.0, dz := 1.0) -> void:
+	# o: offset, k: scale, dz: -1 to face +Z (e.g. riding backwards in a pickup).
+	var P := func(v: Vector3) -> Vector3: return o + Vector3(v.x, v.y, v.z * dz) * k
 	mb.color = Color("efe6d2")
-	mb.sphere("wool", Vector3(0, 0.66, 0.02), Vector3(0.33, 0.3, 0.56), 5, 9)
-	mb.sphere("wool", Vector3(0, 0.6, 0.5), Vector3(0.22, 0.2, 0.17), 4, 7)    # fat tail
-	mb.sphere("wool", Vector3(0, 0.8, -0.32), Vector3(0.24, 0.2, 0.22), 4, 7)  # shoulders
+	mb.sphere("wool", P.call(Vector3(0, 0.66, 0.02)), Vector3(0.33, 0.3, 0.56) * k, 5, 9)
+	mb.sphere("wool", P.call(Vector3(0, 0.6, 0.5)), Vector3(0.22, 0.2, 0.17) * k, 4, 7)    # fat tail
+	mb.sphere("wool", P.call(Vector3(0, 0.8, -0.32)), Vector3(0.24, 0.2, 0.22) * k, 4, 7)  # shoulders
 	mb.color = Color("6b4a32")
 	for x: float in [-0.15, 0.15]:
 		for z: float in [-0.32, 0.34]:
-			mb.cylinder("hair", Vector3(x, 0.0, z), 0.045, 0.46, 5, Vector3.UP, true, 0.04)
-	var head_c := Vector3(0, 0.36, -0.74) if graze else Vector3(0, 0.88, -0.66)
-	var tilt := Basis(Vector3.RIGHT, 0.9 if graze else -0.25)
+			mb.cylinder("hair", P.call(Vector3(x, 0.0, z)), 0.045 * k, 0.46 * k, 5, Vector3.UP, true, 0.04 * k)
+	var head_l := Vector3(0, 0.36, -0.74) if graze else Vector3(0, 0.88, -0.66)
+	var head_c: Vector3 = P.call(head_l)
+	var tilt := Basis(Vector3.RIGHT, (0.9 if graze else -0.25) * dz)
 	mb.color = Color("efe6d2")
-	mb.cylinder("wool", Vector3(0, 0.74, -0.48), 0.13, (head_c - Vector3(0, 0.74, -0.48)).length(), 6, head_c - Vector3(0, 0.74, -0.48), true, 0.1)
+	var neck: Vector3 = P.call(Vector3(0, 0.74, -0.48))
+	mb.cylinder("wool", neck, 0.13 * k, (head_c - neck).length(), 6, head_c - neck, true, 0.1 * k)
 	mb.color = Color("5a3b26")
-	mb.box("hair", head_c, Vector3(0.16, 0.18, 0.28), tilt)
+	mb.box("hair", head_c, Vector3(0.16, 0.18, 0.28) * k, tilt)
 	for x: float in [-1.0, 1.0]:
-		mb.box("hair", head_c + tilt * Vector3(0.12 * x, 0.04, 0.06), Vector3(0.14, 0.04, 0.07), tilt * Basis(Vector3.FORWARD, 0.5 * x))
+		mb.box("hair", head_c + tilt * Vector3(0.12 * x, 0.04, 0.06 * dz) * k, Vector3(0.14, 0.04, 0.07) * k, tilt * Basis(Vector3.FORWARD, 0.5 * x))
 	mb.color = Color.WHITE
+
+
+## The pickup you see everywhere from the Jordan Valley to Abdoun: a
+## Hilux-style single cab with a steel livestock rack over the bed — and,
+## often, three sheep looking out of it. Faces -Z.
+static func pickup_body(mb: MeshBuilder, sheep: bool) -> void:
+	var paint := mb.color
+	mb.box("car_paint", Vector3(0, 0.66, 0), Vector3(1.78, 0.5, 5.2))
+	mb.box("car_paint", Vector3(0, 1.0, -1.98), Vector3(1.76, 0.22, 1.2))      # hood
+	mb.box("car_paint", Vector3(0, 1.38, -0.78), Vector3(1.7, 0.78, 1.25))     # cab
+	mb.box("car_glass", Vector3(0, 1.42, -1.44), Vector3(1.56, 0.6, 0.04), Basis(Vector3.RIGHT, deg_to_rad(-28)))
+	mb.box("car_glass", Vector3(0, 1.45, -0.15), Vector3(1.5, 0.48, 0.04))
+	for sx: float in [-1.0, 1.0]:
+		mb.box("car_glass", Vector3(0.856 * sx, 1.45, -0.8), Vector3(0.02, 0.44, 1.0))
+	# Bed: floor, sides, tailgate.
+	mb.box("metal_dark", Vector3(0, 0.93, 1.38), Vector3(1.66, 0.04, 2.3))
+	for sx: float in [-1.0, 1.0]:
+		mb.box("car_paint", Vector3(0.86 * sx, 1.13, 1.38), Vector3(0.06, 0.42, 2.36))
+	mb.box("car_paint", Vector3(0, 1.13, 2.56), Vector3(1.78, 0.42, 0.06))
+	# Livestock rack.
+	mb.color = Color(0.2, 0.2, 0.21)
+	for sx: float in [-1.0, 1.0]:
+		mb.beam("metal_dark", Vector3(0.86 * sx, 1.85, 0.2), Vector3(0.86 * sx, 1.85, 2.56), 0.04)
+		for z: float in [0.25, 0.85, 1.45, 2.05, 2.54]:
+			mb.beam("metal_dark", Vector3(0.86 * sx, 1.32, z), Vector3(0.86 * sx, 1.85, z), 0.03)
+	mb.beam("metal_dark", Vector3(-0.86, 1.85, 2.56), Vector3(0.86, 1.85, 2.56), 0.04)
+	mb.beam("metal_dark", Vector3(-0.86, 1.85, 0.2), Vector3(0.86, 1.85, 0.2), 0.04)
+	mb.color = paint
+	for w in [Vector3(0.82, 0.38, -1.75), Vector3(-0.82, 0.38, -1.75), Vector3(0.82, 0.38, 1.55), Vector3(-0.82, 0.38, 1.55)]:
+		mb.cylinder("tyre", w - Vector3(signf(w.x) * 0.12, 0, 0), 0.38, 0.24, 10, Vector3.RIGHT)
+	mb.box("headlight", Vector3(0.6, 0.86, -2.6), Vector3(0.34, 0.14, 0.03))
+	mb.box("headlight", Vector3(-0.6, 0.86, -2.6), Vector3(0.34, 0.14, 0.03))
+	mb.box("chrome", Vector3(0, 0.82, -2.61), Vector3(0.7, 0.2, 0.03))
+	mb.box("taillight", Vector3(0.72, 1.12, 2.6), Vector3(0.14, 0.3, 0.03))
+	mb.box("taillight", Vector3(-0.72, 1.12, 2.6), Vector3(0.14, 0.3, 0.03))
+	mb.box("metal_dark", Vector3(0, 0.46, -2.62), Vector3(1.74, 0.18, 0.08))
+	mb.box("metal_dark", Vector3(0, 0.46, 2.62), Vector3(1.74, 0.16, 0.08))
+	if sheep:
+		_sheep(mb, false, Vector3(-0.38, 0.95, 0.85), 0.72, 1.0)
+		_sheep(mb, false, Vector3(0.4, 0.95, 1.1), 0.72, -1.0)
+		_sheep(mb, true, Vector3(-0.1, 0.95, 2.05), 0.7, 1.0)
+	mb.color = paint
+
+
+## Coaster-style minibus (the service buses and wedding shuttles): white
+## with a coloured stripe, a strip of windows. Faces -Z.
+static func minibus_body(mb: MeshBuilder) -> void:
+	var paint := mb.color
+	mb.box("car_paint", Vector3(0, 1.4, 0.1), Vector3(2.0, 2.0, 6.6))
+	mb.box("car_paint", Vector3(0, 0.95, -3.35), Vector3(1.96, 1.1, 0.4))
+	mb.box("car_glass", Vector3(0, 1.85, -3.28), Vector3(1.86, 0.95, 0.04), Basis(Vector3.RIGHT, deg_to_rad(-12)))
+	for sx: float in [-1.0, 1.0]:
+		mb.box("car_glass", Vector3(1.005 * sx, 1.88, 0.2), Vector3(0.02, 0.62, 5.6))
+	mb.color = Color(0.1, 0.45, 0.28)
+	for sx: float in [-1.0, 1.0]:
+		mb.box("car_paint", Vector3(1.01 * sx, 1.18, 0.1), Vector3(0.02, 0.16, 6.5))
+	mb.color = Color(0.75, 0.12, 0.14)
+	for sx: float in [-1.0, 1.0]:
+		mb.box("car_paint", Vector3(1.01 * sx, 1.0, 0.1), Vector3(0.02, 0.08, 6.5))
+	mb.color = paint
+	mb.box("car_paint", Vector3(0, 2.44, 0.1), Vector3(1.9, 0.1, 6.4))
+	for w in [Vector3(0.88, 0.4, -2.3), Vector3(-0.88, 0.4, -2.3), Vector3(0.88, 0.4, 2.2), Vector3(-0.88, 0.4, 2.2)]:
+		mb.cylinder("tyre", w - Vector3(signf(w.x) * 0.12, 0, 0), 0.4, 0.26, 10, Vector3.RIGHT)
+	mb.box("headlight", Vector3(0.68, 0.78, -3.56), Vector3(0.34, 0.16, 0.03))
+	mb.box("headlight", Vector3(-0.68, 0.78, -3.56), Vector3(0.34, 0.16, 0.03))
+	mb.box("taillight", Vector3(0.78, 1.0, 3.42), Vector3(0.2, 0.36, 0.03))
+	mb.box("taillight", Vector3(-0.78, 1.0, 3.42), Vector3(0.2, 0.36, 0.03))
+	mb.box("metal_dark", Vector3(0, 0.45, -3.58), Vector3(1.96, 0.22, 0.08))
 
 
 ## A shepherd's dog: lean, sandy, ears up. Faces -Z.
@@ -542,4 +622,111 @@ static func _dog(mb: MeshBuilder) -> void:
 	for x: float in [-0.08, 0.08]:
 		for z: float in [-0.25, 0.27]:
 			mb.box("hair", Vector3(x, 0.19, z), Vector3(0.06, 0.38, 0.06))
+	mb.color = Color.WHITE
+
+
+
+## A shawarma counter on the pavement: steel counter, glass sneeze-guard,
+## the vertical spit turning in front of its heater. Faces -Z (the street).
+static func _grill_stand(mb: MeshBuilder) -> void:
+	mb.box("aluminium", Vector3(0, 0.5, 0), Vector3(1.8, 1.0, 0.7))
+	mb.box("glass", Vector3(0, 1.2, -0.3), Vector3(1.7, 0.4, 0.03), Basis(Vector3.RIGHT, -0.3))
+	mb.box("metal_dark", Vector3(0.45, 1.45, 0.25), Vector3(0.55, 0.95, 0.06))
+	mb.color = Color(0.95, 0.45, 0.15)
+	mb.box("lamp", Vector3(0.45, 1.45, 0.21), Vector3(0.45, 0.8, 0.02))
+	mb.color = Color(0.55, 0.32, 0.18)
+	mb.cylinder("car_paint", Vector3(0.45, 1.05, -0.02), 0.13, 0.75, 10, Vector3.UP, true, 0.2)
+	mb.color = Color.WHITE
+	mb.cylinder("chrome", Vector3(0.45, 1.0, -0.02), 0.015, 0.95, 5)
+	mb.box("wood", Vector3(-0.45, 1.03, 0.0), Vector3(0.7, 0.04, 0.5))
+	mb.color = Color(0.95, 0.9, 0.8)
+	for k in 4:
+		mb.cylinder("plaster", Vector3(-0.7 + k * 0.17, 1.05, -0.05), 0.05, 0.12, 6)
+	mb.color = Color.WHITE
+
+
+## Plastic greenhouse tunnel: white sheeting over steel hoops, 7 x 24 m.
+static func _greenhouse(mb: MeshBuilder) -> void:
+	var r := 3.5
+	var n := 10
+	for k in n:
+		var a0 := PI * k / n
+		var a1 := PI * (k + 1) / n
+		var p0 := Vector3(cos(a0) * r, sin(a0) * r * 0.85, 0)
+		var p1 := Vector3(cos(a1) * r, sin(a1) * r * 0.85, 0)
+		var nrm := ((p0 + p1) * 0.5).normalized()
+		mb.color = Color(0.93, 0.94, 0.92)
+		mb.quad("plaster", p0 + Vector3(0, 0, -12), p1 + Vector3(0, 0, -12), p1 + Vector3(0, 0, 12), p0 + Vector3(0, 0, 12), nrm)
+	mb.color = Color.WHITE
+	for z in range(-12, 13, 3):
+		for k in n:
+			var a0 := PI * k / n
+			var a1 := PI * (k + 1) / n
+			mb.beam("aluminium", Vector3(cos(a0) * r, sin(a0) * r * 0.85, z), Vector3(cos(a1) * r, sin(a1) * r * 0.85, z), 0.05)
+	for zs: float in [-12.0, 12.0]:
+		mb.color = Color(0.85, 0.87, 0.84)
+		for k in n:
+			var a0 := PI * k / n
+			var a1 := PI * (k + 1) / n
+			mb.tri("plaster", Vector3(0, 0, zs), Vector3(cos(a0) * r, sin(a0) * r * 0.85, zs), Vector3(cos(a1) * r, sin(a1) * r * 0.85, zs), Vector3(0, 0, signf(zs)))
+	mb.color = Color.WHITE
+
+
+## Bayt al-sha'r: the black goat-hair tent, low and wide, open at the front,
+## red cushions inside. Faces -Z.
+static func _bedouin_tent(mb: MeshBuilder) -> void:
+	mb.color = Color(0.11, 0.1, 0.09)
+	var w := 5.0
+	for side: float in [-1.0, 1.0]:
+		mb.quad("cloth", Vector3(-w, 2.1, 0), Vector3(w, 2.1, 0), Vector3(w, 1.2, 2.6 * side), Vector3(-w, 1.2, 2.6 * side), Vector3(0, 1, 0.4 * side))
+		mb.quad("cloth", Vector3(-w, 2.1, 0), Vector3(-w, 1.2, 2.6 * side), Vector3(w, 1.2, 2.6 * side), Vector3(w, 2.1, 0), Vector3(0, -1, -0.4 * side))
+	mb.quad("cloth", Vector3(-w, 0, 2.6), Vector3(w, 0, 2.6), Vector3(w, 1.2, 2.6), Vector3(-w, 1.2, 2.6), Vector3.BACK)
+	mb.quad("cloth", Vector3(-w, 0, 2.6), Vector3(-w, 1.2, 2.6), Vector3(w, 1.2, 2.6), Vector3(w, 0, 2.6), Vector3.FORWARD)
+	mb.color = Color.WHITE
+	for x in [-4.6, -2.3, 0.0, 2.3, 4.6]:
+		mb.cylinder("wood", Vector3(x, 0, 0), 0.05, 2.1, 5)
+	mb.color = Color(0.62, 0.12, 0.1)
+	mb.box("embroidery", Vector3(0, 0.01, 1.2), Vector3(7.5, 0.02, 2.2))
+	for x in [-2.5, -1.0, 0.5, 2.0]:
+		mb.box("fabric_red", Vector3(x, 0.2, 2.2), Vector3(1.2, 0.4, 0.5))
+	mb.color = Color.WHITE
+	mb.cylinder("metal_dark", Vector3(0, 0, -0.6), 0.25, 0.3, 8)
+	mb.color = Color(0.8, 0.65, 0.3)
+	mb.cylinder("chrome", Vector3(0.1, 0.3, -0.6), 0.08, 0.22, 8, Vector3.UP, true, 0.03)
+	mb.color = Color.WHITE
+
+
+## Lattice electricity pylon, 24 m.
+static func _pylon(mb: MeshBuilder) -> void:
+	var h := 24.0
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			mb.beam("aluminium", Vector3(2.2 * sx, 0, 2.2 * sz), Vector3(0.6 * sx, h, 0.6 * sz), 0.12)
+	for y in [5.0, 10.0, 15.0, 20.0]:
+		var k: float = 2.2 - (2.2 - 0.6) * y / h
+		for sx: float in [-1.0, 1.0]:
+			mb.beam("aluminium", Vector3(-k, y, k * sx), Vector3(k, y + 4.0, k * sx), 0.06)
+			mb.beam("aluminium", Vector3(k * sx, y, -k), Vector3(k * sx, y + 4.0, k), 0.06)
+	for y in [17.0, 22.0]:
+		mb.beam("aluminium", Vector3(-5.5, y, 0), Vector3(5.5, y, 0), 0.14)
+		for x in [-5.0, 5.0]:
+			mb.cylinder("dish", Vector3(x, y - 1.2, 0), 0.1, 1.2, 6)
+
+
+## A small Jordan flag on a bracket, for lamp posts (pole at the origin).
+static func _lamp_flag(mb: MeshBuilder) -> void:
+	var o := Vector3(0.12, 5.4, 0)
+	mb.beam("metal_dark", Vector3(0.05, 6.3, 0), Vector3(0.75, 6.3, 0), 0.03)
+	var w := 0.7
+	var h := 0.35
+	var cols := [Color(0.05, 0.05, 0.05), Color(0.97, 0.97, 0.97), Color(0.0, 0.48, 0.24)]
+	for i in 3:
+		mb.color = cols[i]
+		var y1 := 6.28 - h * i / 3.0
+		var y0 := 6.28 - h * (i + 1) / 3.0
+		mb.quad("paint", Vector3(0.08, y0, 0), Vector3(0.08 + w, y0, 0), Vector3(0.08 + w, y1, 0), Vector3(0.08, y1, 0), Vector3.BACK)
+		mb.quad("paint", Vector3(0.08, y0, -0.005), Vector3(0.08, y1, -0.005), Vector3(0.08 + w, y1, -0.005), Vector3(0.08 + w, y0, -0.005), Vector3.FORWARD)
+	mb.color = Color(0.81, 0.07, 0.15)
+	mb.tri("paint", Vector3(0.08, 6.28, 0.004), Vector3(0.08 + w * 0.5, 6.28 - h * 0.5, 0.004), Vector3(0.08, 6.28 - h, 0.004), Vector3.BACK)
+	mb.tri("paint", Vector3(0.08, 6.28, -0.009), Vector3(0.08, 6.28 - h, -0.009), Vector3(0.08 + w * 0.5, 6.28 - h * 0.5, -0.009), Vector3.FORWARD)
 	mb.color = Color.WHITE

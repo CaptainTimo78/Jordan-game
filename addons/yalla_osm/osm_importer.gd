@@ -918,12 +918,22 @@ func _build_props() -> void:
 						var yaw := atan2(-fwd.x, -fwd.z) + rng.randf_range(-0.04, 0.04)
 						var xf := Transform3D(Basis(Vector3.UP, yaw), p)
 						var kind := rng.randf()
-						if kind < 0.24:
+						if kind < 0.22:
 							# Classic saloons: still everywhere in Amman.
 							_prop("car_classic", xf, CLASSIC_COLORS[rng.randi() % CLASSIC_COLORS.size()])
-						elif kind < 0.36:
+						elif kind < 0.33:
 							_prop("car_parked", xf, TAXI_YELLOW)
 							_prop("taxi_sign", xf)
+						elif kind < 0.41:
+							# Pickups; now and then one with sheep in the back.
+							# (A parked prop's tint colours the whole mesh, sheep included,
+							# so pickups with sheep are always the classic white one.)
+							if rng.randf() < 0.35:
+								_prop("pickup_sheep", Transform3D(xf.basis, xf.origin + s.dir * side * 0.4), Color(0.96, 0.96, 0.94))
+							else:
+								_prop("pickup", Transform3D(xf.basis, xf.origin + s.dir * side * 0.4), car_colors[rng.randi() % car_colors.size()])
+						elif kind < 0.44:
+							_prop("minibus", Transform3D(xf.basis, xf.origin + s.dir * side * 1.1), Color(0.95, 0.95, 0.93))
 						else:
 							_prop("car_parked", xf, car_colors[rng.randi() % car_colors.size()])
 						cars += 1

@@ -130,6 +130,7 @@ func _build_library() -> void:
 	_sfx["stamp"] = _noise_burst(0.08, 0.9, 0.3)
 	_sfx["ui"] = _tone([[1200.0, 0.03]], 0.2, "sine")
 	_sfx["knock"] = _noise_burst(0.05, 0.85, 0.15)
+	_sfx["baa"] = _baa(0.75)
 	_sfx["coin"] = _tone([[2350.0, 0.05], [3150.0, 0.16]], 0.22, "bell")
 	var ring := _tone([[880.0, 0.12], [660.0, 0.12], [880.0, 0.12], [660.0, 0.12], [0.0, 0.8]], 0.35, "sine")
 	ring.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -181,6 +182,23 @@ func _tone(notes: Array, amp: float, shape: String) -> AudioStreamWAV:
 					_:
 						v = sin(ph)
 			s.append(v * env * amp)
+	return _wav(s)
+
+
+## A sheep: a nasal, wobbling "baa-a-a" (buzzy tone with fast vibrato and
+## a formant-ish second harmonic), falling slightly in pitch.
+func _baa(dur: float) -> AudioStreamWAV:
+	var s := PackedFloat32Array()
+	var count := int(dur * RATE)
+	var ph := 0.0
+	for i in count:
+		var t := float(i) / RATE
+		var k := float(i) / count
+		var f := lerpf(430.0, 360.0, k) * (1.0 + 0.06 * sin(TAU * 11.0 * t))
+		ph += TAU * f / RATE
+		var env := minf(1.0, t * 30.0) * pow(1.0 - k, 0.7) * (0.75 + 0.25 * sin(TAU * 11.0 * t))
+		var v := tanh(sin(ph) * 2.5) * 0.5 + sin(ph * 2.0) * 0.3 + sin(ph * 3.0) * 0.15
+		s.append(v * env * 0.35)
 	return _wav(s)
 
 

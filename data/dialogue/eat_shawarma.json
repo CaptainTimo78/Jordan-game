@@ -1,0 +1,147 @@
+{
+  "id": "eat_shawarma",
+  "speakers": {
+    "owner": {
+      "ar": "أبو أحمد",
+      "tr": "Abu Ahmad",
+      "en": "Abu Ahmad"
+    }
+  },
+  "lines": [
+    {
+      "branch": [
+        {
+          "if": "not flag('met_abu_ahmad')",
+          "goto": "first"
+        }
+      ]
+    },
+    {
+      "speaker": "owner",
+      "ar": "أهلين يا باشا! شو بدك اليوم؟",
+      "tr": "Ahlein ya basha! Shu biddak il-yom?",
+      "en": "Welcome back, basha! What'll it be today?",
+      "id": "menu"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "سندويشة شاورما دجاج",
+          "tr": "Sandweeshet shawarma djaj",
+          "en": "A chicken shawarma sandwich — 1.25 JD",
+          "if": "money() >= 1.25",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(1.25)",
+            "eat('shawarma')"
+          ],
+          "goto": "sandwich"
+        },
+        {
+          "ar": "وجبة عربي، دبل ثوم",
+          "tr": "Wajbeh 3arabi, double thoom",
+          "en": "An Arabi plate, double garlic — 2.50 JD",
+          "if": "money() >= 2.5",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(2.5)",
+            "eat('shawarma')"
+          ],
+          "goto": "arabi"
+        },
+        {
+          "ar": "بس بتطلّع، يسلمو",
+          "tr": "Bas batTalla3, yislamu",
+          "en": "Just looking — thanks.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "speaker": "owner",
+      "ar": "على عيني. ثوم زيادة؟ أكيد ثوم زيادة.",
+      "tr": "3ala 3eini. Thoom zyadeh? Akeed thoom zyadeh.",
+      "en": "On my eye. Extra garlic? Of course extra garlic.",
+      "id": "sandwich",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "يا سلام! هاد اللي بفهم بالأكل. اقعد، بجيبلك إياه.",
+      "tr": "Ya salam! Had elli byifham bil-akel. O23od, bajeeblak iyyah.",
+      "en": "Now there's someone who knows food. Sit, I'll bring it over.",
+      "id": "arabi",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "ولا يهمك، الشاورما مش رايحة لمحل.",
+      "tr": "Wala yhimmak, ish-shawarma mish rayha la-mahal.",
+      "en": "No worries — the shawarma isn't going anywhere.",
+      "id": "bye",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "أهلا وسهلا! وجه جديد بالحارة؟",
+      "tr": "Ahlan w sahlan! Wijh jdeed bil-hara?",
+      "en": "Ahlan wa sahlan! A new face in the neighbourhood?",
+      "id": "first"
+    },
+    {
+      "speaker": "owner",
+      "ar": "أول سندويشة على حسابي. لا تجادلني، هاي عاداتنا.",
+      "tr": "Awwal sandweesheh 3ala hsabi. La tjadilni, hay 3adatna.",
+      "en": "The first sandwich is on me. Don't argue — it's how we do things."
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "يسلمو إيديك، كتير منيح منك",
+          "tr": "Yislamu ideik, kteer mneeh minnak",
+          "en": "Bless your hands — that's very kind.",
+          "do": [
+            "set_flag('met_abu_ahmad')",
+            "eat('shawarma')"
+          ],
+          "goto": "free"
+        },
+        {
+          "ar": "لا والله، بدي أدفع",
+          "tr": "La wallah, biddi adfa3",
+          "en": "No, by God, I'm paying.",
+          "do": [
+            "set_flag('met_abu_ahmad')"
+          ],
+          "goto": "insist"
+        }
+      ]
+    },
+    {
+      "speaker": "owner",
+      "ar": "بالهنا والشفا. وسلّملي على محمد، كل الحارة بتعرفه.",
+      "tr": "Bil-hana wish-shifa. W sallimli 3ala Mohammed, kol il-hara bti3rifo.",
+      "en": "Enjoy. And say hi to Mohammed for me — the whole street knows him.",
+      "id": "free",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "والله ما بتدفع! … طيب، المرة الجاية بتدفع. هاي خذ.",
+      "tr": "Wallah ma btidfa3! … Tayyeb, il-marra ij-jayeh btidfa3. Hay khod.",
+      "en": "By God, you're not paying! … Fine — next time you pay. Here, take it.",
+      "id": "insist",
+      "do": [
+        "eat('shawarma')"
+      ]
+    },
+    {
+      "id": "end",
+      "wait": 0.1
+    }
+  ]
+}

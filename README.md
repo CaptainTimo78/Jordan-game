@@ -19,9 +19,11 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 |---|---|
 | ![](docs/screenshots/airport_arrivals.jpg) Queen Alia arrivals: lattice domes, branching columns, glass walls | ![](docs/screenshots/airport_gate.jpg) the gate: airport seats, your plane at the jet bridge |
 | ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, queued traffic, the seller's umbrella |
-| ![](docs/screenshots/sheep.jpg) a shepherd and his flock beside Airport Road | ![](docs/screenshots/city_entry.jpg) Airport Road narrowing into the first street of Abdoun |
-| ![](docs/screenshots/home_building.jpg) Building 12: the door with the jasmine | ![](docs/screenshots/balcony_street.jpg) the balcony over the real street below |
-| ![](docs/screenshots/flat.jpg) the flat: majlis sofas, tea, real windows | ![](docs/screenshots/title.jpg) the title screen, live at golden hour |
+| ![](docs/screenshots/airport_road_town.jpg) Airport Road through a town: restaurants, shops, taxis, flags | ![](docs/screenshots/airport_road_farm.jpg) olive groves, greenhouses and dry-stone walls |
+| ![](docs/screenshots/sheep.jpg) a shepherd and his flock beside Airport Road | ![](docs/screenshots/vehicles.jpg) the traffic: classic saloons, taxis, a pickup with sheep, a minibus |
+| ![](docs/screenshots/eatery.jpg) Abu Ahmad's shawarma: order, pay, eat (the first one's on him) | ![](docs/screenshots/city_flock.jpg) sheep on an empty lot in the middle of the neighbourhood |
+| ![](docs/screenshots/city_entry.jpg) Airport Road narrowing into the first street of Abdoun | ![](docs/screenshots/home_building.jpg) Building 12: the door with the jasmine |
+| ![](docs/screenshots/balcony_street.jpg) the balcony over the real street below | ![](docs/screenshots/flat.jpg) the flat: majlis sofas, tea, real windows |
 
 ## Play in the browser
 **[Play chapter 1 → captaintimo78.github.io/Jordan-game](https://captaintimo78.github.io/Jordan-game/)** (public, no sign-in, about 47 MB). The launcher asks **Laptop** (keyboard and mouse) or **Phone** (touch controls, played sideways; best in Chrome on Android).
@@ -78,6 +80,22 @@ Settings → Pages.
   and a man selling water walks up to your window and asks for a lira.
   Buy, give, give more, decline or ignore him: Mohammed reacts, and the
   game remembers (side story "One Lira").
+- **A road that feels like Jordan.**
+  - Airport Road runs through towns, with restaurant and shop rows, a
+    service road with parked taxis and pickups, people eating outside,
+    shawarma spits, mosques and houses up the hills.
+  - It also passes olive groves, greenhouses and dry-stone walls, and open
+    ground where shepherds graze flocks right up to the verge, with Bedouin
+    tents and pylons.
+  - Traffic mixes classic saloons, yellow taxis, minibuses and pickups with
+    sheep standing in the back.
+- **A city to wander.**
+  - Cars drive the streets: they queue, stop if you step in front of them,
+    and honk.
+  - Eat at Abu Ahmad's shawarma (the first one's on him; Jordanian
+    hospitality), Friends Falafel, or Um Salim's knafeh: smooth or coarse?
+  - A shepherd grazes his flock on an empty lot. The sheep scatter and bleat
+    when you walk in, and he'll try to sell you one.
 - **People and streets.** Procedural people in traditional dress
   (dishdasha and red shmagh, embroidered thobe, abaya, hijab) and casual
   clothes walk the pavements and fill the airport. Streets have limestone

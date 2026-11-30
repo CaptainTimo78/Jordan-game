@@ -1,0 +1,102 @@
+{
+  "id": "eat_falafel",
+  "speakers": {
+    "owner": {
+      "ar": "أبو سمير",
+      "tr": "Abu Samir",
+      "en": "Abu Samir"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "owner",
+      "ar": "صباح الخير! فلافل حامية، طالعة هلق من الزيت.",
+      "tr": "Sabah il-kheir! Falafel hamyeh, tal3a hala2 min iz-zeit.",
+      "en": "Morning! Falafel, piping hot, straight out of the oil."
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "سندويشة فلافل",
+          "tr": "Sandweeshet falafel",
+          "en": "A falafel sandwich — 0.35 JD",
+          "if": "money() >= 0.35",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(0.35)",
+            "eat('falafel_hummus')"
+          ],
+          "goto": "sand"
+        },
+        {
+          "ar": "صحن حمص وفلافل وخبز",
+          "tr": "Sahn hummus w falafel w khubz",
+          "en": "Hummus, falafel and bread for the table — 1.50 JD",
+          "if": "money() >= 1.5",
+          "show_locked": true,
+          "lock_reason": "Not enough cash.",
+          "do": [
+            "pay(1.5)",
+            "eat('falafel_hummus')"
+          ],
+          "goto": "plate"
+        },
+        {
+          "ar": "بس كاسة شاي",
+          "tr": "Bas kaset shai",
+          "en": "Just a glass of tea — 0.25 JD",
+          "if": "money() >= 0.25",
+          "do": [
+            "pay(0.25)",
+            "notify('Sweet black tea with a sprig of sage. Of course.')"
+          ],
+          "goto": "tea"
+        },
+        {
+          "ar": "مرة ثانية",
+          "tr": "Marra thanyeh",
+          "en": "Another time.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "speaker": "owner",
+      "ar": "على السريع؟ خذ، وحطيتلك فلفل حرّ بدون ما تطلب.",
+      "tr": "3a sa-saree3? Khod, w hatteitlak filfil harr bidoon ma totlob.",
+      "en": "In a hurry? Here — I put chilli in without you asking.",
+      "id": "sand",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "هاد فطور الملوك. زيت الزيتون من الكورة، من أرضي.",
+      "tr": "Had ftoor il-mulook. Zeit iz-zeitoon min il-Koura, min ardi.",
+      "en": "Breakfast of kings. The olive oil's from Koura — my own land.",
+      "id": "plate",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "شاي بالميرمية، غير هيك ما بصير.",
+      "tr": "Shai bil-maramiyyeh, gheir heik ma bseer.",
+      "en": "Tea with sage — any other way would be wrong.",
+      "id": "tea",
+      "goto": "end"
+    },
+    {
+      "speaker": "owner",
+      "ar": "بنستناك.",
+      "tr": "Binistannak.",
+      "en": "We'll be waiting.",
+      "id": "bye",
+      "goto": "end"
+    },
+    {
+      "id": "end",
+      "wait": 0.1
+    }
+  ]
+}

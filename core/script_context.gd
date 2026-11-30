@@ -238,6 +238,12 @@ func pay(amount: float) -> bool:
 	return ok
 
 
+## Eat a dish here and now (Meals: clock advances, "Sahtein" toast).
+func eat(dish_id: String) -> bool:
+	_autoload("Meals").eat(dish_id, [], str(_autoload("Locations").current_id))
+	return true
+
+
 func notify(text: String) -> bool:
 	_autoload("EventBus").notify.emit(text)
 	return true

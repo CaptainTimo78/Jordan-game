@@ -117,26 +117,34 @@ func _follow() -> void:
 		for a in group:
 			var c: Car = a[0]
 			var best := INF
+			var lead_len := 4.5
 			for b in group:
 				if b[0] == c or absf(float(b[1]) - float(a[1])) > 1.6:
 					continue
 				var bs: float = (b[0] as Car).s
 				if bs > c.s and bs < best:
 					best = bs
+					lead_len = (b[0] as Car).length
 			c.lead_s = best
+			c.lead_gap = (c.length + lead_len) * 0.5 + 1.9
 
 
 func _spawn_traffic(world_root: Node3D, pts: PackedVector3Array) -> void:
 	var rev := pts.duplicate()
 	rev.reverse()
-	var colors := [Color(0.95, 0.8, 0.15), Color(0.95, 0.95, 0.93), Color(0.15, 0.15, 0.16), Color(0.6, 0.62, 0.64), Color(0.5, 0.1, 0.1)]
-	for i in 7:
-		var oncoming := i >= 4
+	var colors := [Color(0.95, 0.8, 0.15), Color(0.95, 0.95, 0.93), Color(0.15, 0.15, 0.16), Color(0.6, 0.62, 0.64), Color(0.5, 0.1, 0.1), Color(0.25, 0.4, 0.62)]
+	# Airport Road traffic: saloons, classic Mercedes-style taxis, pickups
+	# with sheep in the back heading for the market, white minibuses.
+	var models := ["pickup_sheep", "modern", "minibus", "classic", "modern", "pickup_sheep", "classic", "pickup", "modern", "minibus"]
+	var lanes := [9.9, 3.3, 9.9, 6.6, 3.3, 9.9, 3.3, 6.6, 9.9, 3.3]
+	for i in 10:
+		var oncoming := i >= 6
 		var c := Car.new()
 		c.name = "Traffic_%d" % i
-		c.paint = colors[i % colors.size()]
-		c.max_speed_kmh = randf_range(70.0, 105.0)
-		c.lane_offset = [3.3, 9.9, 6.6, 3.3, 3.3, 6.6, 9.9][i]
+		c.model = models[i]
+		c.paint = Color(0.95, 0.95, 0.93) if c.model == "minibus" else colors[(i * 7 + 1) % colors.size()]
+		c.max_speed_kmh = randf_range(60.0, 80.0) if c.model in ["pickup_sheep", "minibus"] else randf_range(75.0, 105.0)
+		c.lane_offset = lanes[i]
 		c.honk_chance_per_min = 1.0
 		world_root.add_child(c)
 		c.set_route(rev if oncoming else pts)
@@ -308,7 +316,7 @@ func _cross_car(dir: float) -> void:
 	var c := Car.new()
 	c.name = "CrossTraffic"
 	c.paint = [Color(0.95, 0.78, 0.12), Color(0.94, 0.93, 0.9), Color(0.2, 0.22, 0.26), Color(0.55, 0.12, 0.1)][randi() % 4]
-	c.model = "classic" if randf() < 0.35 else "modern"
+	c.model = ["classic", "modern", "pickup_sheep", "modern", "minibus", "pickup"][randi() % 6]
 	c.max_speed_kmh = randf_range(35.0, 55.0)
 	c.honk_chance_per_min = 0.5
 	_world.add_child(c)

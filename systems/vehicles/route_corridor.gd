@@ -25,6 +25,11 @@ var stop_at := INF
 var junction_s := -1.0
 var focus_distance := 0.0
 var _chunks: Dictionary = {}
+## Buildings are assembled a few per frame (they are the expensive part):
+## [chunk index, Callable] jobs, and each chunk's KitOutput for them.
+var _jobs: Array = []
+var _lots: Dictionary = {}
+var _cur_chunk := 0
 var _style: BuildingStyle
 var _dem: DemGrid
 
@@ -60,19 +65,50 @@ func setup(points: PackedVector3Array, stop_distance: float) -> void:
 	_dem = WorldStreamer.dem
 
 
+func _process(_delta: float) -> void:
+	if _jobs.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	var budget := 2500 if InputRouter.touch_mode else 4500
+	while not _jobs.is_empty() and Time.get_ticks_usec() - t0 < budget:
+		var j: Array = _jobs.pop_front()
+		var ci: int = j[0]
+		if _chunks.has(ci) and is_instance_valid(_chunks[ci]):
+			(j[1] as Callable).call()
+		var more := false
+		for k in _jobs:
+			if k[0] == ci:
+				more = true
+				break
+		if not more:
+			_finish_lots(ci)
+
+
+func _finish_lots(ci: int) -> void:
+	var lots: KitOutput = _lots.get(ci)
+	_lots.erase(ci)
+	if lots and _chunks.has(ci) and is_instance_valid(_chunks[ci]):
+		lots.build(_chunks[ci], null, "Lots")
+
+
 func set_focus(distance: float) -> void:
 	focus_distance = distance
 	if stop_at <= 0.0:
 		return
 	var c := int(focus_distance / CHUNK)
-	for i in range(c - 1, c + 4):
+	# One chunk per call, nearest first: building a town is not free, and
+	# spreading it over frames keeps the drive smooth.
+	for i in [c, c + 1, c - 1, c + 2, c + 3]:
 		if i >= 0 and not _chunks.has(i) and i * CHUNK < stop_at:
 			_chunks[i] = _build_chunk(i)
+			break
 	for k in _chunks.keys():
 		if k < c - 2 or k > c + 5:
 			if is_instance_valid(_chunks[k]):
 				_chunks[k].queue_free()
 			_chunks.erase(k)
+			_lots.erase(k)
+			_jobs = _jobs.filter(func(j): return j[0] != k)
 
 
 func _index_at(d: float) -> int:
@@ -204,19 +240,19 @@ func _build_chunk(i: int) -> Node3D:
 		var up := Vector3(0, 0.2, 0)
 		# Median palms and lamps.
 		if int(d) % 40 == 0 and ha > 9.0 and not (junction_s > 0.0 and absf(d - junction_s) < 16.0):
-			props.add_instance("tree_palm" if int(d / 40.0) % 2 == 0 else "street_lamp",
-				Transform3D(Basis(Vector3.UP, atan2(a.fwd.x, a.fwd.z)), pa + up))
+			var lamp := int(d / 40.0) % 2 == 1
+			var mxf := Transform3D(Basis(Vector3.UP, atan2(a.fwd.x, a.fwd.z)), pa + up)
+			props.add_instance("street_lamp" if lamp else "tree_palm", mxf)
+			if lamp and _zone(d, 1.0) == "town":
+				props.add_instance("lamp_flag", mxf)
 		d = d1
-	# Roadside buildings with signs facing the road.
-	var bd := s0 + 30.0
-	while bd < s1 - 30.0:
-		for side: float in [-1.0, 1.0]:
-			if rng.randf() < 0.42 and bd < end_s - 450.0 and not (junction_s > 0.0 and absf(bd - junction_s) < 40.0):
-				_roadside_building(props, _sample(bd), origin, side, rng)
-		bd += 75.0
-	# Sheep: a flock grazing on the open ground, a shepherd and his dog.
-	if rng.randf() < 0.45 and s0 + 100.0 < end_s - 500.0 and not (junction_s > 0.0 and absf(s0 + 100.0 - junction_s) < 120.0):
-		_flock(props, node_extras, _sample(s0 + rng.randf_range(40.0, 160.0)), origin, rng)
+	# What lines the road: towns, farms, open ground with flocks.
+	var lots := KitOutput.new()
+	lots.make_colliders = false
+	props.make_colliders = false
+	_lots[i] = lots
+	_cur_chunk = i
+	_dress_roadside(props, lots, mb, node_extras, s0, s1, origin, rng)
 	# Billboard.
 	if i % 2 == 1 and s0 + 90.0 < end_s - 450.0:
 		var sb := _sample(s0 + 90.0)
@@ -253,13 +289,13 @@ func _build_chunk(i: int) -> Node3D:
 ## 10-30 Awassi sheep scattered on a slope 25-90 m off the road, most with
 ## their heads down, a shepherd in a dishdasha and shmagh with his stick,
 ## and a dog keeping an eye on the road.
-func _flock(out: KitOutput, extras: Array, s: Dictionary, origin: Vector3, rng: RandomNumberGenerator) -> void:
+func _flock(out: KitOutput, extras: Array, s: Dictionary, origin: Vector3, rng: RandomNumberGenerator, side_pref := 0.0, near_road := false) -> void:
 	var fwd: Vector3 = s.fwd
 	var right: Vector3 = s.right
 	var spos: Vector3 = s.pos
-	var side := 1.0 if rng.randf() < 0.5 else -1.0
+	var side := side_pref if side_pref != 0.0 else (1.0 if rng.randf() < 0.5 else -1.0)
 	var hw := half_road(0.0)
-	var off := rng.randf_range(hw + 14.0, hw + 70.0)
+	var off := rng.randf_range(hw + 9.0, hw + 22.0) if near_road else rng.randf_range(hw + 14.0, hw + 70.0)
 	var center: Vector3 = spos + right * off * side
 	var drift := fwd.rotated(Vector3.UP, rng.randf_range(-0.8, 0.8))   # flock heading
 	var count := rng.randi_range(10, 30)
@@ -294,7 +330,9 @@ func _line(mb: MeshBuilder, a: Vector3, b: Vector3, ra: Vector3, rb: Vector3) ->
 	mb.quad("road_marking", a - ra * w + y, b - rb * w + y, b + rb * w + y, a + ra * w + y, Vector3.UP)
 
 
-func _roadside_building(out: KitOutput, s: Dictionary, origin: Vector3, side: float, rng: RandomNumberGenerator) -> void:
+func _roadside_building(out: KitOutput, s: Dictionary, origin: Vector3, side: float, seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
 	var off := rng.randf_range(38.0, 62.0)
 	var w := rng.randf_range(16.0, 28.0)
 	var depth := rng.randf_range(12.0, 18.0)
@@ -460,3 +498,297 @@ func cross_route(dir: float) -> PackedVector3Array:
 		pts.append(Vector3(g.x, lerpf(origin.y + 0.03, _ground(g, origin.y, o) + 0.12, k2), g.z))
 		o += 5.0
 	return pts
+
+
+# --- what lines the road ---------------------------------------------------------------------
+# Airport Road isn't empty desert: it runs through towns with restaurants,
+# sweets shops, mosques and houses climbing the hills; past olive groves and
+# greenhouses; and over open ground where shepherds graze their flocks right
+# up to the verge and a Bedouin tent sits back from the road.
+
+const EATERIES := [
+	["fast_food", "شاورما أبو أحمد\nABU AHMAD SHAWARMA"], ["restaurant", "مشاوي الريف\nAL-REEF GRILL"],
+	["fast_food", "فلافل الأصدقاء\nFRIENDS FALAFEL"], ["confectionery", "كنافة أم سليم\nUM SALIM KNAFEH"],
+	["restaurant", "مطعم المنسف\nMANSAF HOUSE"], ["cafe", "قهوة الطريق\nROADSIDE COFFEE"],
+	["bakery", "مخبز الطابون\nTABOON BAKERY"], ["restaurant", "مطعم السلطان\nAL-SULTAN RESTAURANT"],
+]
+const SHOP_KINDS := ["supermarket", "pharmacy", "butcher", "nuts", "mobile_phone", "hairdresser", "generic", "convenience"]
+
+
+## "town", "farm" or "open" for a stretch of road (each side can differ).
+func _zone(d: float, side: float) -> String:
+	if d > end_s - 1600.0:
+		return "town"
+	if junction_s > 0.0 and absf(d - junction_s) < 420.0:
+		return "town"
+	var x := d + side * 137.0
+	var v := sin(x / 830.0) * 0.6 + sin(x / 310.0 + 1.3) * 0.4
+	if v > 0.0:
+		return "town"
+	if v < -0.45:
+		return "farm"
+	return "open"
+
+
+func _dress_roadside(out: KitOutput, lots: KitOutput, mb: MeshBuilder, extras: Array, s0: float, s1: float, origin: Vector3, rng: RandomNumberGenerator) -> void:
+	var light := InputRouter.touch_mode
+	for side: float in [-1.0, 1.0]:
+		if s0 + 60.0 > end_s - 420.0:
+			continue
+		match _zone(s0 + 100.0, side):
+			"town":
+				_town_side(out, lots, mb, extras, s0, s1, origin, side, rng, light)
+			"farm":
+				_farm_side(out, lots, mb, extras, s0, s1, origin, side, rng)
+			_:
+				_open_side(out, lots, mb, extras, s0, s1, origin, side, rng)
+
+
+## A town strip: service road with parked cars, a pavement, a row of shops and
+## restaurants (tables outside, a shawarma spit turning, people eating),
+## houses on the slope behind, sometimes a mosque.
+func _town_side(out: KitOutput, lots: KitOutput, mb: MeshBuilder, extras: Array, s0: float, s1: float, origin: Vector3, side: float, rng: RandomNumberGenerator, light: bool) -> void:
+	var hw := HALF_ROAD
+	var near := junction_s > 0.0 and s1 > junction_s - 40.0 and s0 < junction_s + 40.0
+	# Service road + pavement.
+	var d := s0
+	while d < s1 - 0.01:
+		var d1 := minf(d + STEP, s1)
+		var a := _sample(d)
+		var b := _sample(d1)
+		if near and absf((d + d1) * 0.5 - junction_s) < 40.0:
+			d = d1
+			continue
+		for strip in [[hw + 5.0, hw + 12.0, "asphalt", 0.03], [hw + 12.0, hw + 16.0, "sidewalk", 0.15]]:
+			var o0: float = strip[0]
+			var o1: float = strip[1]
+			var y := Vector3(0, strip[3], 0)
+			var q0: Vector3 = a.pos + a.right * o0 * side - origin + y
+			var q1: Vector3 = b.pos + b.right * o0 * side - origin + y
+			var q2: Vector3 = b.pos + b.right * o1 * side - origin + y
+			var q3: Vector3 = a.pos + a.right * o1 * side - origin + y
+			mb.quad(strip[2], q0, q1, q2, q3, Vector3.UP)
+		var k0: Vector3 = a.pos + a.right * (hw + 12.0) * side - origin
+		var k1: Vector3 = b.pos + b.right * (hw + 12.0) * side - origin
+		mb.quad("kerb_stripes", k0 + Vector3(0, 0.03, 0), k1 + Vector3(0, 0.03, 0), k1 + Vector3(0, 0.15, 0), k0 + Vector3(0, 0.15, 0), -(a.right as Vector3) * side)
+		d = d1
+	# Shops and restaurants.
+	var x := s0 + rng.randf_range(4.0, 10.0)
+	var people := 0
+	var max_people := 2 if light else 5
+	while x < s1 - 14.0:
+		var w := rng.randf_range(16.0, 26.0) if not light else rng.randf_range(20.0, 30.0)
+		var mid := x + w * 0.5
+		if near and absf(mid - junction_s) < 45.0:
+			x += w + 3.0
+			continue
+		var s := _sample(mid)
+		if rng.randf() < 0.12:
+			# An empty lot: a few sheep picking at the weeds between shops.
+			for k in rng.randi_range(3, 6):
+				var p: Vector3 = s.pos + (s.right as Vector3) * (hw + rng.randf_range(18.0, 26.0)) * side + (s.fwd as Vector3) * rng.randf_range(-w * 0.4, w * 0.4)
+				p.y = _ground(p, s.pos.y, hw + 20.0)
+				out.add_instance("sheep_graze" if rng.randf() < 0.7 else "sheep", Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p - origin))
+		else:
+			var eat := rng.randf() < 0.45
+			var e: Array = EATERIES[rng.randi() % EATERIES.size()]
+			var kind: String = e[0] if eat else SHOP_KINDS[rng.randi() % SHOP_KINDS.size()]
+			var sign_text: String = e[1] if eat else ""
+			_defer(_lot_building.bind(lots, s, origin, side, rng.randi(), hw + 17.0, w, rng.randf_range(12.0, 16.0), rng.randi_range(1, 3), kind, sign_text))
+			if eat:
+				var f: Vector3 = s.fwd
+				var r: Vector3 = (s.right as Vector3) * side
+				var face := atan2(-r.x, -r.z)   # toward the road
+				if kind == "fast_food" or kind == "restaurant":
+					var gp: Vector3 = s.pos + r * (hw + 16.4) + f * (w * 0.25) + Vector3(0, 0.15, 0)
+					out.add_instance("grill_stand", Transform3D(Basis(Vector3.UP, face), gp - origin))
+					if people < max_people:
+						var cook := HumanRig.make("vendor", rng.randi() % 10000)
+						cook.rotation.y = face
+						extras.append([cook, gp + r * 0.6 - origin])
+						people += 1
+				for t in rng.randi_range(1, 3):
+					var tp: Vector3 = s.pos + r * (hw + 14.0) + f * (-w * 0.3 + t * 2.4) + Vector3(0, 0.15, 0)
+					out.add_instance("chairs_tea", Transform3D(Basis(Vector3.UP, face + PI * 0.5), tp - origin))
+					if people < max_people and rng.randf() < 0.75:
+						for cx: float in [-0.55, 0.55]:
+							if people >= max_people:
+								break
+							var rig := HumanRig.make(["traditional", "casual_m", "elder", "thobe", "casual_m"][rng.randi() % 5], rng.randi() % 10000)
+							rig.rotation.y = face + PI * 0.5
+							extras.append([rig, tp + Basis(Vector3.UP, face + PI * 0.5) * Vector3(cx, 0, 0.02) - origin])
+							rig.set_pose("sit")
+							people += 1
+		x += w + rng.randf_range(1.0, 4.0)
+	# Cars parked along the service road: saloons, taxis, pickups (some with sheep).
+	var pd := s0 + 4.0
+	while pd < s1 - 4.0:
+		if rng.randf() < 0.55 and not (near and absf(pd - junction_s) < 40.0):
+			var s := _sample(pd)
+			var p: Vector3 = s.pos + (s.right as Vector3) * (hw + 10.6) * side + Vector3(0, 0.03, 0)
+			var yaw := atan2(-(s.fwd as Vector3).x, -(s.fwd as Vector3).z) + (0.0 if side > 0 else PI)
+			var kind := rng.randf()
+			var xf := Transform3D(Basis(Vector3.UP, yaw), p - origin)
+			if kind < 0.18:
+				out.add_instance("pickup_sheep", xf, Color(0.96, 0.96, 0.94))
+			elif kind < 0.3:
+				out.add_instance("pickup", xf, [Color(0.95, 0.95, 0.93), Color(0.25, 0.4, 0.62), Color(0.6, 0.62, 0.64)][rng.randi() % 3])
+			elif kind < 0.48:
+				out.add_instance("car_classic", xf, [Color(0.94, 0.93, 0.9), Color(0.72, 0.7, 0.66), Color(0.55, 0.12, 0.1)][rng.randi() % 3])
+			elif kind < 0.6:
+				out.add_instance("car_parked", xf, Color(0.96, 0.78, 0.12))
+				out.add_instance("taxi_sign", xf)
+			else:
+				out.add_instance("car_parked", xf, [Color(0.95, 0.95, 0.93), Color(0.2, 0.22, 0.26), Color(0.6, 0.62, 0.64), Color(0.5, 0.1, 0.1)][rng.randi() % 4])
+		pd += 6.5
+	if light:
+		return
+	# Houses up the slope behind the shops.
+	var hd := s0 + rng.randf_range(10.0, 30.0)
+	while hd < s1 - 10.0:
+		if rng.randf() < 0.5:
+			_defer(_lot_building.bind(lots, _sample(hd), origin, side, rng.randi(), hw + rng.randf_range(45.0, 105.0), rng.randf_range(12.0, 18.0), rng.randf_range(11.0, 15.0), rng.randi_range(2, 4), "none", ""))
+		hd += rng.randf_range(28.0, 40.0)
+	if rng.randf() < 0.16:
+		_mosque(mb, out, _sample(s0 + 100.0), origin, side, rng)
+
+
+## Olive groves in rows, or greenhouse tunnels; a dry-stone wall along the
+## field; a farmhouse; and often a flock.
+func _farm_side(out: KitOutput, lots: KitOutput, mb: MeshBuilder, extras: Array, s0: float, s1: float, origin: Vector3, side: float, rng: RandomNumberGenerator) -> void:
+	var hw := HALF_ROAD
+	if rng.randf() < 0.6:
+		var row := hw + 26.0
+		while row < hw + 120.0:
+			var d := s0 + 6.0
+			while d < s1 - 6.0:
+				if rng.randf() < 0.85:
+					var s := _sample(d)
+					var p: Vector3 = s.pos + (s.right as Vector3) * (row + rng.randf_range(-0.6, 0.6)) * side
+					p.y = _ground(p, s.pos.y, row)
+					out.add_instance("tree_olive", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.15)), p - origin))
+				d += 7.0
+			row += 7.5
+	else:
+		var s := _sample(s0 + 100.0)
+		var yaw := atan2((s.fwd as Vector3).x, (s.fwd as Vector3).z)
+		for k in rng.randi_range(3, 6):
+			for j in 2:
+				var off := hw + 30.0 + k * 9.0
+				var sj := _sample(s0 + 50.0 + j * 100.0)
+				var p: Vector3 = sj.pos + (sj.right as Vector3) * off * side
+				p.y = _ground(p, sj.pos.y, off)
+				out.add_instance("greenhouse", Transform3D(Basis(Vector3.UP, yaw), p - origin))
+	# Dry-stone wall along the field edge.
+	var d2 := s0
+	while d2 < s1 - 0.01:
+		var d3 := minf(d2 + STEP, s1)
+		var a := _sample(d2)
+		var b := _sample(d3)
+		var pa: Vector3 = a.pos + (a.right as Vector3) * (hw + 21.0) * side
+		var pb: Vector3 = b.pos + (b.right as Vector3) * (hw + 21.0) * side
+		pa.y = _ground(pa, a.pos.y, hw + 21.0)
+		pb.y = _ground(pb, b.pos.y, hw + 21.0)
+		mb.color = Color(0.86, 0.8, 0.7)
+		mb.beam("limestone_old", pa - origin + Vector3(0, 0.35, 0), pb - origin + Vector3(0, 0.35, 0), 0.6)
+		mb.color = Color.WHITE
+		d2 = d3
+	if rng.randf() < 0.5:
+		_defer(_lot_building.bind(lots, _sample(s0 + rng.randf_range(40.0, 160.0)), origin, side, rng.randi(), hw + rng.randf_range(60.0, 110.0), 12.0, 10.0, rng.randi_range(1, 2), "none", ""))
+	if rng.randf() < 0.55:
+		_flock(out, extras, _sample(s0 + rng.randf_range(40.0, 160.0)), origin, rng, side)
+
+
+## Open ground: sheep grazing right up to the verge, a Bedouin tent with the
+## family pickup outside, a lone house, and the power line marching along.
+func _open_side(out: KitOutput, lots: KitOutput, mb: MeshBuilder, extras: Array, s0: float, s1: float, origin: Vector3, side: float, rng: RandomNumberGenerator) -> void:
+	var hw := HALF_ROAD
+	if rng.randf() < 0.6:
+		_flock(out, extras, _sample(s0 + rng.randf_range(30.0, 170.0)), origin, rng, side, rng.randf() < 0.5)
+	if rng.randf() < 0.25:
+		var s := _sample(s0 + rng.randf_range(50.0, 150.0))
+		var off := hw + rng.randf_range(45.0, 90.0)
+		var p: Vector3 = s.pos + (s.right as Vector3) * off * side
+		p.y = _ground(p, s.pos.y, off)
+		var face := atan2(-(s.right as Vector3).x * side, -(s.right as Vector3).z * side)
+		out.add_instance("bedouin_tent", Transform3D(Basis(Vector3.UP, face), p - origin))
+		var cp: Vector3 = p + (s.fwd as Vector3) * 8.0
+		cp.y = _ground(cp, s.pos.y, off)
+		out.add_instance("pickup", Transform3D(Basis(Vector3.UP, face + 1.2), cp - origin), Color(0.95, 0.95, 0.93))
+	elif rng.randf() < 0.45:
+		_defer(_roadside_building.bind(lots, _sample(s0 + rng.randf_range(40.0, 160.0)), origin, side, rng.randi()))
+	if side > 0.0:
+		var pdist := ceilf(s0 / 70.0) * 70.0
+		while pdist < s1:
+			var s := _sample(pdist)
+			var p: Vector3 = s.pos + (s.right as Vector3) * (hw + 34.0)
+			p.y = _ground(p, s.pos.y, hw + 34.0)
+			out.add_instance("pylon", Transform3D(Basis(Vector3.UP, atan2((s.fwd as Vector3).x, (s.fwd as Vector3).z) + PI * 0.5), p - origin))
+			pdist += 70.0
+
+
+## One building on a lot facing the road (edge 0 is the frontage).
+func _defer(job: Callable) -> void:
+	_jobs.append([_cur_chunk, job])
+
+
+func _lot_building(out: KitOutput, s: Dictionary, origin: Vector3, side: float, seed: int, off: float, w: float, depth: float, levels: int, shop_kind: String, roof_sign: String) -> void:
+	var c: Vector3 = s.pos + (s.right as Vector3) * off * side
+	var f: Vector3 = s.fwd
+	var r: Vector3 = (s.right as Vector3) * side
+	var near_a := c - f * w * 0.5
+	var near_b := c + f * w * 0.5
+	var far_b := near_b + r * depth
+	var far_a := near_a + r * depth
+	var pts := PackedVector2Array()
+	for p in [near_a, near_b, far_b, far_a]:
+		pts.append(Vector2(p.x - origin.x, p.z - origin.z))
+	var gmin := INF
+	var gmax := -INF
+	for p in [near_a, near_b, far_b, far_a]:
+		var g := _ground(p, s.pos.y, off)
+		gmin = minf(gmin, g)
+		gmax = maxf(gmax, g)
+	if shop_kind != "none":
+		gmax = maxf(gmax, s.pos.y + 0.12)   # shop floors meet the pavement
+	var res := BuildingAssembler.assemble(out, pts, gmin - origin.y, gmax - origin.y, _style, seed, {
+		"levels": levels, "frontage_edges": [0], "shop_edges": [0] if shop_kind != "none" else [], "shop_kind": shop_kind if shop_kind != "none" else "generic"})
+	if res.is_empty() or roof_sign == "":
+		return
+	var top: float = res.top
+	var face := -r
+	var xf := Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)), Vector3(c.x - origin.x, top + 1.3, c.z - origin.z) - r * 0.3)
+	out.add_label(roof_sign, xf, Color(1, 0.95, 0.82), 170)
+
+
+## A neighbourhood mosque: square prayer hall, a dome on a drum, and a slim
+## minaret with a balcony and a crescent.
+func _mosque(mb: MeshBuilder, out: KitOutput, s: Dictionary, origin: Vector3, side: float, rng: RandomNumberGenerator) -> void:
+	var r: Vector3 = (s.right as Vector3) * side
+	var f: Vector3 = s.fwd
+	var off := HALF_ROAD + 48.0
+	var c: Vector3 = s.pos + r * off
+	var g := _ground(c, s.pos.y, off)
+	var base := Vector3(c.x, g, c.z) - origin
+	var basis := Basis(Vector3.UP, atan2(f.x, f.z))
+	var tint := Color(0.98, 0.94, 0.86)
+	mb.color = tint
+	mb.box("limestone", base + Vector3(0, 3.0, 0), Vector3(16, 7.0, 16), basis)
+	mb.box("limestone_old", base + Vector3(0, 6.6, 0), Vector3(16.6, 0.4, 16.6), basis)
+	mb.cylinder("limestone", base + Vector3(0, 6.8, 0), 4.2, 1.6, 20)
+	mb.color = [Color(0.25, 0.55, 0.5), Color(0.92, 0.9, 0.86), Color(0.8, 0.66, 0.3)][rng.randi() % 3]
+	mb.sphere("paint", base + Vector3(0, 8.4, 0), Vector3(4.2, 3.6, 4.2), 6, 18)
+	mb.color = tint
+	var m := base + basis * Vector3(7.0, 0, 7.0)
+	mb.cylinder("limestone", m, 1.1, 22.0, 12, Vector3.UP, true, 0.9)
+	mb.cylinder("limestone_old", m + Vector3(0, 18.5, 0), 1.5, 0.5, 12)
+	mb.cylinder("limestone", m + Vector3(0, 22.0, 0), 0.9, 2.5, 12, Vector3.UP, true, 0.05)
+	mb.color = Color(0.85, 0.72, 0.3)
+	mb.cylinder("chrome", base + Vector3(0, 12.0, 0), 0.06, 1.2, 6)
+	mb.box("chrome", base + Vector3(0, 13.3, 0), Vector3(0.5, 0.08, 0.08))
+	mb.box("chrome", m + Vector3(0, 25.0, 0), Vector3(0.4, 0.07, 0.07))
+	mb.color = Color(0.1, 0.1, 0.1)
+	for k in 4:
+		var a := k * PI * 0.5
+		mb.box("metal_dark", base + basis * Vector3(cos(a) * 8.02, 3.0, sin(a) * 8.02), Vector3(0.05 if absf(cos(a)) > 0.5 else 2.2, 2.6, 2.2 if absf(cos(a)) > 0.5 else 0.05), basis)
+	mb.color = Color.WHITE

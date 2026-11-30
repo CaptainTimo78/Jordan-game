@@ -608,10 +608,22 @@
   <node id='-699' lat='31.9440747' lon='35.8844047'/>
   <node id='-700' lat='31.9439490' lon='35.8844047'/>
   <node id='-701' lat='31.9439490' lon='35.8842353'/>
-  <node id='-703' lat='31.9444610' lon='35.8831238'/>
-  <node id='-704' lat='31.9444610' lon='35.8838648'/>
-  <node id='-705' lat='31.9439220' lon='35.8838648'/>
-  <node id='-706' lat='31.9439220' lon='35.8831238'/>
+  <node id='-703' lat='31.9441825' lon='35.8845635'/>
+  <node id='-704' lat='31.9441825' lon='35.8846906'/>
+  <node id='-705' lat='31.9440568' lon='35.8846906'/>
+  <node id='-706' lat='31.9440568' lon='35.8845635'/>
+  <node id='-708' lat='31.9437513' lon='35.8845635'/>
+  <node id='-709' lat='31.9437513' lon='35.8846906'/>
+  <node id='-710' lat='31.9436256' lon='35.8846906'/>
+  <node id='-711' lat='31.9436256' lon='35.8845635'/>
+  <node id='-713' lat='31.9448334' lon='35.8852837'/>
+  <node id='-714' lat='31.9448221' lon='35.8854419'/>
+  <node id='-715' lat='31.9447147' lon='35.8854313'/>
+  <node id='-716' lat='31.9447259' lon='35.8852731'/>
+  <node id='-718' lat='31.9444610' lon='35.8831238'/>
+  <node id='-719' lat='31.9444610' lon='35.8838648'/>
+  <node id='-720' lat='31.9439220' lon='35.8838648'/>
+  <node id='-721' lat='31.9439220' lon='35.8831238'/>
   <way id='-18'>
     <nd ref='-2'/>
     <nd ref='-3'/>
@@ -1729,6 +1741,36 @@
     <nd ref='-705'/>
     <nd ref='-706'/>
     <nd ref='-703'/>
+    <tag k='building' v='retail'/>
+    <tag k='name' v='Test Shawarma Lot'/>
+    <tag k='yalla:hand_built' v='eatery'/>
+  </way>
+  <way id='-712'>
+    <nd ref='-708'/>
+    <nd ref='-709'/>
+    <nd ref='-710'/>
+    <nd ref='-711'/>
+    <nd ref='-708'/>
+    <tag k='building' v='retail'/>
+    <tag k='name' v='Test Falafel Lot'/>
+    <tag k='yalla:hand_built' v='eatery'/>
+  </way>
+  <way id='-717'>
+    <nd ref='-713'/>
+    <nd ref='-714'/>
+    <nd ref='-715'/>
+    <nd ref='-716'/>
+    <nd ref='-713'/>
+    <tag k='building' v='retail'/>
+    <tag k='name' v='Test Knafeh Lot'/>
+    <tag k='yalla:hand_built' v='eatery'/>
+  </way>
+  <way id='-722'>
+    <nd ref='-718'/>
+    <nd ref='-719'/>
+    <nd ref='-720'/>
+    <nd ref='-721'/>
+    <nd ref='-718'/>
     <tag k='leisure' v='park'/>
     <tag k='name' v='Test Park'/>
   </way>

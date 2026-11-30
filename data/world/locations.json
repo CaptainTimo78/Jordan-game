@@ -55,7 +55,57 @@
           0.0
         ],
         "note": "The building with Sami's flat (synthetic block: 'Test Apartment Building', tagged yalla:hand_built so the importer leaves the plot empty). street_dir = direction from the building to its street, in game x/z."
-      }
+      },
+      "eateries": [
+        {
+          "kind": "shawarma",
+          "name": {
+            "en": "Abu Ahmad Shawarma",
+            "ar": "شاورما أبو أحمد"
+          },
+          "lat": 31.94412,
+          "lon": 35.884595,
+          "street_dir": [
+            -1,
+            0
+          ]
+        },
+        {
+          "kind": "falafel",
+          "name": {
+            "en": "Friends Falafel",
+            "ar": "فلافل الأصدقاء"
+          },
+          "lat": 31.943688,
+          "lon": 35.884595,
+          "street_dir": [
+            -1,
+            0
+          ]
+        },
+        {
+          "kind": "knafeh",
+          "name": {
+            "en": "Um Salim Knafeh",
+            "ar": "كنافة أم سليم"
+          },
+          "lat": 31.944796,
+          "lon": 35.885357,
+          "street_dir": [
+            0,
+            -1
+          ]
+        }
+      ],
+      "flocks": [
+        {
+          "lat": 31.944192,
+          "lon": 35.883494,
+          "count": 14,
+          "radius": 14.0,
+          "note": "Empty lot by Test Park: a shepherd grazes his flock in the middle of the neighbourhood."
+        }
+      ]
     },
     "apartment": {
       "name": {

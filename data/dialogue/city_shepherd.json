@@ -1,0 +1,83 @@
+{
+  "id": "city_shepherd",
+  "speakers": {
+    "shepherd": {
+      "ar": "أبو سالم الراعي",
+      "tr": "Abu Salem",
+      "en": "Abu Salem, shepherd"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "shepherd",
+      "ar": "مرحبا يا ابني. بتدوّر على خاروف؟",
+      "tr": "Marhaba ya ibni. Bitdawwer 3ala kharoof?",
+      "en": "Hello, son. Looking for a sheep?"
+    },
+    {
+      "speaker": "player",
+      "choices": [
+        {
+          "ar": "قديش الواحد؟",
+          "tr": "2addeish il-wahad?",
+          "en": "How much for one?",
+          "goto": "price"
+        },
+        {
+          "ar": "غنم بنص عبدون؟!",
+          "tr": "Ghanam b-nuss 3abdoun?!",
+          "en": "Sheep, in the middle of Abdoun?!",
+          "goto": "where"
+        },
+        {
+          "ar": "بقدر أمسّد وحدة؟",
+          "tr": "Ba2dar amassed wahdeh?",
+          "en": "Can I pet one?",
+          "goto": "pet"
+        }
+      ]
+    },
+    {
+      "speaker": "shepherd",
+      "ar": "مية وتمانين. بس إلك، مية وسبعين، لأنك ضيف.",
+      "tr": "Miyyeh w tmaneen. Bas ilak, miyyeh w sab3een, la2nnak deif.",
+      "en": "A hundred and eighty. For you, a hundred and seventy — you're a guest.",
+      "id": "price"
+    },
+    {
+      "speaker": "player",
+      "ar": "خليها للعيد إن شاء الله.",
+      "tr": "Khalliha lal-3eed inshallah.",
+      "en": "Let's say for Eid, inshallah.",
+      "goto": "end2"
+    },
+    {
+      "speaker": "shepherd",
+      "ar": "الأرض أرض الله، والعشب ببلاش. قبل العمارات كان كله هيك.",
+      "tr": "Il-ard ard Allah, wil-3ushb bi-balash. 2abl il-3imarat kan kollo heik.",
+      "en": "The land is God's and the grass is free. Before the buildings it was all like this.",
+      "id": "where",
+      "goto": "end2"
+    },
+    {
+      "speaker": "shepherd",
+      "ar": "هاي اسمها غزالة. لا تخاف، ما بتعض… بس بتاكل الشماغ إذا قرّبت.",
+      "tr": "Hay ismha Ghazaleh. La tkhaf, ma bt3udd… bas btakol ish-shmagh iza 2arrabt.",
+      "en": "That one's Ghazaleh. Don't worry, she doesn't bite… but she'll eat your shmagh if you get close.",
+      "id": "pet",
+      "do": [
+        "set_flag('petted_sheep')"
+      ]
+    },
+    {
+      "speaker": "shepherd",
+      "ar": "مع السلامة يا ابني. سلّم على أهلك.",
+      "tr": "Ma3 is-salameh ya ibni. Sallim 3ala ahlak.",
+      "en": "Go safely, son. Greet your family for me.",
+      "id": "end2",
+      "do": [
+        "set_flag('met_shepherd')"
+      ]
+    }
+  ]
+}

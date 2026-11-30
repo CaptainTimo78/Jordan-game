@@ -32,7 +32,7 @@ func _process(delta: float) -> bool:
 		_jumped = true
 		ds.junction = {}   # no red light for this shot
 		var end_s: float = ds.route_info.get("corridor_end", car.total_length())
-		car.jump_to(end_s - float(args.get("back", "150")))
+		car.jump_to(float(args.at) if args.has("at") else end_s - float(args.get("back", "150")))
 		car.speed = 8.0
 		ds._pin_city()
 		_t_jump = _t
@@ -41,8 +41,10 @@ func _process(delta: float) -> bool:
 		car.get_parent().add_child(_cam)
 	if _jumped and is_instance_valid(_cam):
 		var back: Vector3 = car.global_basis.z
-		_cam.global_position = car.global_position + back * 11.0 + Vector3(0, 5.5, 0)
-		_cam.look_at(car.global_position - back * 20.0 + Vector3(0, 1.0, 0), Vector3.UP)
+		var hi := float(args.get("height", "5.5"))
+		var side_off: Vector3 = car.global_basis.x * float(args.get("side", "0"))
+		_cam.global_position = car.global_position + back * float(args.get("behind", "11")) + Vector3(0, hi, 0) + side_off
+		_cam.look_at(car.global_position - back * 20.0 + Vector3(0, 1.0, 0) + side_off * 1.5, Vector3.UP)
 		if args.get("look", "") == "sheep":
 			# Frame the nearest flock from the roadside.
 			var best: Node3D = null
