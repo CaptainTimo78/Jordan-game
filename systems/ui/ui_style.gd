@@ -32,6 +32,9 @@ static func label(text := "", size := 18, color := INK, bold := false) -> Label:
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
+	# The Arabic fallback font is tall, and Godot sizes every line for it:
+	# pull wrapped Latin lines back together.
+	l.add_theme_constant_override("line_spacing", -int(size * 0.42))
 	return l
 
 
@@ -39,6 +42,7 @@ static func arabic_label(text := "", size := 24, color := INK) -> Label:
 	var l := label(text, size, color)
 	l.add_theme_font_override("font", load(FONT_AR))
 	l.text_direction = Control.TEXT_DIRECTION_RTL
+	l.add_theme_constant_override("line_spacing", -int(size * 0.12))
 	return l
 
 

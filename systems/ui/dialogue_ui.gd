@@ -47,7 +47,7 @@ func _ready() -> void:
 	_en.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_en)
-	_advance_hint = UIStyle.label("E  ›", 13, UIStyle.MUTED)
+	_advance_hint = UIStyle.label("NEXT  ›" if InputRouter.touch_mode else "E  ›", 13, UIStyle.MUTED)
 	_advance_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_advance_hint)
 

@@ -14,10 +14,10 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
     placeholders), Locations, WorldStreamer
 - ✅ **Tooling:**
   - `tools/check_scripts.gd`
-  - `tests/run_tests.gd`: 30 unit tests
+  - `tests/run_tests.gd`: 32 unit tests
   - `tests/e2e_opening.gd`: plays chapter 1 end to end
-  - `tools/capture.gd`, `tools/shot.gd` and `tools/shot_redlight.gd`: screenshots
-    under Xvfb
+  - `tools/capture.gd`, `tools/shot.gd`, `tools/shot_redlight.gd` and
+    `tools/shot_drive.gd`: screenshots under Xvfb
 - ✅ **Docs:** ARCHITECTURE, DATA_FORMATS, OSM_IMPORTER, design docs,
   ATTRIBUTION.
 
@@ -174,6 +174,44 @@ Status key: ✅ done · 🟡 partial / placeholder · ⬜ not started
     car can no longer roll through the stop line on a long frame.
 - ✅ **Golden hour holds through the drive:** the clock slows during the
   ride, so you arrive at sunset instead of after dark.
+
+## M3.6 — Clean-up pass ✅
+- ✅ **Queen Alia airport, closer to the real terminal:**
+  - Shallow sail-vault domes over every hall, the gate lounge included,
+    with a diamond lattice under each, daylight slits where they meet, and
+    a light at each crown.
+  - Eight-armed branching columns.
+  - Glass curtain walls with mullions, and limestone-clad partitions.
+  - Warm stone floors with guide bands, rows of black airport seats, and
+    charcoal wayfinding signs.
+  - Through the glass: an apron with parked twin-jets and a jet bridge,
+    the control tower, a landside car park with palms, open desert.
+- ✅ **Traffic:**
+  - Car-following (`Car.lead_s`): no car can drive through the one ahead
+    (Mohammed included), however long the frame. A unit test covers it.
+  - At the red light both carriageways stop, queues form in order, and
+    repositioned cars never land in the queue.
+- ✅ **The road never disappears:**
+  - Airport Road continues into the city, narrowing from the divided
+    highway to a two-lane street with kerbs and pavements.
+  - Corridor terrain is skipped where city tiles have ground.
+  - The city tiles are pinned and loaded before the car arrives.
+- ✅ **Sheep:** Awassi flocks (cream wool, brown heads, fat tails) graze
+  along Airport Road, each with a shepherd and his dog. The ground's
+  pebble pattern is softer.
+- ✅ **The flat is in a real building:**
+  - `HomeBuilding` stands in the streamed city at the apartment's address.
+    It is built from the same kit as the neighbours, with its third level
+    left open for the flat.
+  - The flat has real windows and a sliding balcony door. The balcony
+    overlooks the actual street, parked cars and passers-by.
+  - Walking in or out stays in the same world (`Locations.world_of`).
+  - The importer skips hand-built footprints and anything overlapping them.
+  - Cleaner interior: majlis sofas with embroidered cushions, a rug, a tea
+    tray and dallah, a kitchen with cabinets, a bed, a wardrobe, a prayer
+    mat, curtains, and glass panes. A white ceiling and warm tiles.
+- ✅ **UI:** tighter line spacing (the Arabic fallback font was inflating
+  every line). Phone mode shows NEXT instead of E.
 
 ## M4 — Systems pass ⬜ (next)
 - ⬜ **Mansaf scene** (`sq08`): eat standing, right hand only, rice-ball

@@ -103,3 +103,31 @@ func test_street_crowd_finds_sidewalks() -> void:
 	var seg: Dictionary = crowd.segments[0]
 	check((seg.pts as PackedVector3Array).size() >= 2, "segment has points")
 	crowd.free()
+
+
+func test_cars_never_drive_through_the_car_ahead() -> void:
+	var c := Car.new()
+	tree.root.add_child(c)
+	var pts := PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 0, -500)])
+	c.set_route(pts)
+	c.driving = true
+	c.speed = 25.0
+	c.lead_s = 30.0
+	for k in 10:
+		c._process(0.5)   # long frames: braking alone could overshoot
+	check(c.s <= 30.0 - Car.FOLLOW_GAP + 0.01, "stopped behind the car ahead (s=%.2f)" % c.s)
+	c.lead_s = INF
+	c.stop_at(60.0)
+	for k in 20:
+		c._process(0.5)
+	check(c.s <= 60.01, "and never through a red light (s=%.2f)" % c.s)
+	c.queue_free()
+
+
+func test_home_building_spawns_are_defined() -> void:
+	var home: Dictionary = al("Locations").get_def("amman").get("home_building", {})
+	check(not home.is_empty(), "amman has a home building")
+	var apt: Dictionary = al("Locations").get_def("apartment")
+	eq(str(apt.get("world", "")), "amman", "the flat lives in the amman world")
+	check(apt.spawns.default.has("home"), "flat spawn is a home-building marker")
+	eq(al("Locations").world_of("apartment"), "amman", "world_of resolves the flat")

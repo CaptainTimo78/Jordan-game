@@ -17,9 +17,11 @@ Nostalgic is how he *remembers* the city and Modern is how it *is*.
 
 | | |
 |---|---|
-| ![](docs/screenshots/title.jpg) the title screen: the live Abdoun block at golden hour | ![](docs/screenshots/street_door.jpg) Abdoun street: limestone relief, a classic saloon, a dumpster |
-| ![](docs/screenshots/airport_arrivals.jpg) arrivals: tree columns, flags, trolleys, families at the rail | ![](docs/screenshots/airport_baggage.jpg) baggage hall: duty free, arrivals board, belts |
-| ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, zebra, Mohammed's classic saloon |
+| ![](docs/screenshots/airport_arrivals.jpg) Queen Alia arrivals: lattice domes, branching columns, glass walls | ![](docs/screenshots/airport_gate.jpg) the gate: airport seats, your plane at the jet bridge |
+| ![](docs/screenshots/redlight.jpg) the red light: "Basha, cold water? Just one lira." | ![](docs/screenshots/redlight_outside.jpg) the junction: mast-arm signals, queued traffic, the seller's umbrella |
+| ![](docs/screenshots/sheep.jpg) a shepherd and his flock beside Airport Road | ![](docs/screenshots/city_entry.jpg) Airport Road narrowing into the first street of Abdoun |
+| ![](docs/screenshots/home_building.jpg) Building 12: the door with the jasmine | ![](docs/screenshots/balcony_street.jpg) the balcony over the real street below |
+| ![](docs/screenshots/flat.jpg) the flat: majlis sofas, tea, real windows | ![](docs/screenshots/title.jpg) the title screen, live at golden hour |
 
 ## Play in the browser
 **[Play chapter 1 → captaintimo78.github.io/Jordan-game](https://captaintimo78.github.io/Jordan-game/)** (public, no sign-in, about 47 MB). The launcher asks **Laptop** (keyboard and mouse) or **Phone** (touch controls, played sideways; best in Chrome on Android).

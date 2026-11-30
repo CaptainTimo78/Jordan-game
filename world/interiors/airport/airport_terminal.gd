@@ -25,6 +25,7 @@ var passport_gate: StaticBody3D
 var _mb_static: MeshBuilder
 var _mb_now: MeshBuilder
 var _mb_then: MeshBuilder
+var _glass: MeshBuilder
 
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_mb_static.collide = true
 	_mb_now = MeshBuilder.new()
 	_mb_then = MeshBuilder.new()
+	_glass = MeshBuilder.new()
 	_lighting()
 	_floor_and_walls()
 	_gate_lounge()
@@ -48,6 +50,7 @@ func _ready() -> void:
 	_amenity_signs()
 	_flags()
 	_planters()
+	_exterior()
 	_commit_geometry()
 	_spawns_and_triggers()
 	_people()
@@ -57,13 +60,80 @@ func _ready() -> void:
 
 # --- helpers ---------------------------------------------------------------------------
 
+## Partition wall: warm limestone cladding to 2.8 m with a brushed-metal
+## reveal, smooth plaster above (the terminal's interior palette).
 func _wall(x0: float, z0: float, x1: float, z1: float, h := 9.0, mat := "wall_terminal", t := 0.3) -> void:
-	var c := Vector3((x0 + x1) * 0.5, h * 0.5, (z0 + z1) * 0.5)
 	var size := Vector3(maxf(absf(x1 - x0), t), h, maxf(absf(z1 - z0), t))
-	_mb_static.box(mat, c, size)
+	var c := Vector3((x0 + x1) * 0.5, 0, (z0 + z1) * 0.5)
+	var clad := minf(2.8, h)
+	_mb_static.color = Color(0.99, 0.94, 0.85)
+	_mb_static.box("limestone", c + Vector3(0, clad * 0.5, 0), Vector3(size.x + (0.04 if size.x <= t else 0.0), clad, size.z + (0.04 if size.z <= t else 0.0)))
+	_mb_static.color = Color.WHITE
+	if h > clad:
+		_mb_static.box(mat, c + Vector3(0, clad + (h - clad) * 0.5, 0), Vector3(size.x, h - clad, size.z))
+	_mb_static.collide = false
+	_mb_static.box("aluminium", c + Vector3(0, clad + 0.03, 0), Vector3(size.x + (0.06 if size.x <= t else 0.0), 0.06, size.z + (0.06 if size.z <= t else 0.0)))
+	_mb_static.collide = true
 
 
-func _sign(text: String, pos: Vector3, yaw := 0.0, size := 48, color := Color(1, 1, 1), board := "signage_green", board_size := Vector2(4.0, 0.9)) -> void:
+## Full-height glass curtain wall along x (axis "x") or z, with a stone
+## plinth, aluminium mullions every 2 m, transoms, and see-through panes.
+## Openings: [from, to] along the wall (doors).
+func _curtain(axis: String, fixed: float, a: float, b: float, h := 9.0, openings: Array = []) -> void:
+	var spans: Array = [[a, b]]
+	for o in openings:
+		var next: Array = []
+		for sp in spans:
+			if o[1] <= sp[0] or o[0] >= sp[1]:
+				next.append(sp)
+			else:
+				if o[0] > sp[0]:
+					next.append([sp[0], o[0]])
+				if o[1] < sp[1]:
+					next.append([o[1], sp[1]])
+		spans = next
+	var normal := Vector3(0, 0, 1) if axis == "x" else Vector3(1, 0, 0)
+	for sp in spans:
+		var u0: float = sp[0]
+		var u1: float = sp[1]
+		var mid := _cw(axis, fixed, (u0 + u1) * 0.5, 0.0)
+		var along := u1 - u0
+		_mb_static.color = Color(0.96, 0.92, 0.84)
+		_mb_static.box("limestone", mid + Vector3(0, 0.3, 0), _cs(axis, along, 0.6, 0.4))
+		_mb_static.color = Color.WHITE
+		_mb_static.collide = false
+		_mb_static.box("metal_dark", mid + Vector3(0, h - 0.35, 0), _cs(axis, along, 0.7, 0.4))
+		for y in [3.0, 6.0]:
+			_mb_static.box("aluminium", mid + Vector3(0, y, 0), _cs(axis, along, 0.08, 0.14))
+		var u := u0
+		while u <= u1 + 0.01:
+			_mb_static.box("aluminium", _cw(axis, fixed, u, h * 0.5), _cs(axis, 0.09, h - 0.6, 0.18))
+			u += 2.0
+		_mb_static.collide = true
+		_glass.quad("glass", _cw(axis, fixed, u0, 0.6), _cw(axis, fixed, u1, 0.6), _cw(axis, fixed, u1, h - 0.7), _cw(axis, fixed, u0, h - 0.7), normal)
+		_blocker(mid + Vector3(0, h * 0.5, 0), _cs(axis, along, h, 0.2))
+
+
+static func _cw(axis: String, fixed: float, u: float, y: float) -> Vector3:
+	return Vector3(u, y, fixed) if axis == "x" else Vector3(fixed, y, u)
+
+
+static func _cs(axis: String, w: float, hh: float, d: float) -> Vector3:
+	return Vector3(w, hh, d) if axis == "x" else Vector3(d, hh, w)
+
+
+func _blocker(center: Vector3, size: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = size
+	cs.shape = bx
+	sb.add_child(cs)
+	sb.position = center
+	add_child(sb)
+
+
+func _sign(text: String, pos: Vector3, yaw := 0.0, size := 48, color := Color(1, 1, 1), board := "metal_dark", board_size := Vector2(4.0, 0.9)) -> void:
 	if board != "":
 		_mb_static.collide = false
 		_mb_static.box(board, pos + Basis(Vector3.UP, yaw) * Vector3(0, 0, -0.06), Vector3(board_size.x, board_size.y, 0.08), Basis(Vector3.UP, yaw))
@@ -120,51 +190,63 @@ func _floor_and_walls() -> void:
 	while x < 30.0:
 		var z := -2.0
 		while z < 190.0:
+			_mb_static.color = Color(1.0, 0.93, 0.82)   # warm stone; daylight is blue enough
 			_mb_static.quad("floor_terminal", Vector3(x, 0, z), Vector3(x + 6, 0, z), Vector3(x + 6, 0, z + 6), Vector3(x, 0, z + 6), Vector3.UP)
+			_mb_static.color = Color.WHITE
 			z += 6.0
 		x += 6.0
-	# Outer shell.
-	_wall(-30, -2, -30, 190)
-	_wall(30, -2, 30, 190)
+	# Outer shell: glass curtain walls east and west (airside / landside),
+	# a solid back wall behind the gates, the arrivals exit with its doors.
+	_curtain("z", -30.0, -2.0, 190.0)
+	_curtain("z", 30.0, -2.0, 190.0)
 	_wall(-30, -2, 30, -2)
-	# Exit glass wall at z = 190 with the sliding-door gap x -4..4.
-	_mb_static.box("glass", Vector3(-17, 3.5, 190), Vector3(26, 7, 0.2))
-	_mb_static.box("glass", Vector3(17, 3.5, 190), Vector3(26, 7, 0.2))
-	_mb_static.box("metal_dark", Vector3(0, 7.2, 190), Vector3(60, 0.6, 0.4))
+	_curtain("x", 190.0, -30.0, 30.0, 9.0, [[-4.0, 4.0]])
+	_mb_static.collide = false
+	_mb_static.box("metal_dark", Vector3(0, 7.2, 190), Vector3(8.4, 0.6, 0.4))
+	for dx: float in [-2.0, 2.0]:
+		_glass.quad("glass", Vector3(dx - 1.9, 0.0, 190.05), Vector3(dx + 1.9, 0.0, 190.05), Vector3(dx + 1.9, 2.9, 190.05), Vector3(dx - 1.9, 2.9, 190.05), Vector3.BACK)
+	_mb_static.box("aluminium", Vector3(0, 2.95, 190), Vector3(8.0, 0.1, 0.2))
+	# Darker stone bands guide the way along the main walk.
+	_mb_static.color = Color(0.72, 0.66, 0.58)
+	for bx: float in [-6.0, 6.0]:
+		_mb_static.quad("floor_terminal", Vector3(bx - 0.18, 0.006, -2), Vector3(bx + 0.18, 0.006, -2), Vector3(bx + 0.18, 0.006, 190), Vector3(bx - 0.18, 0.006, 190), Vector3.UP)
+	_mb_static.color = Color.WHITE
+	_mb_static.collide = true
 
 
 func _gate_lounge() -> void:
 	# Gate lounge z -2..20 (x -30..30) with a window wall west onto the apron.
 	_wall(-30, 20, -4, 20, 9.0)
 	_wall(4, 20, 30, 20, 9.0)
-	_mb_static.box("glass", Vector3(-29.8, 3.5, 9), Vector3(0.2, 6.5, 20))
+	# Rows of airport seats: black leather on a chrome beam, four to a bench.
 	for row in 4:
 		for i in 6:
-			var px := -20.0 + i * 3.0
-			var pz := 4.0 + row * 3.5
-			_mb_static.box("fabric_sofa", Vector3(px, 0.45, pz), Vector3(2.4, 0.12, 0.6))
-			_mb_static.box("fabric_sofa", Vector3(px, 0.8, pz + 0.3), Vector3(2.4, 0.6, 0.1))
-			_mb_static.box("metal_dark", Vector3(px, 0.2, pz), Vector3(2.2, 0.4, 0.08))
+			_bench(Vector3(-20.0 + i * 3.0, 0, 4.0 + row * 3.5))
 	_sign("بوابة ٧  ·  GATE 7", Vector3(-14, 4.2, -1.8), 0.0, 64, Color(1, 1, 1), "signage_yellow", Vector2(5, 1.1))
-	# Apron outside the window with the aircraft you just got off.
-	var apron := MeshBuilder.new()
-	apron.quad("asphalt_highway", Vector3(-120, -0.05, -40), Vector3(-30.5, -0.05, -40), Vector3(-30.5, -0.05, 60), Vector3(-120, -0.05, 60), Vector3.UP)
-	apron.color = Color(0.92, 0.92, 0.9)
-	apron.cylinder("car_paint", Vector3(-48, 4.2, -18), 2.0, 38.0, 14, Vector3.BACK)
-	apron.box("car_paint", Vector3(-48, 3.6, 2), Vector3(34, 0.4, 5))
-	apron.box("car_paint", Vector3(-48, 8.0, 17), Vector3(0.4, 7, 4))
-	apron.box("car_paint", Vector3(-48, 4.6, 18), Vector3(12, 0.3, 3))
-	apron.color = Color.WHITE
-	apron.box("concrete_raw", Vector3(-37, 4.5, 6), Vector3(14, 2.6, 2.8))
-	var mi := MeshInstance3D.new()
-	mi.mesh = apron.commit()
-	add_child(mi)
+
+
+func _bench(at: Vector3) -> void:
+	_mb_static.box("aluminium", at + Vector3(0, 0.36, 0.05), Vector3(2.5, 0.06, 0.1))
+	for lx: float in [-1.05, 1.05]:
+		_mb_static.box("aluminium", at + Vector3(lx, 0.18, 0.05), Vector3(0.06, 0.36, 0.5))
+	_mb_static.color = Color(0.16, 0.16, 0.18)
+	for k in 4:
+		var sx := -0.9 + k * 0.6
+		_mb_static.box("leather", at + Vector3(sx, 0.45, 0.0), Vector3(0.54, 0.08, 0.5))
+		_mb_static.box("leather", at + Vector3(sx, 0.78, 0.27), Vector3(0.54, 0.56, 0.07), Basis(Vector3.RIGHT, -0.12))
+	_mb_static.color = Color.WHITE
+	for k in 3:
+		_mb_static.box("aluminium", at + Vector3(-0.6 + k * 0.6, 0.6, 0.0), Vector3(0.05, 0.05, 0.42))
 
 
 func _corridor() -> void:
 	_wall(-4, 20, -4, 70, 4.5)
 	_wall(4, 20, 4, 70, 4.5)
-	_mb_static.box("ceiling_old", Vector3(0, 4.6, 45), Vector3(8.6, 0.2, 50))
+	_mb_static.box("column_concrete", Vector3(0, 4.6, 45), Vector3(8.6, 0.2, 50))
+	_mb_static.collide = false
+	for z in range(22, 70, 4):
+		_mb_static.box("skylight", Vector3(0, 4.49, z), Vector3(5.0, 0.02, 0.25))
+	_mb_static.collide = true
 	_mb_static.collide = false
 	_mb_static.box("rubber_belt", Vector3(-2, 0.06, 45), Vector3(1.4, 0.12, 40))
 	_mb_static.box("metal_dark", Vector3(-1.2, 0.5, 45), Vector3(0.08, 1.0, 40))
@@ -189,7 +271,7 @@ func _immigration() -> void:
 		_mb_static.box("wood", Vector3(bx, 0.6, 94), Vector3(2.4, 1.2, 2.0))
 		_mb_static.box("glass", Vector3(bx, 1.75, 93.05), Vector3(2.4, 1.1, 0.06))
 		_mb_static.box("metal_dark", Vector3(bx, 2.35, 94), Vector3(2.6, 0.1, 2.2))
-		_sign(str(int((bx + 12.0) / 6.0) + 1), Vector3(bx, 2.7, 92.9), PI, 80, Color(1, 1, 1), "signage_green", Vector2(0.8, 0.6))
+		_sign(str(int((bx + 12.0) / 6.0) + 1), Vector3(bx, 2.7, 92.9), PI, 80, Color(1, 1, 1), "metal_dark", Vector2(0.8, 0.6))
 	for gx in [-15.0, -9.0, -3.0, 3.0, 9.0, 15.0]:
 		if gx == 3.0:
 			continue
@@ -219,8 +301,8 @@ func _immigration() -> void:
 			_mb_static.box("fabric_red", Vector3(lx - 1.2, 0.92, pz + 1.5), Vector3(0.04, 0.06, 3.0))
 			_mb_static.box("fabric_red", Vector3(lx + 1.2, 0.92, pz + 1.5), Vector3(0.04, 0.06, 3.0))
 	_mb_static.collide = true
-	_sign("جوازات أردنية\nJORDANIAN PASSPORTS", Vector3(-10, 5.0, 72), PI, 52, Color(1, 1, 1), "signage_green", Vector2(6.0, 1.6))
-	_sign("جميع الجوازات\nALL PASSPORTS", Vector3(10, 5.0, 72), PI, 52, Color(1, 1, 1), "signage_green", Vector2(6.0, 1.6))
+	_sign("جوازات أردنية\nJORDANIAN PASSPORTS", Vector3(-10, 5.0, 72), PI, 52, Color(1, 1, 1), "metal_dark", Vector2(6.0, 1.6))
+	_sign("جميع الجوازات\nALL PASSPORTS", Vector3(10, 5.0, 72), PI, 52, Color(1, 1, 1), "metal_dark", Vector2(6.0, 1.6))
 
 
 func _baggage_hall() -> void:
@@ -237,7 +319,7 @@ func _baggage_hall() -> void:
 		_mb_static.box("metal_dark", Vector3(c.x, 2.6, c.y - 10.5), Vector3(2.0, 1.2, 0.2))
 	_sign("حزام ٢ — YA 117 فرانكفورت\nBELT 2 — YA 117 FRANKFURT", Vector3(10, 2.6, 111.4), PI, 30, Color(1, 0.9, 0.4), "", Vector2.ZERO)
 	_sign("حزام ١ — YA 404 دبي\nBELT 1 — YA 404 DUBAI", Vector3(-10, 2.6, 111.4), PI, 30, Color(1, 0.9, 0.4), "", Vector2.ZERO)
-	_sign("استلام الأمتعة  ·  BAGGAGE CLAIM", Vector3(0, 5.5, 101), PI, 60, Color(1, 1, 1), "signage_green", Vector2(8, 1.0))
+	_sign("استلام الأمتعة  ·  BAGGAGE CLAIM", Vector3(0, 5.5, 101), PI, 60, Color(1, 1, 1), "metal_dark", Vector2(8, 1.0))
 	# Trolleys.
 	_mb_static.collide = false
 	for i in 8:
@@ -265,7 +347,7 @@ func _make_bag(col: Color) -> Node3D:
 
 
 func _customs() -> void:
-	_sign("لا شيء للتصريح\nNOTHING TO DECLARE", Vector3(-6, 3.4, 146.8), PI, 44, Color(1, 1, 1), "signage_green", Vector2(5, 1.3))
+	_sign("لا شيء للتصريح\nNOTHING TO DECLARE", Vector3(-6, 3.4, 146.8), PI, 44, Color(1, 1, 1), "metal_dark", Vector2(5, 1.3))
 	_sign("بضائع للتصريح\nGOODS TO DECLARE", Vector3(6, 3.4, 146.8), PI, 44, Color(1, 1, 1), "fabric_red", Vector2(5, 1.3))
 
 
@@ -281,7 +363,7 @@ func _arrivals_hall() -> void:
 	_sign("قهوة  ·  COFFEE", Vector3(-24, 2.6, 173.9), PI, 44, Color(1, 0.95, 0.85), "sign_board", Vector2(4, 0.8))
 	_mb_static.box("wood", Vector3(24, 0.55, 168), Vector3(4, 1.1, 2))
 	_sign("صرافة  ·  EXCHANGE", Vector3(24, 2.6, 166.9), PI, 44, Color(1, 0.95, 0.85), "signage_yellow", Vector2(4, 0.8))
-	_sign("الخروج  ·  EXIT  ·  TAXI", Vector3(0, 6.0, 188.5), PI, 64, Color(1, 1, 1), "signage_green", Vector2(10, 1.1))
+	_sign("الخروج  ·  EXIT  ·  TAXI", Vector3(0, 6.0, 188.5), PI, 64, Color(1, 1, 1), "metal_dark", Vector2(10, 1.1))
 	# NOW: SIM-card counter. THEN: a coin payphone on the wall.
 	_mb_now.box("appliance", Vector3(24, 0.55, 180), Vector3(4, 1.1, 2))
 	var now_sim := EraLayer.new()
@@ -344,14 +426,20 @@ func _curb() -> void:
 
 
 func _ceilings() -> void:
-	# NOW: shallow concrete domes on a grid (immigration, baggage, arrivals halls).
-	for z in [80.0, 98.0, 116.0, 134.0, 152.0, 170.0, 188.0]:
+	# NOW: the domed roof. Shallow sail vaults on 14 x 18 m bays, a fine
+	# lattice under each, daylight slits where the domes meet.
+	for z in [74.0, 92.0, 110.0, 128.0, 146.0, 164.0, 182.0]:
 		for x in [-21.0, -7.0, 7.0, 21.0]:
-			_dome(Vector3(x, 9.0, z - 6.0), 7.2)
-	# Roof slab at the dome crowns, so the domes read as recessed into it.
-	_mb_now.box("ceiling_dome", Vector3(0, 9.0 + 7.2 * 0.4 + 0.15, 120), Vector3(60, 0.3, 140), Basis.IDENTITY)
-	for z in range(70, 191, 18):
-		_mb_now.box("ceiling_dome", Vector3(0, 8.85, z), Vector3(60, 0.3, 0.5))
+			_vault(Vector3(x, 9.0, z), 7.0, 9.0, 3.0)
+	for x in [-21.0, -7.0, 7.0, 21.0]:
+		_vault(Vector3(x, 9.0, 9.0), 7.0, 11.0, 3.2)
+	for x in [-28.0, -14.0, 0.0, 14.0, 28.0]:
+		_slit(Vector3(x, 9.0, 128.0), Vector3(0.5, 0, 126.0))
+		_slit(Vector3(x, 9.0, 9.0), Vector3(0.5, 0, 22.0))
+	for z in [65.0, 83.0, 101.0, 119.0, 137.0, 155.0, 173.0, 191.0]:
+		_slit(Vector3(0, 9.0, z), Vector3(56.0, 0, 0.5))
+	# Roof slab above the crowns, so no gap ever shows sky.
+	_mb_now.box("roof_slab", Vector3(0, 12.6, 94.0), Vector3(61.0, 0.3, 194.0))
 	# THEN: low suspended tile ceiling with strip lights + wood panelling.
 	_mb_then.box("ceiling_old", Vector3(0, 4.2, 120), Vector3(60, 0.15, 140))
 	for z in range(54, 190, 6):
@@ -361,45 +449,58 @@ func _ceilings() -> void:
 		_mb_then.box("wood", Vector3(side, 1.2, 120), Vector3(0.1, 2.4, 140))
 
 
-func _dome(center: Vector3, r: float) -> void:
-	# Upside-down shallow cap, open at the bottom.
-	var rings := 4
-	var segs := 12
-	for i in rings:
-		var a0 := (PI * 0.5) * i / rings
-		var a1 := (PI * 0.5) * (i + 1) / rings
-		for s in segs:
-			var b0 := TAU * s / segs
-			var b1 := TAU * (s + 1) / segs
-			var p := func(a: float, b: float) -> Vector3:
-				return center + Vector3(sin(a) * cos(b) * r, cos(a) * r * 0.4, sin(a) * sin(b) * r)
-			var q0: Vector3 = p.call(a0, b0)
-			var q1: Vector3 = p.call(a0, b1)
-			var q2: Vector3 = p.call(a1, b1)
-			var q3: Vector3 = p.call(a1, b0)
-			var n := (center - (q0 + q2) * 0.5).normalized()
-			_mb_now.quad("ceiling_dome", q0, q1, q2, q3, n)
-	_mb_now.cylinder("sign_light", center + Vector3(0, r * 0.4 - 0.05, 0), 0.9, 0.05, 10)
+## A shallow sail vault over a bay (half sizes hx, hz), springing from
+## `c.y` and rising `rise` at the crown; a fine grid, faces down.
+func _vault(c: Vector3, hx: float, hz: float, rise: float) -> void:
+	var n := 14
+	for i in n:
+		for j in n:
+			var a := _vault_pt(c, hx, hz, rise, i, j, n)
+			var b := _vault_pt(c, hx, hz, rise, i + 1, j, n)
+			var d := _vault_pt(c, hx, hz, rise, i + 1, j + 1, n)
+			var e := _vault_pt(c, hx, hz, rise, i, j + 1, n)
+			_mb_now.quad("ceiling_dome", a, b, d, e, Vector3.DOWN)
+	# A soft ring of light at the crown.
+	_mb_now.cylinder("skylight", c + Vector3(0, rise - 0.06, 0), 0.7, 0.04, 16)
 
 
-## The 2013 terminal's roof rests on branching "tree" columns: a round trunk
-## that splits into four arms reaching up to the dome edges. The trunk is
-## always there (THEN shows it as a plain column under the tiled ceiling).
+static func _vault_pt(c: Vector3, hx: float, hz: float, rise: float, i: int, j: int, n: int) -> Vector3:
+	var u := -1.0 + 2.0 * i / n
+	var v := -1.0 + 2.0 * j / n
+	return c + Vector3(u * hx, rise * (1.0 - u * u) * (1.0 - v * v), v * hz)
+
+
+func _slit(center: Vector3, size: Vector3) -> void:
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	_mb_now.quad("skylight", center + Vector3(-hx, 0.03, -hz), center + Vector3(hx, 0.03, -hz), center + Vector3(hx, 0.03, hz), center + Vector3(-hx, 0.03, hz), Vector3.DOWN)
+
+
 func _tree_columns() -> void:
+	# The branching columns: a tapering trunk (always there; THEN shows it
+	# under the low ceiling) that opens into eight arms holding the domes.
+	var spots: Array = []
 	for z in [83.0, 119.0, 137.0, 155.0, 173.0]:
 		for x in [-14.0, 14.0]:
-			_mb_static.cylinder("ceiling_dome", Vector3(x, 0, z), 0.42, 4.2, 12)
-			_mb_static.collide = false
-			_mb_static.cylinder("plinth_stone", Vector3(x, 0, z), 0.5, 0.35, 12)
-			_mb_static.collide = true
-			_mb_now.cylinder("ceiling_dome", Vector3(x, 4.2, z), 0.42, 1.3, 12, Vector3.UP, true, 0.34)
-			for k in 4:
-				var a := PI * 0.25 + k * PI * 0.5
-				var tip := Vector3(x + cos(a) * 4.6, 9.05, z + sin(a) * 4.6)
-				var base := Vector3(x, 5.4, z)
-				var axis := tip - base
-				_mb_now.cylinder("ceiling_dome", base, 0.3, axis.length(), 8, axis, true, 0.16)
-			_mb_now.sphere("ceiling_dome", Vector3(x, 5.45, z), Vector3(0.48, 0.4, 0.48), 4, 10)
+			spots.append(Vector3(x, 0, z))
+	for x in [-14.0, 14.0]:
+		spots.append(Vector3(x, 0, 9.0))
+	for c: Vector3 in spots:
+		_mb_static.cylinder("column_concrete", c, 0.55, 4.2, 16, Vector3.UP, true, 0.42)
+		_mb_static.collide = false
+		_mb_static.color = Color(0.85, 0.8, 0.72)
+		_mb_static.cylinder("plinth_stone", c, 0.72, 0.12, 16)
+		_mb_static.color = Color.WHITE
+		_mb_static.collide = true
+		_mb_now.cylinder("column_concrete", c + Vector3(0, 4.2, 0), 0.42, 1.6, 16, Vector3.UP, true, 0.34)
+		_mb_now.sphere("column_concrete", c + Vector3(0, 5.8, 0), Vector3(0.5, 0.34, 0.5), 4, 12)
+		for k in 8:
+			var a := k * PI * 0.25
+			var reach := 4.6 if k % 2 == 1 else 3.6
+			var tip := c + Vector3(cos(a) * reach, 9.05, sin(a) * reach)
+			var base := c + Vector3(cos(a) * 0.2, 5.85, sin(a) * 0.2)
+			var axis := tip - base
+			_mb_now.cylinder("column_concrete", base, 0.24 if k % 2 == 1 else 0.18, axis.length(), 10, axis, true, 0.1)
 
 
 ## Duty free in the baggage hall (yes, there's one on arrival): glass front,
@@ -488,9 +589,9 @@ func _flight_boards() -> void:
 
 
 func _amenity_signs() -> void:
-	_sign("<  مصلّى  ·  PRAYER ROOM", Vector3(-29.75, 3.2, 160.0), PI * 0.5, 40, Color(1, 1, 1), "signage_green", Vector2(4.6, 0.7))
-	_sign("<  دورات المياه  ·  TOILETS", Vector3(-29.75, 3.2, 167.0), PI * 0.5, 40, Color(1, 1, 1), "signage_green", Vector2(4.6, 0.7))
-	_sign("مصلّى  ·  PRAYER ROOM  >", Vector3(29.75, 3.4, 130.0), -PI * 0.5, 40, Color(1, 1, 1), "signage_green", Vector2(4.6, 0.7))
+	_sign("<  مصلّى  ·  PRAYER ROOM", Vector3(-29.75, 3.2, 160.0), PI * 0.5, 40, Color(1, 1, 1), "metal_dark", Vector2(4.6, 0.7))
+	_sign("<  دورات المياه  ·  TOILETS", Vector3(-29.75, 3.2, 167.0), PI * 0.5, 40, Color(1, 1, 1), "metal_dark", Vector2(4.6, 0.7))
+	_sign("مصلّى  ·  PRAYER ROOM  >", Vector3(29.75, 3.4, 130.0), -PI * 0.5, 40, Color(1, 1, 1), "metal_dark", Vector2(4.6, 0.7))
 	_sign("ATM  صراف آلي", Vector3(24, 2.6, 161.2), PI, 40, Color(1, 1, 1), "signage_yellow", Vector2(2.6, 0.6))
 	# Prayer-room doorway on the west wall of the arrivals hall.
 	_mb_static.collide = false
@@ -557,6 +658,77 @@ func _planters() -> void:
 	props.build(self, null, "Planters")
 
 
+## What you see through the glass: the apron with parked aircraft and a jet
+## bridge on the airside (west), the control tower, the landside car park
+## with palms (east), and open desert to the horizon.
+func _exterior() -> void:
+	var mb := MeshBuilder.new()
+	mb.quad("terrain", Vector3(-900, -0.35, -700), Vector3(900, -0.35, -700), Vector3(900, -0.35, 900), Vector3(-900, -0.35, 900), Vector3.UP)
+	mb.quad("asphalt_highway", Vector3(-260, -0.06, -60), Vector3(-30.6, -0.06, -60), Vector3(-30.6, -0.06, 230), Vector3(-260, -0.06, 230), Vector3.UP)
+	# Apron markings: lead-in lines to each stand.
+	for z in [10.0, 70.0, 130.0]:
+		mb.quad("signage_yellow", Vector3(-110, -0.04, z - 0.12), Vector3(-31, -0.04, z - 0.12), Vector3(-31, -0.04, z + 0.12), Vector3(-110, -0.04, z + 0.12), Vector3.UP)
+		_aircraft(mb, Vector3(-62, 0, z), z == 10.0)
+	# Control tower (a slim shaft with a flared, glazed cab).
+	var t := Vector3(-210, 0, 150)
+	mb.cylinder("column_concrete", t, 3.2, 46.0, 16, Vector3.UP, true, 2.4)
+	mb.cylinder("column_concrete", t + Vector3(0, 46, 0), 2.4, 2.0, 16, Vector3.UP, true, 6.0)
+	mb.cylinder("glass", t + Vector3(0, 48, 0), 6.0, 4.0, 16, Vector3.UP, false, 6.4)
+	mb.cylinder("metal_dark", t + Vector3(0, 52, 0), 6.6, 0.8, 16, Vector3.UP, true, 3.0)
+	# Landside: approach road and car park with palms.
+	mb.quad("asphalt", Vector3(30.6, -0.05, -60), Vector3(140, -0.05, -60), Vector3(140, -0.05, 230), Vector3(30.6, -0.05, 230), Vector3.UP)
+	var props := KitOutput.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var cars := [Color(0.94, 0.93, 0.9), Color(0.2, 0.22, 0.26), Color(0.6, 0.62, 0.64), Color(0.96, 0.78, 0.12), Color(0.55, 0.12, 0.1)]
+	for row in 6:
+		for k in 22:
+			if rng.randf() < 0.3:
+				continue
+			var p := Vector3(52 + row * 14.0, -0.05, -40 + k * 5.2)
+			props.add_instance("car_classic" if rng.randf() < 0.2 else "car_parked", Transform3D(Basis(Vector3.UP, PI * 0.5 + (PI if row % 2 else 0.0)), p), cars[rng.randi() % cars.size()])
+	for z in range(-50, 230, 16):
+		props.add_instance("tree_palm", Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(40, -0.05, z)))
+		props.add_instance("street_lamp", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(46, -0.05, z + 8)))
+	var holder := Node3D.new()
+	holder.name = "Exterior"
+	add_child(holder)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit()
+	holder.add_child(mi)
+	props.build(holder)
+
+
+## A twin-jet in a generic white-and-stripes livery (no real airline).
+static func _aircraft(mb: MeshBuilder, nose: Vector3, with_bridge: bool) -> void:
+	var c := nose + Vector3(-22, 4.2, 0)
+	mb.color = Color(0.95, 0.95, 0.94)
+	mb.cylinder("car_paint", c + Vector3(20, 0, 0), 2.0, 38.0, 16, Vector3.LEFT)
+	mb.sphere("car_paint", c + Vector3(20, 0, 0), Vector3(3.2, 2.0, 2.0), 5, 12)
+	mb.cylinder("car_paint", c + Vector3(-18, 0.2, 0), 2.0, 8.0, 14, Vector3.LEFT, true, 0.5)
+	mb.box("car_paint", c + Vector3(0, -0.8, 0), Vector3(6.0, 0.35, 34.0))
+	mb.box("car_paint", c + Vector3(-22, 3.8, 0), Vector3(5.0, 7.0, 0.4))
+	mb.box("car_paint", c + Vector3(-22, 0.6, 0), Vector3(3.6, 0.25, 12.0))
+	mb.color = Color(0.75, 0.1, 0.12)
+	mb.box("car_paint", c + Vector3(1, -0.45, 2.02), Vector3(34.0, 0.32, 0.04))
+	mb.box("car_paint", c + Vector3(1, -0.45, -2.02), Vector3(34.0, 0.32, 0.04))
+	mb.box("car_paint", c + Vector3(-22.6, 5.2, 0), Vector3(3.6, 3.0, 0.45))
+	mb.color = Color(0.0, 0.45, 0.25)
+	mb.box("car_paint", c + Vector3(1, -0.85, 2.02), Vector3(34.0, 0.18, 0.04))
+	mb.box("car_paint", c + Vector3(1, -0.85, -2.02), Vector3(34.0, 0.18, 0.04))
+	mb.color = Color(0.85, 0.86, 0.88)
+	for side: float in [-1.0, 1.0]:
+		mb.cylinder("car_paint", c + Vector3(4, -2.0, 7.0 * side), 1.0, 4.0, 12, Vector3.LEFT)
+	mb.color = Color(0.12, 0.12, 0.12)
+	for w in [Vector3(15, -3.7, 0), Vector3(-2, -3.7, 2.4), Vector3(-2, -3.7, -2.4)]:
+		mb.cylinder("tyre", c + w, 0.55, 0.4, 10, Vector3.BACK)
+	mb.color = Color.WHITE
+	if with_bridge:
+		# Jet bridge from the terminal glass to the front door.
+		mb.box("metal_dark", nose + Vector3(16, 4.4, 2.2), Vector3(30, 2.8, 2.6))
+		mb.box("aluminium", nose + Vector3(6, 2.0, 2.2), Vector3(1.0, 4.0, 1.0))
+
+
 func _commit_geometry() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Shell"
@@ -568,6 +740,18 @@ func _commit_geometry() -> void:
 	cs.shape = _mb_static.collision_shape()
 	sb.add_child(cs)
 	add_child(sb)
+	var pane := StandardMaterial3D.new()
+	pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane.albedo_color = Color(0.72, 0.82, 0.86, 0.14)
+	pane.roughness = 0.05
+	pane.metallic_specular = 0.9
+	pane.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gm := MeshInstance3D.new()
+	gm.name = "Glazing"
+	gm.mesh = _glass.commit()
+	gm.material_override = pane
+	gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(gm)
 	var now := EraLayer.new()
 	now.name = "Now_Domes"
 	now.era = EraLayer.Era.NOW
@@ -754,7 +938,7 @@ func _crowd_flows() -> void:
 		for i in 6:
 			if rng.randf() < (0.75 if light else 0.45):
 				continue
-			var px: float = -20.0 + i * 3.0 + [-0.75, 0.0, 0.75][rng.randi() % 3]
+			var px: float = -20.0 + i * 3.0 + [-0.9, -0.3, 0.3, 0.9][rng.randi() % 4]
 			_rig(TRAVELLERS[rng.randi() % TRAVELLERS.size()], Vector3(px, 0, 4.0 + row * 3.5), 0.0, "sit")
 	# Coffee kiosk: two tables of men with tea and coffee.
 	for t in [Vector3(-22.5, 0, 179.5), Vector3(-25.5, 0, 181.5)]:

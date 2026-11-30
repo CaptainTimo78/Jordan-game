@@ -29,7 +29,7 @@ global uniform vec3 yalla_sky_color;
 group_uniforms surface;
 uniform vec4 albedo : source_color = vec4(0.9, 0.87, 0.8, 1.0);
 uniform vec4 albedo_secondary : source_color = vec4(0.72, 0.68, 0.6, 1.0);
-uniform int pattern : hint_enum("None", "Limestone", "Asphalt", "Floor Tiles", "Pavers", "Plaster", "Stripes", "Glass", "Fabric", "Ground", "Metal", "Planks", "Shmagh", "Embroidery", "Denim", "Skin") = 0;
+uniform int pattern : hint_enum("None", "Limestone", "Asphalt", "Floor Tiles", "Pavers", "Plaster", "Stripes", "Glass", "Fabric", "Ground", "Metal", "Planks", "Shmagh", "Embroidery", "Denim", "Skin", "Lattice") = 0;
 uniform vec2 pattern_scale = vec2(1.0, 1.0);
 uniform float noise_amount : hint_range(0.0, 1.0) = 0.15;
 uniform float roughness_value : hint_range(0.0, 1.0) = 0.85;
@@ -262,6 +262,23 @@ Surf pat_skin(vec2 c) {
 	return surf(albedo.rgb * (0.96 + n * 0.08), 1.0, n);
 }
 
+// Queen Alia's dome soffits: a fine diamond lattice of raised ribs over
+// smooth concrete, like the geometric pattern under the real domes.
+Surf pat_lattice(vec2 c) {
+	vec2 s = c / pattern_scale;
+	float ta = s.x + s.y;
+	float tb = s.x - s.y;
+	float da = min(fract(ta), 1.0 - fract(ta));
+	float db = min(fract(tb), 1.0 - fract(tb));
+	float rib = 1.0 - smoothstep(0.018, 0.055, min(da, db));
+	float node = 1.0 - smoothstep(0.03, 0.09, max(da, db));
+	float n = fbm(c * 0.6);
+	vec3 col = albedo.rgb * (0.95 + n * 0.08);
+	col = mix(col, albedo_secondary.rgb, rib * 0.75);
+	col = mix(col, albedo_secondary.rgb * 0.85, node * 0.6);
+	return surf(col, 1.0, rib * 0.8 + node * 0.4);
+}
+
 void vertex() {
 	vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + yalla_origin;
 	vec3 world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -309,6 +326,7 @@ Surf sample_pattern(vec2 coords, float up) {
 	if (pattern == 13) return pat_embroidery(coords);
 	if (pattern == 14) return pat_denim(coords);
 	if (pattern == 15) return pat_skin(coords);
+	if (pattern == 16) return pat_lattice(coords);
 	return surf(albedo.rgb, 1.0, 0.5);
 }
 
